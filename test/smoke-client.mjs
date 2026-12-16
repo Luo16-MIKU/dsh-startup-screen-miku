@@ -62,7 +62,7 @@ const CFG = {
   brand1: 'DEEPSEEK', brand2: 'SYNTHESIZE INTELLIGENCE', brand3a: 'HARNESS', brand3b: 'OS',
   orgZh: '深度求索', orgEn: 'DEEPSEEK', orgSub: 'DEEPSEEK HARNESS',
   welcomeBox: 'DEEPSEEK HARNESS', footer: 'POWERED BY DEEPSEEK',
-  accent: '#ff7500', glitchA: '#ff3b30', glitchB: '#2971b8',
+  accent: '#39c5bb', glitchA: '#ff4fa3', glitchB: '#00a6c4',
 }
 let versionInResponse = '9.9.9'
 const requests = []
@@ -218,7 +218,7 @@ console.log('\n[7] 面板与 README 对齐（音效来源 / 故障色 / 单一�
   }
   collect(t)
   check('面板有「音效来源」控件', labels.some((l) => l.indexOf('音效来源') !== -1), labels.filter((l) => l.indexOf('音效') !== -1).join('|'))
-  check('面板有「故障色 · 红」控件', labels.some((l) => l.indexOf('故障色 · 红') !== -1))
+  check('面板有「故障色 · 电子玫红」控件', labels.some((l) => l.indexOf('故障色 · 电子玫红') !== -1))
   check('只有一处「界面音效」开关（旧「音效」已删）', labels.filter((l) => l === '音效').length === 0)
 
   const ranges = []

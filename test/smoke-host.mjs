@@ -179,7 +179,7 @@ r = await call('exact /dsh-startup/config', 'POST', JSON.stringify({ patch: { sp
 cfg = JSON.parse(r.body)
 check('speed 低于下限被夹到 0.35', cfg.config.speed === 0.35, String(cfg.config.speed))
 check('非法 theme 回落到 light', cfg.config.theme === 'light', cfg.config.theme)
-check('非法颜色回落到默认橙', cfg.config.accent === '#ff7500', cfg.config.accent)
+check('非法颜色回落到默认初音青', cfg.config.accent === '#39c5bb', cfg.config.accent)
 
 r = await call('exact /dsh-startup/config', 'POST', JSON.stringify({ action: 'reset' }))
 check('reset 恢复默认', JSON.parse(r.body).config.identity === 'JOYCE MOORE')

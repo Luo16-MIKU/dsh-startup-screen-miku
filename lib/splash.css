@@ -29,9 +29,18 @@
   --dsu-muted: #7a7873;
   --dsu-hair: rgba(10, 10, 10, 0.16);
   --dsu-hair-soft: rgba(10, 10, 10, 0.07);
-  --dsu-accent: #ff7500;
-  --dsu-glitch-a: #ff3b30;
-  --dsu-glitch-b: #2971b8;
+  /* Miku Edition：初音青 × 电子玫红。仍可通过设置页改自定义配色。 */
+  --dsu-accent: #39c5bb;
+  --dsu-glitch-a: #ff4fa3;
+  --dsu-glitch-b: #00a6c4;
+  --dsu-miku: #39c5bb;
+  --dsu-miku-pink: #ff4fa3;
+  --dsu-miku-ring: #008e88;
+  --dsu-miku-hot: #d62f8f;
+  --dsu-miku-ink: #00736f;
+  --dsu-miku-hair: rgba(0, 142, 136, 0.3);
+  --dsu-miku-rgb: 57, 197, 187;
+  --dsu-miku-pink-rgb: 255, 79, 163;
   --dsu-box-bg: #0a0a0a;
   --dsu-box-ink: #ffffff;
   --dsu-sub-glow: 0 0 6px rgba(255, 255, 255, 0.9);
@@ -99,6 +108,10 @@
   --dsu-box-bg: #f2f1ee;
   --dsu-box-ink: #0b0b0c;
   --dsu-sub-glow: 0 0 6px rgba(0, 0, 0, 0.9);
+  --dsu-miku-ring: #39c5bb;
+  --dsu-miku-hot: #ff72b6;
+  --dsu-miku-ink: #6cefe4;
+  --dsu-miku-hair: rgba(57, 197, 187, 0.34);
   background: #000;
 }
 
@@ -795,11 +808,11 @@
 #dsh-startup-root.dsu-peak .dsu-w1,
 #dsh-startup-root.dsu-peak .dsu-w4 {
   color: var(--dsu-glitch-b);
-  text-shadow: 0 0 14px rgba(41, 113, 184, 0.55);
+  text-shadow: 0 0 14px rgba(0, 166, 196, 0.55);
   transition: color 260ms ease, text-shadow 260ms ease;
 }
 #dsh-startup-root.dsu-peak .dsu-w3 svg {
-  filter: drop-shadow(0 0 10px rgba(41, 113, 184, 0.45));
+  filter: drop-shadow(0 0 10px rgba(0, 166, 196, 0.45));
 }
 #dsh-startup-root.dsu-peak .dsu-grain { opacity: 0.11; }
 
@@ -1179,4 +1192,387 @@
   background: transparent;
   -webkit-backdrop-filter: blur(var(--dsu-backdrop-blur, 22px)) saturate(var(--dsu-glass-sat, 150%));
   backdrop-filter: blur(var(--dsu-backdrop-blur, 22px)) saturate(var(--dsu-glass-sat, 150%));
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * MIKU EDITION · VOCAL LINK 01
+ * 定制说明：不替换原版底板、鲸鱼、版式或任何原有帧；只给它们换一轨
+ * 「初音青 #39c5bb × 电子玫红 #ff4fa3」舞台灯光，并在原版留白处加入
+ * 纯 CSS / DOM 的 Miku 字符标识与声波节奏。没有新增图片、字体或视频素材。
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 序幕：仍是原版黑底 + DeepSeek 鲸鱼，只点亮两侧舞台灯并加一行声库铭牌 ── */
+.dsu-black {
+  background:
+    radial-gradient(44% 38% at 23% 80%, rgba(var(--dsu-miku-rgb), 0.13) 0%, rgba(var(--dsu-miku-rgb), 0) 72%),
+    radial-gradient(38% 34% at 78% 22%, rgba(var(--dsu-miku-pink-rgb), 0.09) 0%, rgba(var(--dsu-miku-pink-rgb), 0) 72%),
+    #000;
+}
+.dsu-black .dsu-whale {
+  color: #f8fffe;
+  filter: drop-shadow(0 0 15px rgba(var(--dsu-miku-rgb), 0.38)) drop-shadow(0 0 38px rgba(var(--dsu-miku-pink-rgb), 0.13));
+}
+.dsu-black-zh { text-shadow: 0 0 20px rgba(var(--dsu-miku-rgb), 0.28); }
+.dsu-black-en { text-shadow: 0 0 22px rgba(var(--dsu-miku-rgb), 0.30), 1.5px 0 0 rgba(var(--dsu-miku-pink-rgb), 0.24); }
+.dsu-sweep {
+  background: linear-gradient(100deg,
+    rgba(var(--dsu-miku-rgb), 0) 0%,
+    rgba(var(--dsu-miku-rgb), 0.055) 36%,
+    rgba(var(--dsu-miku-rgb), 0.17) 45%,
+    rgba(230, 255, 251, 0.24) 50%,
+    rgba(var(--dsu-miku-pink-rgb), 0.14) 55%,
+    rgba(var(--dsu-miku-pink-rgb), 0.045) 64%,
+    rgba(var(--dsu-miku-pink-rgb), 0) 100%);
+}
+.dsu-miku-boot {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-family: var(--dsu-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.32em;
+  color: #72f4e9;
+  white-space: nowrap;
+  text-shadow: 0 0 12px rgba(var(--dsu-miku-rgb), 0.62), 1px 0 0 rgba(var(--dsu-miku-pink-rgb), 0.24);
+}
+.dsu-miku-boot-rule {
+  display: block;
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(var(--dsu-miku-rgb), 0), var(--dsu-miku));
+  box-shadow: 0 0 6px rgba(var(--dsu-miku-rgb), 0.5);
+}
+.dsu-miku-boot-rule.dsu-miku-pink {
+  background: linear-gradient(90deg, var(--dsu-miku-pink), rgba(var(--dsu-miku-pink-rgb), 0));
+  box-shadow: 0 0 6px rgba(var(--dsu-miku-pink-rgb), 0.45);
+}
+.dsu-black-inner.dsu-in .dsu-miku-boot span { animation: dsu-miku-boot-breathe 1.45s ease-in-out infinite alternate; }
+@keyframes dsu-miku-boot-breathe {
+  from { opacity: 0.62; letter-spacing: 0.29em; }
+  to { opacity: 1; letter-spacing: 0.34em; }
+}
+
+/* ── 品牌旁路：01 / HATSUNE MIKU 小铭牌；互动时充当声纹电平表 ─────────────── */
+.dsu-miku-id {
+  position: absolute;
+  left: 46px;
+  top: 135px;
+  z-index: 32;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(7px);
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 520ms ease 520ms, transform 520ms cubic-bezier(0.16, 0.84, 0.24, 1) 520ms;
+}
+.dsu-miku-id.dsu-in { opacity: 1; transform: none; }
+.dsu-miku-id-num {
+  font-family: var(--dsu-mono);
+  font-size: 22px;
+  font-weight: 800;
+  font-style: italic;
+  line-height: 22px;
+  letter-spacing: -0.1em;
+  padding-right: 3px;
+  color: transparent;
+  background: linear-gradient(135deg, var(--dsu-miku-ring) 6%, var(--dsu-miku) 46%, var(--dsu-miku-hot) 120%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 7px rgba(var(--dsu-miku-rgb), 0.36));
+}
+.dsu-dark .dsu-miku-id-num { background: linear-gradient(135deg, #54e9dc 4%, var(--dsu-miku-pink) 115%); -webkit-background-clip: text; background-clip: text; }
+.dsu-miku-id-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding-left: 10px;
+  border-left: 1px solid var(--dsu-miku-hair);
+}
+.dsu-miku-id-copy b {
+  font-family: var(--dsu-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.21em;
+  color: var(--dsu-miku-ink);
+  text-shadow: 0 0 10px rgba(var(--dsu-miku-rgb), 0.16);
+}
+.dsu-dark .dsu-miku-id-copy b { text-shadow: 0 0 11px rgba(var(--dsu-miku-rgb), 0.5); }
+.dsu-miku-id-copy em {
+  font-family: var(--dsu-mono);
+  font-style: normal;
+  font-size: 7.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.17em;
+  color: var(--dsu-muted);
+}
+.dsu-miku-state { color: var(--dsu-miku-hot); font-weight: 700; }
+.dsu-miku-eq {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 16px;
+  margin-left: 2px;
+}
+.dsu-miku-eq i {
+  display: block;
+  width: 2px;
+  height: 35%;
+  border-radius: 1px;
+  background: var(--dsu-miku-ring);
+  opacity: 0.36;
+  transform-origin: 50% 100%;
+  transition: opacity 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+.dsu-dark .dsu-miku-eq i { background: var(--dsu-miku); }
+.dsu-miku-eq i:nth-child(1) { height: 38%; }
+.dsu-miku-eq i:nth-child(2) { height: 68%; }
+.dsu-miku-eq i:nth-child(3) { height: 48%; }
+.dsu-miku-eq i:nth-child(4) { height: 88%; background: var(--dsu-miku-hot); opacity: 0.58; }
+.dsu-miku-eq i:nth-child(5) { height: 60%; background: var(--dsu-miku-hot); opacity: 0.58; }
+.dsu-dark .dsu-miku-eq i:nth-child(n+4) { background: var(--dsu-miku-pink); opacity: 0.72; }
+.dsu-miku-id.dsu-c1 .dsu-miku-eq i:nth-child(1),
+.dsu-miku-id.dsu-c2 .dsu-miku-eq i:nth-child(1),
+.dsu-miku-id.dsu-c2 .dsu-miku-eq i:nth-child(2),
+.dsu-miku-id.dsu-c3 .dsu-miku-eq i:nth-child(-n+3) {
+  opacity: 1;
+  background: var(--dsu-miku-ring);
+  box-shadow: 0 0 7px rgba(var(--dsu-miku-rgb), 0.55);
+}
+.dsu-dark .dsu-miku-id.dsu-c1 .dsu-miku-eq i:nth-child(1),
+.dsu-dark .dsu-miku-id.dsu-c2 .dsu-miku-eq i:nth-child(1),
+.dsu-dark .dsu-miku-id.dsu-c2 .dsu-miku-eq i:nth-child(2),
+.dsu-dark .dsu-miku-id.dsu-c3 .dsu-miku-eq i:nth-child(-n+3) { background: var(--dsu-miku); }
+.dsu-miku-id.dsu-c3 .dsu-miku-state { color: var(--dsu-miku-pink); }
+#dsh-startup-root.dsu-miku-tap .dsu-miku-eq i { animation: dsu-miku-eq-beat 280ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+#dsh-startup-root.dsu-miku-tap .dsu-miku-eq i:nth-child(2) { animation-delay: 28ms; }
+#dsh-startup-root.dsu-miku-tap .dsu-miku-eq i:nth-child(3) { animation-delay: 12ms; }
+#dsh-startup-root.dsu-miku-tap .dsu-miku-eq i:nth-child(4) { animation-delay: 42ms; }
+#dsh-startup-root.dsu-miku-tap .dsu-miku-eq i:nth-child(5) { animation-delay: 60ms; }
+@keyframes dsu-miku-eq-beat {
+  0% { transform: scaleY(0.45); }
+  38% { transform: scaleY(1.55); }
+  100% { transform: scaleY(1.04); }
+}
+#dsh-startup-root.dsu-miku-tap .dsu-caret { box-shadow: 0 0 13px rgba(var(--dsu-miku-pink-rgb), 0.8); }
+#dsh-startup-root.dsu-miku-tap .dsu-status-zh { text-shadow: 0 0 24px rgba(var(--dsu-miku-rgb), 0.22); }
+
+/* ── 原版细节换色：仍是同一条线、同一个鲸鱼、同一个按钮，只换舞台灯 ───────── */
+.dsu-rule.dsu-in {
+  background: linear-gradient(90deg, var(--dsu-miku-ring) 0%, var(--dsu-miku) 50%, var(--dsu-miku-pink) 100%);
+  box-shadow: 0 0 9px rgba(var(--dsu-miku-rgb), 0.24);
+}
+.dsu-logo svg { filter: drop-shadow(0 0 8px rgba(var(--dsu-miku-rgb), 0.16)); }
+.dsu-dark .dsu-logo svg { filter: drop-shadow(0 0 9px rgba(var(--dsu-miku-rgb), 0.45)) drop-shadow(0 0 22px rgba(var(--dsu-miku-pink-rgb), 0.14)); }
+.dsu-dots { background-image: radial-gradient(circle, var(--dsu-miku-ring) 40%, transparent 42%); opacity: 0.68; }
+.dsu-dark .dsu-dots { background-image: radial-gradient(circle, var(--dsu-miku) 40%, transparent 42%); opacity: 0.8; }
+.dsu-caret { background: linear-gradient(90deg, var(--dsu-miku), var(--dsu-miku-pink)); border-radius: 2px; transition: box-shadow 160ms ease; }
+
+/* 终幕声音版权铭牌：叠加在原版 WELCOME 构图下方，不改变原版四行定位 */
+.dsu-miku-sign {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 24px);
+  transform: translate(-50%, 9px);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: var(--dsu-mono);
+  transition: opacity 560ms ease 520ms, transform 560ms cubic-bezier(0.16, 0.84, 0.24, 1) 520ms;
+}
+.dsu-welcome.dsu-in .dsu-miku-sign { opacity: 1; transform: translate(-50%, 0); }
+.dsu-miku-sign-name { display: inline-flex; align-items: baseline; gap: 9px; }
+.dsu-miku-sign-name b {
+  font-family: var(--dsu-din);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  color: var(--dsu-miku-ink);
+  text-shadow: 0 0 12px rgba(var(--dsu-miku-rgb), 0.2);
+}
+.dsu-dark .dsu-miku-sign-name b { text-shadow: 0 0 13px rgba(var(--dsu-miku-rgb), 0.55); }
+.dsu-miku-sign-name i {
+  font-family: var(--dsu-zh);
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  color: var(--dsu-miku-hot);
+}
+.dsu-miku-wave { display: inline-flex; align-items: center; gap: 2px; height: 24px; }
+.dsu-miku-wave i {
+  display: block;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--dsu-miku-ring);
+  transform-origin: 50% 50%;
+  opacity: 0.9;
+}
+.dsu-dark .dsu-miku-wave i { background: var(--dsu-miku); }
+.dsu-miku-wave i:nth-child(n+8) { background: var(--dsu-miku-hot); }
+.dsu-miku-wave i:nth-child(n+15) { background: var(--dsu-miku-pink); }
+.dsu-dark .dsu-miku-wave i:nth-child(n+8) { background: #1fcfe6; }
+.dsu-dark .dsu-miku-wave i:nth-child(n+15) { background: var(--dsu-miku-pink); }
+.dsu-welcome.dsu-in .dsu-miku-wave i { animation: dsu-miku-wave 860ms ease-in-out infinite alternate; }
+@keyframes dsu-miku-wave {
+  from { transform: scaleY(0.36); opacity: 0.58; }
+  to { transform: scaleY(1.06); opacity: 1; }
+}
+.dsu-miku-sign-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--dsu-muted);
+}
+.dsu-miku-sign-code b {
+  display: inline-block;
+  padding: 3px 5px 2px;
+  border: 1px solid var(--dsu-miku-hair);
+  border-radius: 2px;
+  background: rgba(var(--dsu-miku-pink-rgb), 0.08);
+  color: var(--dsu-miku-hot);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 10px rgba(var(--dsu-miku-rgb), 0.12);
+}
+#dsh-startup-root.dsu-peak .dsu-miku-sign { filter: drop-shadow(0 0 9px rgba(var(--dsu-miku-rgb), 0.35)); }
+
+/* 终幕光效：原版 bloom / streak 的时序不变，颜色改为初音青 → 白 → 玫红 */
+.dsu-bloom {
+  background: radial-gradient(circle,
+    rgba(255, 255, 255, 0.99) 0%,
+    rgba(232, 255, 251, 0.94) 18%,
+    rgba(140, 248, 234, 0.64) 34%,
+    rgba(var(--dsu-miku-rgb), 0.34) 48%,
+    rgba(var(--dsu-miku-pink-rgb), 0.15) 63%,
+    rgba(var(--dsu-miku-pink-rgb), 0) 78%);
+}
+.dsu-streak {
+  background: linear-gradient(90deg,
+    rgba(var(--dsu-miku-rgb), 0) 0%,
+    rgba(var(--dsu-miku-rgb), 0.58) 24%,
+    rgba(240, 255, 252, 0.98) 50%,
+    rgba(var(--dsu-miku-pink-rgb), 0.6) 76%,
+    rgba(var(--dsu-miku-pink-rgb), 0) 100%);
+}
+
+/* ── 交互区：原按钮 + 原卡片的材质升级；悬停是初音青→薄荷→玫红扫光 ───────── */
+.dsu-card {
+  border-left: 2px solid var(--dsu-miku);
+  padding-left: 11px;
+  padding-right: 9px;
+  background: linear-gradient(90deg, rgba(var(--dsu-miku-rgb), 0.075), rgba(var(--dsu-miku-pink-rgb), 0.03) 78%, transparent);
+  box-shadow: 0 0 22px rgba(var(--dsu-miku-rgb), 0.06);
+}
+.dsu-btn {
+  border-color: var(--dsu-miku-ring);
+  border-radius: 2px;
+  color: var(--dsu-miku-ink);
+  box-shadow: 0 0 0 1px rgba(var(--dsu-miku-rgb), 0.08);
+  transition: color 220ms ease, border-color 220ms ease, box-shadow 300ms ease;
+}
+.dsu-btn::before {
+  background: linear-gradient(100deg, #19b9ad 0%, var(--dsu-miku) 38%, #9af8ed 61%, var(--dsu-miku-pink) 125%);
+  transform: translateX(-101%);
+}
+.dsu-btn::after {
+  content: "01";
+  position: relative;
+  z-index: 1;
+  margin-left: 2px;
+  padding-left: 12px;
+  border-left: 1px solid var(--dsu-miku-hair);
+  font-family: var(--dsu-mono);
+  font-size: 10px;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: var(--dsu-miku-hot);
+  transition: color 220ms ease, border-color 220ms ease;
+}
+.dsu-btn:hover {
+  color: #041b1a;
+  border-color: var(--dsu-miku);
+  box-shadow: 0 0 25px rgba(var(--dsu-miku-rgb), 0.38), 0 0 52px rgba(var(--dsu-miku-pink-rgb), 0.13);
+}
+.dsu-btn:hover::before { transform: none; }
+.dsu-btn:hover .dsu-btn-en { color: #041b1a; opacity: 0.86; }
+.dsu-btn:hover::after { color: #041b1a; border-left-color: rgba(4, 27, 26, 0.28); }
+.dsu-btn:focus-visible { outline: 2px solid var(--dsu-miku-hot); outline-offset: 4px; }
+.dsu-btn.dsu-pulse { animation-name: dsu-miku-pulse; }
+@keyframes dsu-miku-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(var(--dsu-miku-rgb), 0), inset 0 0 10px rgba(var(--dsu-miku-rgb), 0); }
+  50% { box-shadow: 0 0 0 6px rgba(var(--dsu-miku-rgb), 0.13), inset 0 0 14px rgba(var(--dsu-miku-rgb), 0.07); }
+}
+.dsu-hint kbd { color: var(--dsu-miku-ink); border-color: var(--dsu-miku-hair); }
+.dsu-hint-sep { color: var(--dsu-miku-hot); margin: 0 4px; opacity: 0.9; }
+
+/* 六格、声纹、页脚、进度条：原有动效全部保留，只换成青色/粉色双通道 */
+.dsu-slat.dsu-past { background: var(--dsu-miku-ring); opacity: 0.34; }
+.dsu-dark .dsu-slat.dsu-past { background: var(--dsu-miku); }
+.dsu-slat.dsu-on {
+  background: linear-gradient(90deg, var(--dsu-miku-ring) 0%, var(--dsu-miku) 55%, var(--dsu-miku-pink) 100%);
+  box-shadow: 0 0 9px rgba(var(--dsu-miku-rgb), 0.35);
+}
+.dsu-dark .dsu-slat.dsu-on { background: linear-gradient(90deg, var(--dsu-miku) 0%, #8ef9ef 55%, var(--dsu-miku-pink) 100%); }
+.dsu-voice.dsu-on i:nth-child(even) { background: var(--dsu-miku-hot); }
+.dsu-dark .dsu-voice.dsu-on i:nth-child(even) { background: var(--dsu-miku-pink); }
+.dsu-foot i { background: linear-gradient(135deg, var(--dsu-miku) 0%, var(--dsu-miku-pink) 100%); border-radius: 1px; box-shadow: 0 0 10px rgba(var(--dsu-miku-rgb), 0.36); }
+.dsu-progress i {
+  background: linear-gradient(90deg, var(--dsu-miku-ring) 0%, var(--dsu-miku) 58%, var(--dsu-miku-pink) 135%);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.55), 0 0 8px rgba(var(--dsu-miku-rgb), 0.3);
+}
+.dsu-dark .dsu-progress i { background: linear-gradient(90deg, var(--dsu-miku) 0%, #8ff9ee 52%, var(--dsu-miku-pink) 130%); }
+.dsu-skip:hover { color: var(--dsu-miku-ink); border-color: var(--dsu-miku-hair); text-shadow: 0 0 9px rgba(var(--dsu-miku-rgb), 0.38); }
+
+/* 读取阶段的十六进制雨：保留原版随机字节流，叠一行声库铭牌 */
+.dsu-hex.dsu-in { opacity: 0.7; }
+.dsu-hex-sign {
+  display: inline-block;
+  color: var(--dsu-miku-ink);
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  text-shadow: 0 0 9px rgba(var(--dsu-miku-rgb), 0.32);
+}
+.dsu-dark .dsu-hex-sign { color: var(--dsu-miku); text-shadow: 0 0 10px rgba(var(--dsu-miku-rgb), 0.62); }
+
+/* 验证准星：原版两条旋转弧，外环初音青、内环玫红，三颗轨道点青/玫交替 */
+.dsu-reticle .dsu-ring-a { stroke: var(--dsu-miku-ring); filter: drop-shadow(0 0 4px rgba(var(--dsu-miku-rgb), 0.42)); }
+.dsu-reticle .dsu-ring-b { stroke: var(--dsu-miku-hot); opacity: 0.9; filter: drop-shadow(0 0 3px rgba(var(--dsu-miku-pink-rgb), 0.28)); }
+.dsu-reticle .dsu-dot-a { fill: var(--dsu-miku-ring); }
+.dsu-reticle .dsu-dot-b { fill: var(--dsu-miku-hot); }
+.dsu-reticle .dsu-dot-o { fill: var(--dsu-miku); filter: drop-shadow(0 0 3px rgba(var(--dsu-miku-rgb), 0.8)); }
+.dsu-reticle .dsu-dot-o.dsu-dot-pink { fill: var(--dsu-miku-pink); filter: drop-shadow(0 0 4px rgba(var(--dsu-miku-pink-rgb), 0.8)); }
+.dsu-reticle .dsu-bracket { stroke: var(--dsu-miku-ring); opacity: 0.72; }
+.dsu-dark .dsu-reticle .dsu-ring-a { stroke: var(--dsu-miku); filter: drop-shadow(0 0 7px rgba(var(--dsu-miku-rgb), 0.62)); }
+.dsu-dark .dsu-reticle .dsu-ring-b { stroke: var(--dsu-miku-pink); filter: drop-shadow(0 0 5px rgba(var(--dsu-miku-pink-rgb), 0.45)); }
+.dsu-dark .dsu-reticle .dsu-dot-a { fill: #86fff4; }
+.dsu-dark .dsu-reticle .dsu-dot-b { fill: var(--dsu-miku-pink); }
+.dsu-dark .dsu-reticle .dsu-dot-o { fill: var(--dsu-miku); }
+.dsu-dark .dsu-reticle .dsu-dot-o.dsu-dot-pink { fill: var(--dsu-miku-pink); }
+.dsu-dark .dsu-reticle .dsu-bracket { stroke: var(--dsu-miku); opacity: 0.68; }
+
+/* 尊重系统的「减少动态效果」：保留换色，停掉新增装饰动画 */
+@media (prefers-reduced-motion: reduce) {
+  #dsh-startup-root .dsu-black-inner.dsu-in .dsu-miku-boot span,
+  #dsh-startup-root .dsu-welcome.dsu-in .dsu-miku-wave i,
+  #dsh-startup-root.dsu-miku-tap .dsu-miku-eq i { animation: none; }
 }

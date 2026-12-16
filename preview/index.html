@@ -44,7 +44,7 @@
     padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,.1);
     font-weight: 600; letter-spacing: .06em; font-size: 12px;
   }
-  #console header .dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#ff7500; margin-right:7px; vertical-align:1px; }
+  #console header .dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#39c5bb; margin-right:7px; vertical-align:1px; }
   #console .pane { padding: 12px; display: flex; flex-direction: column; gap: 10px; max-height: 74vh; overflow: auto; }
   #console .row { display: flex; flex-direction: column; gap: 5px; }
   #console .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -54,18 +54,18 @@
     border: 1px solid rgba(255,255,255,.16); color: #f2f2f5; border-radius: 7px;
     padding: 6px 9px; font: inherit; outline: none;
   }
-  #console input[type=text]:focus, #console select:focus { border-color: #ff7500; }
-  #console input[type=range] { width: 100%; accent-color: #ff7500; }
+  #console input[type=text]:focus, #console select:focus { border-color: #39c5bb; }
+  #console input[type=range] { width: 100%; accent-color: #39c5bb; }
   #console .chk { display: flex; align-items: center; gap: 8px; color: #d6d6dd; }
-  #console .chk input { accent-color: #ff7500; }
+  #console .chk input { accent-color: #39c5bb; }
   #console .btns { display: flex; gap: 8px; flex-wrap: wrap; }
   #console button {
     flex: 1 1 auto; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06);
     color: #f0f0f4; border-radius: 8px; padding: 7px 12px; font: inherit; font-size: 12.5px; cursor: pointer;
     white-space: nowrap;
   }
-  #console button:hover { border-color: #ff7500; color: #fff; }
-  #console button.primary { background: #ff7500; border-color: #ff7500; color: #14151b; font-weight: 600; }
+  #console button:hover { border-color: #39c5bb; color: #fff; }
+  #console button.primary { background: #39c5bb; border-color: #39c5bb; color: #14151b; font-weight: 600; }
   #console button.ghost { flex: 0 0 auto; padding: 4px 9px; font-size: 11px; color: #a9aab2; }
   #console .note { color: #8b8c95; font-size: 11px; line-height: 1.6; }
   #console .steps { display: flex; flex-direction: column; gap: 4px; color: #b9bac2; font-size: 11.5px; }
@@ -172,9 +172,10 @@
     orgSub: 'DEEPSEEK HARNESS',
     welcomeBox: 'DEEPSEEK HARNESS',
     footer: 'POWERED BY DEEPSEEK',
-    accent: '#ff7500',
-    glitchA: '#ff3b30',
-    glitchB: '#2971b8'
+    accent: '#39c5bb',
+    glitchA: '#ff4fa3',
+    glitchB: '#00a6c4',
+    paletteRevision: 2
   };
   document.documentElement.classList.add('dsu-lock');
 </script>
@@ -330,13 +331,13 @@
             <div class="__ss_groupTitle">视觉</div>
             <div class="__ss_field"><label class="__ss_label">主题</label>
               <select class="__ss_select" id="sTheme">
-                <option value="light" selected>浅色 · 暖白档案底板（参考片原色）</option>
-                <option value="dark">深色 · 暗底板</option>
+                <option value="light" selected>浅色 · 暖白档案底板（初音青舞台灯）</option>
+                <option value="dark">深色 · 暗夜声库底板（霓虹声纹）</option>
               </select>
             </div>
             <div class="__ss_two">
-              <div class="__ss_field"><label class="__ss_label">强调色 · 橙</label><div class="__ss_row"><input class="__ss_swatch" type="color" value="#ff7500" id="sAccent"><span class="__ss_status">#ff7500</span></div></div>
-              <div class="__ss_field"><label class="__ss_label">故障色 · 蓝</label><div class="__ss_row"><input class="__ss_swatch" type="color" value="#2971b8" id="sGlitch"><span class="__ss_status">#2971b8</span></div></div>
+              <div class="__ss_field"><label class="__ss_label">强调色 · 初音青</label><div class="__ss_row"><input class="__ss_swatch" type="color" value="#39c5bb" id="sAccent"><span class="__ss_status">#39c5bb</span></div></div>
+              <div class="__ss_field"><label class="__ss_label">故障色 · 天青</label><div class="__ss_row"><input class="__ss_swatch" type="color" value="#00a6c4" id="sGlitch"><span class="__ss_status">#00a6c4</span></div></div>
             </div>
           </div>
 
