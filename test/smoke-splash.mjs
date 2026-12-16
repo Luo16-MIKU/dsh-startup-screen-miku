@@ -359,7 +359,7 @@ console.log('\n[9] 右下角身份读数：不压版心、窄窗口不丢、第 
   check('.dsu-idline.dsu-in 落到 transform: none', /\.dsu-idline\.dsu-in\s*\{[^}]*transform:\s*none/.test(css))
   check('窄窗口不再藏掉身份读数（无 display:none 规则）', !/\.dsu-idline\s*\{\s*display:\s*none/.test(css))
   check('那条 @media(max-width:1180px) 兜底已移除', !/1180px/.test(css))
-  check('第 3 幕起（i >= 2）就收掉身份读数', /if \(i >= 2\) ui\.idline\.classList\.remove\('dsu-in'\)/.test(src))
+  check('第 3 幕起（i >= 2）就收掉身份读数并停用三连节奏', /if \(i >= 2\) \{ ui\.idline\.classList\.remove\('dsu-in'\); miku\.armed = false \}/.test(src))
   check('退场只发生在 stepLoop 开场与 finale 两处', (src.match(/ui\.idline\.classList\.remove\('dsu-in'\)/g) || []).length === 2)
 }
 
@@ -512,56 +512,48 @@ console.log('\n[13] 立即预览（replay）必须真的重挂一次运行时')
   check('连续点两次各追加一个脚本', scriptsOf(r.head).length === before + 2, String(scriptsOf(r.head).length))
 }
 
-console.log('\n[14] 液态玻璃：透出背景，但主体素材保持不透明')
+console.log('\n[14] Miku Edition 不透明契约：旧版玻璃选项全部失效')
 {
-  const g = run(true, { glass: true, glassOpacity: 0.4, glassBlur: 24, glassSaturate: 170 })
-  check('开了玻璃 → 根节点带 dsu-glass', g.root.classList.contains('dsu-glass'), g.root._cls)
-  check('--dsu-glass-alpha 生效', g.root.style.getPropertyValue('--dsu-glass-alpha') === '0.4', g.root.style.getPropertyValue('--dsu-glass-alpha'))
-  check('--dsu-glass-blur 生效', g.root.style.getPropertyValue('--dsu-glass-blur') === '24px', g.root.style.getPropertyValue('--dsu-glass-blur'))
-  check('--dsu-glass-sat 生效', g.root.style.getPropertyValue('--dsu-glass-sat') === '170%', g.root.style.getPropertyValue('--dsu-glass-sat'))
-  check('开玻璃时不立即置透明（会露出 DSH 0.2.1 的启动白底）', g.root.style.background !== 'transparent', String(g.root.style.background))
-  check('源码里透明是在底板 opacity=1 之后才设置', /ui\.plate\.style\.opacity = '1'[\s\S]{0,400}root\.style\.background = 'transparent'/.test(fs.readFileSync(BUNDLE, 'utf8')))
+  const src = fs.readFileSync(BUNDLE, 'utf8')
+  const legacy = run(true, { glass: true, glassOpacity: 0.4, glassBlur: 24, glassSaturate: 170, glassBackdropBlur: 30 })
+  check('旧配置 glass:true 不会再让根节点带 dsu-glass', !legacy.root.classList.contains('dsu-glass'), legacy.root._cls)
+  check('玻璃透明 / 磨砂 / 饱和度变量全都不写入', ['--dsu-glass-alpha', '--dsu-glass-blur', '--dsu-glass-sat'].every((k) => legacy.root.style.getPropertyValue(k) === ''), ['alpha', 'blur', 'sat'].map((k) => legacy.root.style.getPropertyValue('--dsu-glass-' + k)).join('|'))
+  check('背景模糊变量不写入', legacy.root.style.getPropertyValue('--dsu-backdrop-blur') === '', legacy.root.style.getPropertyValue('--dsu-backdrop-blur'))
+  check('不再插入 .dsu-backdrop 背景层', !legacy.root.children.some((c) => c && c.classList && c.classList.contains('dsu-backdrop')))
+  check('即使数值越界也不会产生磨砂', !legacy.root.classList.contains('dsu-glass'))
 
   const off = run(true)
-  check('默认不开启玻璃', !off.root.classList.contains('dsu-glass'), off.root._cls)
-  check('默认不动根节点背景', !off.root.style.background, String(off.root.style.background))
+  check('默认根节点不带 dsu-glass', !off.root.classList.contains('dsu-glass'), off.root._cls)
+  check('根节点背景始终保持实色，不置 transparent', off.root.style.background !== 'transparent' && legacy.root.style.background !== 'transparent', String(legacy.root.style.background))
+  check('底板没有被改成半透明', !/ui\.plate\.style\.opacity\s*=\s*['"]0\./.test(src) && /ui\.plate\.style\.opacity = '1'/.test(src))
 
-  /* 区间夹取：越界值也要落到合法范围 */
-  const edge = run(true, { glass: true, glassOpacity: 5, glassBlur: 999, glassSaturate: 10 })
-  check('不透明度被夹到 0.95', edge.root.style.getPropertyValue('--dsu-glass-alpha') === '0.95', edge.root.style.getPropertyValue('--dsu-glass-alpha'))
-  check('磨砂被夹到 60px', edge.root.style.getPropertyValue('--dsu-glass-blur') === '60px', edge.root.style.getPropertyValue('--dsu-glass-blur'))
-  check('饱和度被夹到 100%', edge.root.style.getPropertyValue('--dsu-glass-sat') === '100%', edge.root.style.getPropertyValue('--dsu-glass-sat'))
-
-  /* 样式表里必须有真正的磨砂与半透明规则，而不是只改了变量 */
-  const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
-  check('CSS 有 backdrop-filter 磨砂', /backdrop-filter:\s*blur\(var\(--dsu-glass-blur/.test(css))
-  check('CSS 让底板半透明（用 alpha 变量）', /\.dsu-glass \.dsu-plate[\s\S]{0,400}var\(--dsu-glass-alpha/.test(css))
-  check('CSS 让黑幕半透明', /\.dsu-glass \.dsu-black[\s\S]{0,200}rgba\(4, 6, 10/.test(css))
-  check('CSS 有液态高光动画', /@keyframes dsu-glass-drift/.test(css))
-  check('CSS 根节点背景透明', /#dsh-startup-root\.dsu-glass\s*\{\s*background:\s*transparent/.test(css))
+  check('运行时主动清除热更新残留的 dsu-glass 类', /root\.classList\.remove\('dsu-glass'\)/.test(src))
+  check('运行时从不添加 dsu-glass 类', !/classList\.add\('dsu-glass'\)/.test(src))
+  check('运行时不读取 C.glass 透明分支', !/if \(C\.glass\)/.test(src) && !/backdropOn/.test(src))
+  check('运行时不再生成背景层', !/dsu-backdrop/.test(src))
+  check('低层 normalize 强制 glass=false（旧配置也会被忽略）', /out\.glass = false/.test(src))
 }
 
-console.log('\n[15] 背景模糊：独立图层，不与任何素材绑定')
+console.log('\n[15] Miku 深化动画：全代码粒子 / 声呐 / 互动火花 / 流动光带')
 {
-  const bgOf = (r2) => r2.root.children.filter((c) => c && c.classList && c.classList.contains('dsu-backdrop'))[0]
-
-  const on = run(true, { glass: true, glassBackdropBlur: 30 })
-  const bg = bgOf(on)
-  check('开玻璃 → 生成 .dsu-backdrop 背景层', !!bg)
-  check('背景层在最底（root 第一个子节点）', on.root.children[0] === bg, on.root.children[0] && on.root.children[0]._cls)
-  check('--dsu-backdrop-blur 按配置生效', on.root.style.getPropertyValue('--dsu-backdrop-blur') === '30px', on.root.style.getPropertyValue('--dsu-backdrop-blur'))
-  check('背景层不带任何壁纸背景（已移除该功能）', !!bg && !String(bg.style.backgroundImage || ''), bg && bg.style.backgroundImage)
-
-  const noGlass = run(true, { glass: false })
-  check('没开玻璃 → 不生成背景层', !bgOf(noGlass))
-
-  const clamp = run(true, { glass: true, glassBackdropBlur: 999 })
-  check('背景模糊被夹到 80px', clamp.root.style.getPropertyValue('--dsu-backdrop-blur') === '80px', clamp.root.style.getPropertyValue('--dsu-backdrop-blur'))
-
-  const css2 = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
-  check('CSS 有 .dsu-backdrop 图层', /\.dsu-backdrop\s*\{[\s\S]{0,400}backdrop-filter:\s*blur\(var\(--dsu-backdrop-blur/.test(css2))
-  check('CSS 里已没有壁纸层 .dsu-wall', !/\.dsu-wall/.test(css2))
-  check('壁纸路由已移除（splash.js 不再请求）', !fs.readFileSync(BUNDLE, 'utf8').includes('/dsh-startup/wallpaper'))
+  const src = fs.readFileSync(BUNDLE, 'utf8')
+  const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
+  const a = src.indexOf('var lanes = [')
+  const b = src.indexOf('\n    ]', a)
+  const lanes = a === -1 || b === -1 ? [] : src.slice(a, b).match(/\['/g) || []
+  check('环境漂浮字符共 21 个，仅 01 / 10 / 39 / ♪ / ♫ 字符节点', lanes.length === 21 && src.includes('dsu-miku-particle'), String(lanes.length))
+  check('粒子含 01、39、音符且部分为玫红', src.includes("'39'") && src.includes("'♪'") && src.includes('dsu-miku-particle-pink'))
+  check('开场声库铭牌有两条声纹轨（各 7 柱）', /function bootEq\(pink\)/.test(src) && src.includes('dsu-miku-boot-eq-pink') && /var heights = \[36, 68, 46, 100, 62, 86, 34\]/.test(src) && src.includes('bootEq(false)') && src.includes('bootEq(true)'))
+  check('每幕切换触发 mikuBeat() 声呐环', /setSlats\(n\)\r?\n\s+mikuBeat\(\)/.test(src))
+  check('Pulse 同时触发门牌同步与按钮火花', /function mikuPulse\(e\)/.test(src) && /mikuBurst\(\)/.test(src) && /dsu-miku-tap/.test(src))
+  check('键盘 accepted、点击与三连输入都会触发 mikuPulse（含定义共 4 处）', (src.match(/mikuPulse\(e\)/g) || []).length >= 4)
+  check('鼠标冒泡有去重，不会一次点击喷两轮火花', /if \(e\.currentTarget === ui\.action && ui\.btn\.contains\(e\.target\)\) return/.test(src) && /mikuPulsedEvents\.add\(e\)/.test(src))
+  check('互动火花由 12 个文字节点构成，颜色青 / 粉交替', (src.match(/dsu-miku-spark/g) || []).length >= 2 && src.includes("'♪', '01'") && src.includes('dsu-miku-spark-pink') && /for \(var b = 0; b < glyphs\.length; b\+\+\)/.test(src))
+  for (const key of ['dsu-miku-boot-bar', 'dsu-miku-float', 'dsu-miku-sonar', 'dsu-miku-spark-fly', 'dsu-miku-flow', 'dsu-miku-glint', 'dsu-miku-rule-flow', 'dsu-miku-slat-breathe']) {
+    check('CSS 含 @keyframes ' + key, css.includes('@keyframes ' + key))
+  }
+  check('漂浮 / 火花动画都只改 transform 与 opacity', /\.dsu-miku-particle\s*\{[^}]*will-change:\s*transform, opacity/.test(css) && /\.dsu-miku-spark\s*\{[^}]*will-change:\s*transform, opacity/.test(css))
+  check('prefers-reduced-motion 会停用全部新增装饰动画', /@media \(prefers-reduced-motion: reduce\)\s*\{\s*#dsh-startup-root \.dsu-miku-boot-eq i,[\s\S]{0,1200}\.dsu-miku-spark \{ animation: none; \}/.test(css))
 }
 
 console.log('\n[16b] 启动期不得露出 DSH 白底（0.2.1 起 body 被强制 #fff）')
@@ -571,27 +563,19 @@ console.log('\n[16b] 启动期不得露出 DSH 白底（0.2.1 起 body 被强制
   check('覆盖 --dsh-boot-bg 为黑色', /--dsh-boot-bg:#000/.test(hostSrc))
 }
 
-console.log('\n[16] 背景模糊必须真的生效（contain:paint 回归防线）')
+console.log('\n[16] 应用本体永不被启动动画模糊；启动期协作契约保留')
 {
-  const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
   const src = fs.readFileSync(BUNDLE, 'utf8')
-
-  /* contain:paint 会把根节点变成 backdrop 根，backdrop-filter 只能采自己内部 → 表现是「只透不糊」 */
+  const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
   const cssNoComment = css.replace(/\/\*[\s\S]*?\*\//g, '')
-  check('CSS 不再有 contain: paint', !/contain:\s*layout\s+paint/.test(cssNoComment), (cssNoComment.match(/contain:[^;]*/g) || []).join(' | '))
+  check('CSS 仍然没有 contain: paint（不破坏合成层）', !/contain:\s*layout\s+paint/.test(cssNoComment), (cssNoComment.match(/contain:[^;]*/g) || []).join(' | '))
   check('仍然保留 layout style 收敛', /contain:\s*layout style/.test(css))
+  check('不再包含应用本体模糊兜底 blurAppBackdrop', !/blurAppBackdrop/.test(src))
+  check('不再记录 / 还原其他节点的 filter', !/blurredNodes|restoreAppBackdrop/.test(src))
+  check('运行时没有任何 style.filter 写入', !/\.style\.filter\s*=/.test(src))
+  check('不再有 C.glass 透明分支或 dsu-backdrop 插入', !/C\.glass|dsu-backdrop|backdropOn/.test(src))
 
-  /* 兜底：内核不支持 backdrop-filter 时，直接模糊应用本体 */
-  check('有 blurAppBackdrop 兜底', /function blurAppBackdrop\(/.test(src))
-  check('背景模糊直接作用于应用本体，且上限 60（超过就成纯色）', /blurAppBackdrop\(Math\.min\(60, backdropBlur\)\)/.test(src))
-  check('揭幕会还原应用本体的 filter', /function finish\(\)[\s\S]{0,400}restoreAppBackdrop\(\)/.test(src))
-  check('dispose 也会还原', /function dispose\(\)[\s\S]{0,300}restoreAppBackdrop\(\)/.test(src))
-
-  /* 第三方浮层：不糊、不改写 filter，并对外暴露配合点 */
-  check('有 isForeignOverlay 判定', /function isForeignOverlay\(node\)/.test(src))
-  check('支持 data-dsh-overlay 约定标记', /data-dsh-overlay/.test(src))
-  check('fixed 且层级低于启动界面的按浮层处理', /position === 'fixed'/.test(src) && /z < 2147483000/.test(src))
-  check('模糊循环里跳过第三方浮层', /if \(isForeignOverlay\(node\)\) continue/.test(src))
+  /* 第三方浮层：不需要再被模糊，但启动期协作标记照常对外暴露 */
   check('启动期给 body 打标记', /setAttribute\('data-dsh-startup-running'/.test(src))
   check('收尾移除启动期标记', /removeAttribute\('data-dsh-startup-running'/.test(src))
   check('向浮层管理器登记启动界面', /window\.dshwRegisterMask\(root\)/.test(src))

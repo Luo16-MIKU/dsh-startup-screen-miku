@@ -6,6 +6,7 @@
 import { EventEmitter } from 'node:events'
 import fs from 'node:fs'
 import os from 'node:os'
+import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -59,7 +60,7 @@ try {
   const js = read('lib/splash.js')
   const css = read('lib/splash.css')
   const client = read('lib/client.js')
-  check('版本为 Miku Edition 预发布版本', pkg.version === '1.4.0-miku.1', pkg.version)
+  check('版本为 Miku Edition 预发布版本', pkg.version === '1.4.0-miku.3', pkg.version)
   check('仓库指向 personal fork', pkg.repository.url === 'git+https://github.com/Luo16-MIKU/dsh-startup-screen.git', pkg.repository.url)
   check('保留原作者并署名 fork 维护者', pkg.author === '沈宏宏' && pkg.contributors.includes('Luo16-MIKU'))
   check('原有暖白档案底板 / 鲸鱼角色 / 六幕关键词保留在 CSS', ['.dsu-plate', '.dsu-logo', '.dsu-reticle', '.dsu-welcome', '.dsu-miku-id'].every(s => css.includes(s)))
@@ -68,7 +69,7 @@ try {
   check('仓库不存在视频 / GIF 资源', files.every(f => !/\.(mp4|m4v|webm|mov|mkv|avi|flv|wmv|gif)$/i.test(f)), files.filter(f => /\.(mp4|webm|mov|gif)$/i.test(f)).join(', '))
   check('运行时不加载视频或新图片资源', !/<video\b|createElement\(['"]video|\.(mp4|webm|mov|png|jpe?g|webp|gif|svg)['"`)]/i.test(js + '\n' + css + '\n' + client))
   check('运行时不引入外部字体 / 图片 URL', !/url\s*\(\s*['"]?https?:/i.test(css))
-  check('音效仍只有原版素材目录内的 mp3', fs.readdirSync(path.join(ROOT, 'lib/assets')).every(f => f.endsWith('.mp3')) && fs.readdirSync(path.join(ROOT, 'lib/assets')).length === 8)
+  check('素材仅有 8 个内置 mp3（6 句 Miku 风格语音 + 2 个原版界面音效）', fs.readdirSync(path.join(ROOT, 'lib/assets')).every(f => f.endsWith('.mp3')) && fs.readdirSync(path.join(ROOT, 'lib/assets')).length === 8)
 
   console.log('\n[2] 初音元素由 DOM / CSS / SVG 代码绘制')
   check('DOM 有声纹铭牌 HATSUNE MIKU + 01', js.includes('class="dsu-miku-id"') && js.includes('class="dsu-miku-id-num">01') && js.includes('HATSUNE MIKU'))
@@ -101,9 +102,47 @@ try {
   check('忽略长按 repeat / 输入法组合 / 修饰键', js.includes("e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey"))
   check('跳过仅在两段交互等待已武装且 allowSkip 开启时生效', js.includes('if (!C.allowSkip || !miku.armed || finished || skipped) return'))
   check('第三次达到阈值直接 requestSkip()', /if \(n >= RAPID_SKIP\.presses\)[\s\S]{0,240}requestSkip\(\)/.test(js))
-  check('鼠标点击只触发节奏电位，不计入三连', /function onClick\(e\) \{ e\.preventDefault\(\); mikuPulse\(\); fin\(\) \}/.test(js))
+  check('鼠标点击只触发节奏电位，不计入三连', /function onClick\(e\) \{[\s\S]{0,190}mikuPulse\(e\); fin\(\)/.test(js) && js.includes('mikuPulsedEvents.add(e)'))
   check('完成 / 清理时移除键盘监听并清定时器', js.includes("document.removeEventListener('keydown', onMikuRapidKey, true)") && js.includes('cleanupMikuRapid()'))
   check('提示文案说明 Enter / Space 快速连按三次', js.includes('快速连按 <kbd>×3</kbd> 立即跳过'))
+
+  console.log('\n[5] Miku 风格音源与统一不透明界面')
+  let gotVoice = await config()
+  check('内置声库是默认语音来源（开箱即用）', gotVoice.config.voiceSource === 'asset' && gotVoice.config.voice === true, gotVoice.config.voiceSource)
+  check('Host 默认参数与 Miku 版一致', /voiceSource: 'asset'/.test(read('lib/index.js')) && /glass: false/.test(read('lib/index.js')) && /out\.glass = false/.test(read('lib/index.js')))
+  check('六个语音素材都是有效 MP3 且大小合理（含头 1000B 以上）', fs.readdirSync(path.join(ROOT, 'lib/assets')).filter(f => /^line-[1-6]\.mp3$/.test(f)).every(f => { const b = fs.readFileSync(path.join(ROOT, 'lib/assets', f)); return b.length > 1000 && (b.subarray(0, 3).toString('latin1') === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) }))
+  const mechanicalHashes = [
+    'aa02a9d643e589ba1086857fdd73fc715ffcb84637fbeff01033f2e454daf5ad',
+    '89e39345f03732d98c0da0efca1a338f99e378178708dfad51d62343c1ffce84',
+    'fbc2ae827845ccb7ca8837d4bba80d78215f838e92fb7decda939ce70cac553a',
+    '64a91ef4789a73c173a207b9f29340d1102fdac95e8c53880105df4f5e8579cf',
+    '3e3ed157a61dcd2aee158e8ccca59b6ae06e047b8ee13adf81eee977de7ddd2a',
+    '215b7c4c79e0c601dbcd0531e4f04a9c0e5b395a0e54742663bec796bcaa262b',
+  ]
+  check('六句语音是机械调声后的固定资产（防止回退为原先自然 TTS 母带）', mechanicalHashes.every((h, i) => createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'lib/assets', 'line-' + (i + 1) + '.mp3'))).digest('hex') === h))
+  check('两个原版界面音效未混入机械声库替换', fs.existsSync(path.join(ROOT, 'lib/assets/sfx-tick.mp3')) && fs.existsSync(path.join(ROOT, 'lib/assets/sfx-ticks-run.mp3')))
+  const voiceDoc = read('docs/VOICE.md')
+  check('机械音色文档写明带限锯齿喉音 / 相位声码器 / 非官方近似', ['带限锯齿', '相位声码器', '半音', '非官方', 'DSP'].every(k => voiceDoc.includes(k)))
+  check('设置面板标注默认机械声库与备用 TTS 的边界', client.includes('电子歌姬机械音') && client.includes('Phase Vocoder') && client.includes('系统 TTS（备用 · 非 Miku）'))
+  check('Host 不再暴露玻璃默认值 / 范围', !/glassOpacity|glassBlur|glassSaturate|glassBackdropBlur/.test(read('lib/index.js')))
+  gotVoice = await config('POST', { glass: true, glassOpacity: 0.4, glassBlur: 24 })
+  check('旧版 glass:true 被忽略且不落盘', gotVoice.config.glass === false && gotVoice.config.glassOpacity === undefined && gotVoice.config.glassBlur === undefined, JSON.stringify(gotVoice.config))
+  gotVoice = await config('POST', { action: 'reset' })
+  check('设置页暴露 Miku 声库并标明 TTS 只是备用', client.includes('Miku 机械声库（内置 · 推荐）') && client.includes('系统 TTS（备用 · 非 Miku）') && client.includes('非官方 Miku 风格近似声库'))
+  check('旧「电影旁白」预设和玻璃控件已移除', !client.includes('套用「电影旁白」档') && !/glassOpacity|glassBlur|glassSaturate|glassBackdropBlur/.test(client))
+  check('面板说明启动底板不透明', client.includes('始终不透明 · 已关闭液态玻璃') && client.includes('移除了半透明底板、背景磨砂和本体模糊'))
+
+  console.log('\n[6] 更炫酷的纯代码动效护栏')
+  check('环境字符粒子、互动火花、声呐层均已接入 DOM', ['dsu-miku-particles', 'dsu-miku-ripple', 'dsu-miku-burst'].every(c => js.includes(c)))
+  check('启动声纹、每幕声呐、点击火花、同步门牌均有实现', ['function bootEq(pink)', 'function mikuBeat()', 'function mikuBurst()', 'function mikuPulse(e)'].every(c => js.includes(c)))
+  check('CSS 新增 8 组关键帧且保留 reduced-motion', ['dsu-miku-boot-bar', 'dsu-miku-float', 'dsu-miku-sonar', 'dsu-miku-spark-fly', 'dsu-miku-flow', 'dsu-miku-glint', 'dsu-miku-rule-flow', 'dsu-miku-slat-breathe'].every(k => css.includes('@keyframes ' + k)) && css.includes('@media (prefers-reduced-motion: reduce)'))
+  check('应用本体模糊兜底已完全移除', !/blurAppBackdrop|restoreAppBackdrop|blurredNodes|backdropOn|C\.glass/.test(js))
+  check('纯代码边界仍成立：没有外链媒体或新增图片文件', !/url\s*\(\s*['"]?https?:/i.test(css) && files.filter(f => f.startsWith('lib/')).every(f => !/\.(mp4|webm|mov|gif|png|jpe?g|webp|svg)$/i.test(f)))
+
+  console.log('\n[7] 声库真实播放与快速跳过')
+  check('素材播放使用统一的可取消声源登记', /function startTracked\(c, src, g, onDone\)/.test(js) && /liveSources\.push\(entry\)/.test(js) && /function stopAll\(\)/.test(js) && /entry\.src\.stop\(\)/.test(js))
+  check('跳过 / 揭幕 / dispose 都会停止声库缓冲，而不只停系统 TTS', /stop: function \(\) \{ try \{ if \(supported\) window\.speechSynthesis\.cancel\(\) \} catch \(e\) \{\} audio\.stop\(\); setMeter\(false\) \}/.test(js) && js.includes('audio.stop()'))
+  check('电平柱在语音开始时点亮、完成或被取消时熄灭', /setMeter\(true\)\s+return audio\.playAssetAndWait\(asset, 0\.85\)\.then\(function \(ms\) \{\s+setMeter\(false\)/.test(js))
 
   console.log('\n============================')
   console.log('  passed ' + pass + ' / failed ' + fail)

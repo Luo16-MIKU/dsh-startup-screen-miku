@@ -1576,3 +1576,237 @@
   #dsh-startup-root .dsu-welcome.dsu-in .dsu-miku-wave i,
   #dsh-startup-root.dsu-miku-tap .dsu-miku-eq i { animation: none; }
 }
+
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * MIKU EDITION · LIVE STAGE v2
+ * 仍不新增位图 / 视频 / 字体：更丰富的只是光、字符和节奏。
+ * ① 黑幕声库均衡器  ② 留白区的 01 / ♪ / ♫ / 39 漂浮粒子  ③ 每幕张开的声呐环
+ * ④ 敲击按钮时从「01」门牌中心迸出的音符与 01 火花  ⑤ 流动的进度带 / 呼吸灯格
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ① 鲸鱼标识下的声库铭牌：两道舞台轨夹住七柱迷你频谱，逐柱相位错开 */
+.dsu-miku-boot-eq {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 15px;
+  width: 26px;
+}
+.dsu-miku-boot-eq i {
+  display: block;
+  width: 2px;
+  min-height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #b6fff6 0%, var(--dsu-miku) 70%, #0b8f87 100%);
+  transform-origin: 50% 100%;
+  opacity: 0.8;
+  box-shadow: 0 0 4px rgba(var(--dsu-miku-rgb), 0.32);
+}
+.dsu-miku-boot-eq i:nth-child(2) { animation-delay: -160ms; }
+.dsu-miku-boot-eq i:nth-child(3) { animation-delay: -310ms; }
+.dsu-miku-boot-eq i:nth-child(4) { animation-delay: -90ms; }
+.dsu-miku-boot-eq i:nth-child(5) { animation-delay: -240ms; }
+.dsu-miku-boot-eq i:nth-child(6) { animation-delay: -390ms; }
+.dsu-miku-boot-eq i:nth-child(7) { animation-delay: -200ms; }
+.dsu-miku-boot-eq.dsu-miku-boot-eq-pink i {
+  background: linear-gradient(180deg, #ffd0ea 0%, var(--dsu-miku-pink) 68%, #a01664 100%);
+  box-shadow: 0 0 4px rgba(var(--dsu-miku-pink-rgb), 0.35);
+}
+.dsu-black-inner.dsu-in .dsu-miku-boot-eq i {
+  animation: dsu-miku-boot-bar 610ms ease-in-out infinite alternate;
+}
+@keyframes dsu-miku-boot-bar {
+  0% { transform: scaleY(0.22); opacity: 0.42; }
+  52% { transform: scaleY(0.72); opacity: 0.88; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+
+/* ② 环境漂浮字符：全部很小的散点，主要分布在侧边和上下留白，不进主体底板 */
+.dsu-miku-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+#dsh-startup-root.dsu-miku-live .dsu-miku-particles { opacity: 1; }
+.dsu-miku-particle {
+  position: absolute;
+  display: block;
+  margin: 0;
+  font-family: var(--dsu-mono);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--dsu-miku-ring);
+  opacity: 0;
+  text-shadow: 0 0 8px rgba(var(--dsu-miku-rgb), 0.2);
+  animation: dsu-miku-float 20s linear infinite;
+  will-change: transform, opacity;
+}
+.dsu-miku-particle-fig {
+  font-family: var(--dsu-din);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.08em;
+}
+.dsu-miku-particle:nth-child(3n + 1) { color: var(--dsu-miku-ink); }
+.dsu-miku-particle-pink { color: var(--dsu-miku-hot); text-shadow: 0 0 8px rgba(var(--dsu-miku-pink-rgb), 0.2); }
+.dsu-miku-particle:nth-child(3n + 1).dsu-miku-particle-pink { color: var(--dsu-miku-hot); }
+.dsu-dark .dsu-miku-particle,
+.dsu-dark .dsu-miku-particle:nth-child(3n + 1) {
+  color: #44e6d8;
+  text-shadow: 0 0 10px rgba(var(--dsu-miku-rgb), 0.62), 1px 0 0 rgba(var(--dsu-miku-pink-rgb), 0.22);
+}
+.dsu-dark .dsu-miku-particle.dsu-miku-particle-pink { color: #ff79ba; text-shadow: 0 0 10px rgba(var(--dsu-miku-pink-rgb), 0.6); }
+@keyframes dsu-miku-float {
+  0% { opacity: 0; transform: translate3d(0, 26px, 0) rotate(-9deg) scale(0.84); }
+  13% { opacity: var(--miku-alpha, 0.2); }
+  48% { opacity: var(--miku-alpha, 0.2); transform: translate3d(calc(var(--miku-drift, 16px) * 0.56), -74px, 0) rotate(1deg) scale(1); }
+  82% { opacity: calc(var(--miku-alpha, 0.2) * 0.72); }
+  100% { opacity: 0; transform: translate3d(var(--miku-drift, 16px), -178px, 0) rotate(11deg) scale(1.04); }
+}
+
+/* ③ 声呐环：原版中央状态仍在上层；这里只在每一步切换时张开三圈，不常驻遮挡 */
+.dsu-miku-ripple {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: min(72vw, 92vh, 1040px);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+}
+.dsu-miku-ripple i {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.dsu-miku-ripple i:nth-child(1) {
+  inset: 0;
+  border: 1px solid rgba(var(--dsu-miku-rgb), 0.55);
+  box-shadow: 0 0 16px rgba(var(--dsu-miku-rgb), 0.10), inset 0 0 24px rgba(var(--dsu-miku-rgb), 0.055);
+}
+.dsu-miku-ripple i:nth-child(2) {
+  inset: 11%;
+  border: 1px solid rgba(var(--dsu-miku-pink-rgb), 0.5);
+  box-shadow: 0 0 14px rgba(var(--dsu-miku-pink-rgb), 0.10);
+}
+.dsu-miku-ripple i:nth-child(3) {
+  inset: 23%;
+  border: 1px dashed rgba(var(--dsu-miku-rgb), 0.44);
+}
+.dsu-dark .dsu-miku-ripple i:nth-child(1) { border-color: rgba(var(--dsu-miku-rgb), 0.55); box-shadow: 0 0 22px rgba(var(--dsu-miku-rgb), 0.24), inset 0 0 40px rgba(var(--dsu-miku-rgb), 0.08); }
+.dsu-dark .dsu-miku-ripple i:nth-child(2) { border-color: rgba(var(--dsu-miku-pink-rgb), 0.5); box-shadow: 0 0 26px rgba(var(--dsu-miku-pink-rgb), 0.2); }
+.dsu-dark .dsu-miku-ripple i:nth-child(3) { border-color: rgba(150, 255, 246, 0.35); }
+#dsh-startup-root.dsu-miku-beat .dsu-miku-ripple { opacity: 1; }
+#dsh-startup-root.dsu-miku-beat .dsu-miku-ripple i {
+  animation: dsu-miku-sonar 1180ms cubic-bezier(0.16, 0.72, 0.3, 1) both;
+}
+#dsh-startup-root.dsu-miku-beat .dsu-miku-ripple i:nth-child(2) { animation-delay: 115ms; }
+#dsh-startup-root.dsu-miku-beat .dsu-miku-ripple i:nth-child(3) { animation-delay: 230ms; }
+@keyframes dsu-miku-sonar {
+  0% { opacity: 0; transform: scale(0.24) rotate(0deg); }
+  18% { opacity: 0.92; }
+  55% { opacity: 0.44; }
+  100% { opacity: 0; transform: scale(1.04) rotate(16deg); }
+}
+
+/* ④ 互动火花：只从被按下 / 被回车触发的按钮中心迸出，字符随脉冲飞散后消失 */
+.dsu-miku-burst {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 0;
+  height: 0;
+  z-index: 64;
+  pointer-events: none;
+}
+.dsu-miku-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  font-family: var(--dsu-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--dsu-miku-ring);
+  text-shadow: 0 0 6px rgba(var(--dsu-miku-rgb), 0.32);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: dsu-miku-spark-fly 690ms cubic-bezier(0.15, 0.7, 0.32, 1) var(--lag, 0ms) both;
+}
+.dsu-miku-spark:nth-child(3n + 2) { font-family: var(--dsu-din); font-style: italic; font-size: 14px; letter-spacing: -0.04em; }
+.dsu-miku-spark-pink { color: var(--dsu-miku-hot); text-shadow: 0 0 6px rgba(var(--dsu-miku-pink-rgb), 0.34); }
+.dsu-dark .dsu-miku-spark { color: #6ff9ed; text-shadow: 0 0 10px rgba(var(--dsu-miku-rgb), 0.74); }
+.dsu-dark .dsu-miku-spark-pink { color: #ff7dbb; text-shadow: 0 0 11px rgba(var(--dsu-miku-pink-rgb), 0.76); }
+@keyframes dsu-miku-spark-fly {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.42) rotate(0deg); }
+  16% { opacity: 1; }
+  68% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -60px))) scale(1.08) rotate(var(--rot, 18deg)); }
+}
+
+/* ⑤ 原版进度条 / 当前阶段格 / 渐变分隔线：赋予流动感，宽度和时序保持原样 */
+.dsu-progress i {
+  position: relative;
+  overflow: hidden;
+  background-size: 220% 100%;
+  animation: dsu-miku-flow 2.15s linear infinite;
+}
+.dsu-progress i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.82) 50%, transparent 100%);
+  transform: translateX(-120%);
+  animation: dsu-miku-glint 1.85s cubic-bezier(0.4, 0, 0.25, 1) infinite;
+}
+@keyframes dsu-miku-flow {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+@keyframes dsu-miku-glint {
+  0% { transform: translateX(-120%); opacity: 0; }
+  20% { opacity: 0.72; }
+  70%, 100% { transform: translateX(120%); opacity: 0; }
+}
+.dsu-rule.dsu-in {
+  background-size: 210% 100%;
+  animation: dsu-miku-rule-flow 3.6s ease-in-out infinite alternate;
+}
+@keyframes dsu-miku-rule-flow {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+.dsu-slat.dsu-on { animation: dsu-miku-slat-breathe 1.55s ease-in-out infinite alternate; }
+@keyframes dsu-miku-slat-breathe {
+  from { filter: brightness(0.92); box-shadow: 0 0 5px rgba(var(--dsu-miku-rgb), 0.22); }
+  to { filter: brightness(1.22); box-shadow: 0 0 13px rgba(var(--dsu-miku-rgb), 0.58), 0 0 19px rgba(var(--dsu-miku-pink-rgb), 0.18); }
+}
+
+/* 减少动态效果：保留静态配色与所有信息，停掉新增的装饰运动，火花直接隐藏 */
+@media (prefers-reduced-motion: reduce) {
+  #dsh-startup-root .dsu-miku-boot-eq i,
+  #dsh-startup-root .dsu-miku-particle,
+  #dsh-startup-root .dsu-miku-ripple i,
+  #dsh-startup-root .dsu-progress i,
+  #dsh-startup-root .dsu-progress i::after,
+  #dsh-startup-root .dsu-rule.dsu-in,
+  #dsh-startup-root .dsu-slat.dsu-on,
+  #dsh-startup-root .dsu-miku-spark { animation: none; }
+  #dsh-startup-root .dsu-miku-particles,
+  #dsh-startup-root .dsu-miku-ripple,
+  #dsh-startup-root .dsu-miku-burst { display: none; }
+}

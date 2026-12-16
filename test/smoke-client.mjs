@@ -57,7 +57,7 @@ const windowStub = {
 const CFG = {
   enabled: true, mode: 'session', theme: 'light', speed: 1,
   requireInteraction: true, allowSkip: true, sound: true, soundVolume: 0.5,
-  voice: true, voiceLang: 'en', voiceName: '', voiceRate: 1, voicePitch: 1, voiceVolume: 0.9,
+  voice: true, voiceSource: 'tts', voiceLang: 'en', voiceName: '', voiceRate: 1, voicePitch: 1, voiceVolume: 0.9,
   identity: 'JOYCE MOORE', identityId: '0087', accessLevel: '3',
   brand1: 'DEEPSEEK', brand2: 'SYNTHESIZE INTELLIGENCE', brand3a: 'HARNESS', brand3b: 'OS',
   orgZh: '深度求索', orgEn: 'DEEPSEEK', orgSub: 'DEEPSEEK HARNESS',
@@ -164,11 +164,12 @@ check('渲染出「权限等级」字段', texts.includes('权限等级'))
 const idInput = find(tree, (n) => n.type === 'input' && n.props.type === 'text' && n.props.value === 'JOYCE MOORE')
 check('身份名称输入框回填了当前配置', !!idInput, idInput && idInput.props.value)
 check('渲染出「启动动画」开关', texts.includes('启用启动动画'))
-check('渲染出「女声播报」开关', texts.includes('女声播报（念每一行的英文）'))
-check('渲染出「播报语言」字段', texts.includes('播报语言'))
+check('渲染出「虚拟歌姬播报」开关', texts.includes('虚拟歌姬播报（内置六句初音式语音）'))
+check('渲染出语音来源字段', texts.includes('语音来源'))
+check('TTS 模式仍提供「备用 TTS 的播报语言」', texts.includes('备用 TTS 的播报语言'))
 check('渲染出「界面音效」开关', texts.includes('界面音效'))
-check('渲染出音色选择（无 speechSynthesis 时给出提示）', texts.includes('音色'))
-check('渲染出语速/音调/音量', texts.includes('语速') && texts.includes('音调') && texts.includes('音量'))
+check('旧的「电影旁白」一键预设已移除', !texts.some((t) => t.includes('套用「电影旁白」档')))
+check('TTS 备用模式渲染出语速/音调/音量', texts.some((t) => t.includes('TTS 语速')) && texts.some((t) => t.includes('TTS 音调')) && texts.includes('音量'))
 check('渲染出「立即预览」按钮', !!find(tree, (n) => n.type === 'button' && n.props.children === '立即预览'))
 check('渲染出「恢复默认」按钮', !!find(tree, (n) => n.type === 'button' && n.props.children === '恢复默认'))
 
@@ -253,11 +254,11 @@ console.log('\n[9] 液态玻璃面板控件')
     else if (kids && typeof kids === 'object') collect(kids)
   }
   collect(t)
-  check('有「液态玻璃」开关', labels.some((l) => l.indexOf('液态玻璃') !== -1), labels.filter((l) => l.indexOf('玻璃') !== -1).join('|'))
-  check('源码里三个玻璃滑条都在', /玻璃不透明度/.test(code) && /磨砂模糊/.test(code) && /玻璃饱和度/.test(code))
-  check('「透出桌面壁纸」已删除', !/透出桌面壁纸/.test(code) && !/glassWallpaper/.test(code))
-  check('「背景模糊」独立存在（不依赖壁纸）', /背景模糊/.test(code) && /glassBackdropBlur/.test(code))
-  check('玻璃参数有 FALLBACK 兜底', /glass: true, glassOpacity: 0\.75, glassBlur: 22, glassSaturate: 160/.test(code))
+  check('渲染出始终不透明的说明卡', labels.some((l) => l.indexOf('始终不透明 · 已关闭液态玻璃') !== -1), labels.filter((l) => l.indexOf('玻璃') !== -1).join('|'))
+  check('Miku Edition 不再渲染玻璃开关 / 滑条', !labels.some((l) => l.indexOf('液态玻璃') !== -1 && l.indexOf('已关闭') === -1) && !labels.includes('玻璃不透明度') && !labels.includes('磨砂模糊') && !labels.includes('玻璃饱和度') && !labels.includes('背景模糊'))
+  check('面板源码已无旧玻璃参数绑定', !/glassOpacity|glassBlur|glassSaturate|glassBackdropBlur|glassWallpaper/.test(code))
+  check('FALLBACK 明确 opaque：glass:false 且不含玻璃数值', /glass: false/.test(code) && !/glass: true, glassOpacity/.test(code))
+  check('说明卡样式使用青→粉渐变（非玻璃磨砂）', /.__ss_note\{/.test(code) && /linear-gradient/.test(code))
 }
 
 console.log('\n[10] 设置页分类目录（点击平滑滚动）')
