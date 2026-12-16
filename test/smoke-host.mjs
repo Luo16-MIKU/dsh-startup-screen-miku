@@ -149,9 +149,9 @@ r = await call('prefix /dsh-startup/asset', 'GET', undefined, '/dsh-startup/asse
 check('目录穿越被拒 -> 404', r.statusCode === 404, String(r.statusCode))
 r = await call('prefix /dsh-startup/asset', 'GET', undefined, '/dsh-startup/asset/nope.mp3')
 check('不存在的素材 -> 404', r.statusCode === 404, String(r.statusCode))
-for (const f of ['line-1', 'line-2', 'line-3', 'line-4', 'line-5']) {
+for (const f of ['miku-ja-01', 'miku-en-01', 'miku-zh-01', 'miku-ja-06', 'miku-en-06', 'miku-zh-06']) {
   const rr = await call('prefix /dsh-startup/asset', 'GET', undefined, '/dsh-startup/asset/' + f + '.mp3')
-  check('真声素材 ' + f + '.mp3 -> 200', rr.statusCode === 200 && rr.body.length > 5000, rr.statusCode + ' ' + rr.body.length)
+  check('RVC 母带 ' + f + '.mp3 -> 200', rr.statusCode === 200 && rr.body.length > 50000, rr.statusCode + ' ' + rr.body.length)
 }
 
 console.log('\n[4] 配置读写落盘')

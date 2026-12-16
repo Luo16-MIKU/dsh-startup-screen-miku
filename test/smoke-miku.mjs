@@ -60,7 +60,9 @@ try {
   const js = read('lib/splash.js')
   const css = read('lib/splash.css')
   const client = read('lib/client.js')
-  check('版本为 Miku Edition 预发布版本', pkg.version === '1.4.0-miku.4', pkg.version)
+  check('版本为 Miku Edition 预发布版本', pkg.version === '1.4.0-miku.5', pkg.version)
+  const langs = ['ja', 'en', 'zh']
+  const rvcNames = langs.flatMap(lang => Array.from({ length: 6 }, (_, i) => `miku-${lang}-0${i + 1}.mp3`))
   check('仓库指向 personal fork', pkg.repository.url === 'git+https://github.com/Luo16-MIKU/dsh-startup-screen.git', pkg.repository.url)
   check('保留原作者并署名 fork 维护者', pkg.author === '沈宏宏' && pkg.contributors.includes('Luo16-MIKU'))
   check('原有暖白档案底板 / 鲸鱼角色 / 六幕关键词保留在 CSS', ['.dsu-plate', '.dsu-logo', '.dsu-reticle', '.dsu-welcome', '.dsu-miku-id'].every(s => css.includes(s)))
@@ -69,7 +71,7 @@ try {
   check('仓库不存在视频 / GIF 资源', files.every(f => !/\.(mp4|m4v|webm|mov|mkv|avi|flv|wmv|gif)$/i.test(f)), files.filter(f => /\.(mp4|webm|mov|gif)$/i.test(f)).join(', '))
   check('运行时不加载视频或新图片资源', !/<video\b|createElement\(['"]video|\.(mp4|webm|mov|png|jpe?g|webp|gif|svg)['"`)]/i.test(js + '\n' + css + '\n' + client))
   check('运行时不引入外部字体 / 图片 URL', !/url\s*\(\s*['"]?https?:/i.test(css))
-  check('素材仅有 8 个内置 mp3（6 句 Miku 风格语音 + 2 个原版界面音效）', fs.readdirSync(path.join(ROOT, 'lib/assets')).every(f => f.endsWith('.mp3')) && fs.readdirSync(path.join(ROOT, 'lib/assets')).length === 8)
+  check('素材目录仅有 18 条三语 RVC 母带 + 2 条原版界面音效', JSON.stringify(fs.readdirSync(path.join(ROOT, 'lib/assets')).sort()) === JSON.stringify([...rvcNames, 'sfx-tick.mp3', 'sfx-ticks-run.mp3'].sort()))
 
   console.log('\n[2] 初音元素由 DOM / CSS / SVG 代码绘制')
   check('DOM 有声纹铭牌 HATSUNE MIKU + 01', js.includes('class="dsu-miku-id"') && js.includes('class="dsu-miku-id-num">01') && js.includes('HATSUNE MIKU'))
@@ -110,26 +112,38 @@ try {
   let gotVoice = await config()
   check('内置声库是默认语音来源（开箱即用）', gotVoice.config.voiceSource === 'asset' && gotVoice.config.voice === true, gotVoice.config.voiceSource)
   check('Host 默认参数与 Miku 版一致', /voiceSource: 'asset'/.test(read('lib/index.js')) && /glass: false/.test(read('lib/index.js')) && /out\.glass = false/.test(read('lib/index.js')))
-  check('六个语音素材都是有效 MP3 且大小合理（含头 1000B 以上）', fs.readdirSync(path.join(ROOT, 'lib/assets')).filter(f => /^line-[1-6]\.mp3$/.test(f)).every(f => { const b = fs.readFileSync(path.join(ROOT, 'lib/assets', f)); return b.length > 1000 && (b.subarray(0, 3).toString('latin1') === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) }))
-  const mechanicalHashes = [
-    '0ae45b6e34be6d6f2345d282d6b4cddffc99b017c7137af4ac33b411bd10bfc5',
-    '957c02f016bf139e8741a8cb7a7b9701117eeff8146d03ea6181f7dfe917017a',
-    '8d510aa9111bf4e8d8f5c115d6614f3f498f24149f48cfff2c9a1bdc88db7a29',
-    'd04117c746f31438e4f27800937e7dc7b58b2a3f17654c50d9fade94028deeea',
-    '8b073a2c52bf2c16a6f8544d97f205502ad6f37590f2210bf603680b2260bb49',
-    '3e76867ed97a69afc44b5aa2f8343fbb4242abad4a157ae1c312a69cdb847c8a',
-  ]
-  check('六句语音是机械调声后的固定资产（防止回退为原先自然 TTS 母带）', mechanicalHashes.every((h, i) => createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'lib/assets', 'line-' + (i + 1) + '.mp3'))).digest('hex') === h))
-  check('六句连播试听为文档专用独立文件，不占内置声库槽位', fs.readFileSync(path.join(ROOT, 'docs/voice-preview.mp3')).length === 157536)
-  check('两个原版界面音效未混入机械声库替换', fs.existsSync(path.join(ROOT, 'lib/assets/sfx-tick.mp3')) && fs.existsSync(path.join(ROOT, 'lib/assets/sfx-ticks-run.mp3')))
+  const assetsDir = path.join(ROOT, 'lib/assets')
+  const manifest = JSON.parse(read('docs/voice-manifest.json'))
+  const manifestNames = manifest.assets.map(a => a.asset).sort()
+  check('发行清单恰好列出 18 条 RVC 母带（日 / 英 / 中各 6 条）', manifest.clipCount === 18 && manifest.assets.length === 18 && JSON.stringify(manifestNames) === JSON.stringify(rvcNames.slice().sort()))
+  check('清单覆盖三语种、六个槽位且文本完整', langs.every(lang => manifest.assets.filter(a => a.language === lang).map(a => a.cue).join(',') === '1,2,3,4,5,6') && manifest.assets.every(a => a.text.trim().length > 0 && a.sourceVoice.endsWith('Neural-Female') && a.rvcModel === 'Hatsune Miku V2 - VOCALOID (RVC) 250 Epoch'))
+  check('18 条母带均为可识别的 MP3 文件', rvcNames.every(name => { const b = fs.readFileSync(path.join(assetsDir, name)); return b.length > 50000 && (b.subarray(0, 3).toString('latin1') === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) }))
+  check('18 条母带的 SHA-256 与编码清单逐个一致', manifest.assets.every(a => createHash('sha256').update(fs.readFileSync(path.join(assetsDir, a.asset))).digest('hex') === a.sha256))
+  check('18 条母带总计 1,843,200 字节，均为 48 kHz / 单声道 / 192 kbps 转码', manifest.totalBytes === 1843200 && manifest.assets.reduce((n, a) => n + fs.statSync(path.join(assetsDir, a.asset)).size, 0) === manifest.totalBytes && manifest.transcoding.bitrateKbps === 192 && manifest.transcoding.channels === 1 && manifest.transcoding.sampleRate === 48000 && manifest.transcoding.gainOrEq === 'none')
+  check('母带清单记录远程执行、公开 Space、模型与调声参数', manifest.generation.execution.startsWith('remote public API') && manifest.generation.url === 'https://huggingface.co/spaces/John6666/mikuTTS' && manifest.generation.parameters.tune === 10 && manifest.generation.parameters.pitchExtraction === 'rmvpe' && manifest.generation.parameters.protect === 0.33)
+  check('运行时由 mikuAssetFor 动态返回三语 RVC 素材，不再把旧 line-* 传给播放器', /asset: 'miku-' \+ lang \+ '-0' \+ \(i \+ 1\)/.test(js) && /function mikuAssetFor\(cue\)/.test(js) && !/voice\.line\([^\n]*['"]line-[1-6]['"]/.test(js) && /return item \? item\.asset : null/.test(js))
+  check('两个原版界面音效未混入声库替换', fs.existsSync(path.join(assetsDir, 'sfx-tick.mp3')) && fs.existsSync(path.join(assetsDir, 'sfx-ticks-run.mp3')))
   const voiceDoc = read('docs/VOICE.md')
-  check('机械音色文档写明带限锯齿喉音 / 相位声码器 / 非官方近似', ['带限锯齿', '相位声码器', '半音', '非官方', 'DSP'].every(k => voiceDoc.includes(k)))
-  check('设置面板标注默认机械声库与备用 TTS 的边界', client.includes('电子歌姬机械音') && client.includes('Phase Vocoder') && client.includes('系统 TTS（备用 · 非 Miku）'))
+  check('机械音色文档写明真实 RVC 模型、三语源声线、远程生成与非官方边界', ['Hatsune Miku V2 - VOCALOID (RVC) 250 Epoch', 'John6666/mikuTTS', 'Nanami', 'Aria', 'Xiaoxiao', '非官方', 'tune: 10', 'rmvpe', '没有下载任何模型权重'].every(k => voiceDoc.includes(k)))
+  check('README 如实说明三语机械声库、独立显示语言与自定义编排', ['18', 'RVC', '单一语言', '自定义六句', '随机池', '动画显示语言'].every(k => read('README.md').includes(k)))
+  check('设置面板标注默认 RVC 机械声库与备用 TTS 的边界', client.includes('RVC') && client.includes('Miku RVC 机械声库（内置 · 推荐）') && client.includes('系统 TTS（备用 · 非 Miku）'))
   check('Host 不再暴露玻璃默认值 / 范围', !/glassOpacity|glassBlur|glassSaturate|glassBackdropBlur/.test(read('lib/index.js')))
   gotVoice = await config('POST', { glass: true, glassOpacity: 0.4, glassBlur: 24 })
   check('旧版 glass:true 被忽略且不落盘', gotVoice.config.glass === false && gotVoice.config.glassOpacity === undefined && gotVoice.config.glassBlur === undefined, JSON.stringify(gotVoice.config))
   gotVoice = await config('POST', { action: 'reset' })
-  check('设置页暴露 Miku 声库并标明 TTS 只是备用', client.includes('Miku 机械声库（内置 · 推荐）') && client.includes('系统 TTS（备用 · 非 Miku）') && client.includes('非官方 Miku 风格近似声库'))
+  check('设置页暴露 Miku 声库并标明 TTS 只是备用', client.includes('Miku RVC 机械声库（内置 · 推荐）') && client.includes('系统 TTS（备用 · 非 Miku）') && client.includes('非官方 Miku 风格近似声库'))
+  check('设置页提供 3 种配音编排 / 3 种动画显示语言', ['单一语言 · 六句同语种', '自定义六句 · 每句固定语种', '随机池 + 固定槽位', '简体中文 · 原版排版', 'English · Terminal English', '日本語 · 電子歌姫'].every(k => client.includes(k)))
+  check('设置页提供逐句语种、随机池多选、随机槽位与三语试听', ['voiceSequence', 'voiceRandomSlots', 'voicePool', 'toggleVoicePool', 'setVoiceSlot', '试听 RVC 母带', 'previewMikuSample(lang, draft)'].every(k => client.includes(k)) && client.includes("'/dsh-startup/asset/miku-' + lang + '-01.mp3'"))
+  check('随机抽签写入的同源计划可在设置页回看实际六槽语种序列', client.includes("MIKU_PLAN_STORE_UI = 'dsh-startup-screen:miku-voice-plan'") && client.includes('function readLastMikuPlan()') && client.includes("id: '__ss_miku_last_plan'") && client.includes('随机抽取结果') && client.includes("names = { ja: '日', en: '英', zh: '中' }") && js.includes("MIKU_PLAN_STORE = 'dsh-startup-screen:miku-voice-plan'") && js.includes('rememberMikuPlan()'))
+  check('Host / 运行时默认：单一日语配音、中文界面、全池随机备用、序列与随机槽完整', gotVoice.config.voicePlayback === 'single' && gotVoice.config.voiceLanguage === 'ja' && gotVoice.config.displayLang === 'zh' && JSON.stringify(gotVoice.config.voicePool) === '["ja","en","zh"]' && JSON.stringify(gotVoice.config.voiceSequence) === '["ja","zh","en","ja","zh","en"]' && JSON.stringify(gotVoice.config.voiceRandomSlots) === '["ja","zh","en","?","?","?"]')
+  gotVoice = await config('POST', { displayLang: 'en', voiceLanguage: 'zh', voicePlayback: 'random', voicePool: ['zh', 'en', 'zh', 'bad'], voiceRandomSlots: ['ja', '?', 'en', '?', '?', 'zh'] })
+  check('保存三语自定义配置：界面英语配中文声库并保留随机池 / 固定槽位', gotVoice.config.displayLang === 'en' && gotVoice.config.voiceLanguage === 'zh' && gotVoice.config.voicePlayback === 'random' && JSON.stringify(gotVoice.config.voicePool) === '["zh","en"]' && JSON.stringify(gotVoice.config.voiceRandomSlots) === '["ja","?","en","?","?","zh"]', JSON.stringify(gotVoice.config.voicePool))
+  gotVoice = await config('POST', { voicePlayback: 'sequence', voiceSequence: ['en', 'ja', 'zh', 'zh', 'ja', 'en'] })
+  check('保存逐句混编：六槽位固定语种', gotVoice.config.voicePlayback === 'sequence' && JSON.stringify(gotVoice.config.voiceSequence) === '["en","ja","zh","zh","ja","en"]')
+  gotVoice = await config('POST', { voicePlayback: 'bogus', voiceLanguage: 'fr', displayLang: 'xx', voicePool: ['xx'], voiceSequence: ['ja', 'ja'], voiceRandomSlots: ['ja', '?', '??'] })
+  check('非法枚举 / 数组被 Host 安全回退，不注入任意值', gotVoice.config.voicePlayback === 'single' && gotVoice.config.voiceLanguage === 'ja' && gotVoice.config.displayLang === 'zh' && JSON.stringify(gotVoice.config.voicePool) === '["ja","en","zh"]' && JSON.stringify(gotVoice.config.voiceSequence) === '["ja","zh","en","ja","zh","en"]' && JSON.stringify(gotVoice.config.voiceRandomSlots) === '["ja","zh","en","?","?","?"]')
+  gotVoice = await config('POST', { voiceSource: 'tts' })
+  check('仍可切回系统 TTS 备用，且不会把显式 TTS 设置误写成 asset', gotVoice.config.voiceSource === 'tts')
   check('旧「电影旁白」预设和玻璃控件已移除', !client.includes('套用「电影旁白」档') && !/glassOpacity|glassBlur|glassSaturate|glassBackdropBlur/.test(client))
   check('面板说明启动底板不透明', client.includes('始终不透明 · 已关闭液态玻璃') && client.includes('移除了半透明底板、背景磨砂和本体模糊'))
 

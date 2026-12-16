@@ -334,16 +334,16 @@ speech.cancelCalls = 0
 api.skip()
 check('按跳过时才真的掐断（cancel 1 次）', speech.cancelCalls === 1, 'cancel ' + speech.cancelCalls + ' 次')
 
-console.log('\n[8] 终幕用 line-6 欢迎语（自制落幕词，3.73 秒）')
+console.log('\n[8] 终幕与五步念白由 Miku RVC 六槽位动态选材')
 {
   const src = fs.readFileSync(BUNDLE, 'utf8')
   check('全程没有 voice.tts( 调用（不再用 TTS 念白）', !/voice\.tts\(/.test(src))
-  check('终幕挂了 line-6 素材', /voice\.line\(null, null, 'line-6'\)/.test(src))
-  check('五步念白用各自素材', /voice\.line\(step\.say, step\.zh, step\.audio\)/.test(src))
-  check('预加载包含五步与终幕', /ensureAsset\(STEPS\[i\]\.audio\)/.test(src) && /ensureAsset\('line-6'\)/.test(src))
+  check('终幕挂了 Miku 第 6 槽位素材', /voice\.line\(null, null, mikuAssetFor\(6\)\)/.test(src))
+  check('五步念白用逐槽位选出的 RVC 素材', /voice\.line\(step\.say, step\.zh, mikuAssetFor\(n\)\)/.test(src))
+  check('预加载按同一语音计划准备六条母带', /var clip = mikuAssetFor\(i \+ 1\)/.test(src) && /audio\.ensureAsset\(clip\)/.test(src))
   check('揭幕前会等欢迎语播完', /\.then\(function \(\) \{ return welcome \}\)/.test(src))
-  check('五步仍然各自挂着真声素材', (src.match(/audio: 'line-/g) || []).length === 5)
-  check('总共 6 份人声素材被引用', (src.match(/'line-[1-6]'/g) || []).length >= 6)
+  check('六槽位编排覆盖许可 / 身份 / 接入 / 读取 / 核验 / 欢迎', /for \(var i = 0; i < 6; i\+\+\)/.test(src) && /asset: 'miku-' \+ lang \+ '-0' \+ \(i \+ 1\)/.test(src))
+  check('运行期走 mikuAssetFor 而非写死单一语种素材', (src.match(/mikuAssetFor\(/g) || []).length >= 4 && /MIKU_LANGS = \['ja', 'en', 'zh'\]/.test(src))
 }
 
 console.log('\n[9] 右下角身份读数：不压版心、窄窗口不丢、第 3 幕随身份核验退场')
@@ -417,8 +417,8 @@ console.log('\n[10] 桌面端标题栏同步：仅 Windows 桌面端生效、可
 
 console.log('\n[11] 终幕欢迎语：素材完整性与时序')
 {
-  const en = fs.readFileSync(fileURLToPath(new URL('../lib/assets/line-6.mp3', import.meta.url)))
-  check('line-6 是完整落幕词（>20KB；原片那句只有 13.1KB / 0.63s）', en.length > 20000, en.length + ' 字节')
+  const en = fs.readFileSync(fileURLToPath(new URL('../lib/assets/miku-en-06.mp3', import.meta.url)))
+  check('miku-en-06 是完整英语 RVC 欢迎母带（>50KB）', en.length > 50000, en.length + ' 字节')
 
   /* 2026-10-27 换入的落幕词带 ID3v2 头，帧同步不在第 0 字节 —— 要跳过 ID3 再判 */
   const mp3SyncOk = (b) => {
@@ -433,8 +433,8 @@ console.log('\n[11] 终幕欢迎语：素材完整性与时序')
 
   /* 中文素材已移除：不应再出现在发布包里 */
   const assetDir = fileURLToPath(new URL('../lib/assets/', import.meta.url))
-  const zhLeft = fs.readdirSync(assetDir).filter((n) => n.endsWith('-zh.mp3'))
-  check('不含中文素材（已移除）', zhLeft.length === 0, zhLeft.join(',') || '无')
+  const zhRvc = fs.readdirSync(assetDir).filter((n) => /^miku-zh-0[1-6]\.mp3$/.test(n))
+  check('中文 RVC 母带六条齐全且旧中文素材已移除', zhRvc.length === 6 && !fs.readdirSync(assetDir).some((n) => /-zh\.mp3$/.test(n)), zhRvc.join(','))
 
   const src = fs.readFileSync(BUNDLE, 'utf8')
   const reveal = src.indexOf("ui.welcome.classList.add('dsu-in')")
