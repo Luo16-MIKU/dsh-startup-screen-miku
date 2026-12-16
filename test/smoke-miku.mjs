@@ -60,7 +60,7 @@ try {
   const js = read('lib/splash.js')
   const css = read('lib/splash.css')
   const client = read('lib/client.js')
-  check('版本为 Miku Edition 预发布版本', pkg.version === '1.4.0-miku.3', pkg.version)
+  check('版本为 Miku Edition 预发布版本', pkg.version === '1.4.0-miku.4', pkg.version)
   check('仓库指向 personal fork', pkg.repository.url === 'git+https://github.com/Luo16-MIKU/dsh-startup-screen.git', pkg.repository.url)
   check('保留原作者并署名 fork 维护者', pkg.author === '沈宏宏' && pkg.contributors.includes('Luo16-MIKU'))
   check('原有暖白档案底板 / 鲸鱼角色 / 六幕关键词保留在 CSS', ['.dsu-plate', '.dsu-logo', '.dsu-reticle', '.dsu-welcome', '.dsu-miku-id'].every(s => css.includes(s)))
@@ -112,14 +112,15 @@ try {
   check('Host 默认参数与 Miku 版一致', /voiceSource: 'asset'/.test(read('lib/index.js')) && /glass: false/.test(read('lib/index.js')) && /out\.glass = false/.test(read('lib/index.js')))
   check('六个语音素材都是有效 MP3 且大小合理（含头 1000B 以上）', fs.readdirSync(path.join(ROOT, 'lib/assets')).filter(f => /^line-[1-6]\.mp3$/.test(f)).every(f => { const b = fs.readFileSync(path.join(ROOT, 'lib/assets', f)); return b.length > 1000 && (b.subarray(0, 3).toString('latin1') === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) }))
   const mechanicalHashes = [
-    'aa02a9d643e589ba1086857fdd73fc715ffcb84637fbeff01033f2e454daf5ad',
-    '89e39345f03732d98c0da0efca1a338f99e378178708dfad51d62343c1ffce84',
-    'fbc2ae827845ccb7ca8837d4bba80d78215f838e92fb7decda939ce70cac553a',
-    '64a91ef4789a73c173a207b9f29340d1102fdac95e8c53880105df4f5e8579cf',
-    '3e3ed157a61dcd2aee158e8ccca59b6ae06e047b8ee13adf81eee977de7ddd2a',
-    '215b7c4c79e0c601dbcd0531e4f04a9c0e5b395a0e54742663bec796bcaa262b',
+    '0ae45b6e34be6d6f2345d282d6b4cddffc99b017c7137af4ac33b411bd10bfc5',
+    '957c02f016bf139e8741a8cb7a7b9701117eeff8146d03ea6181f7dfe917017a',
+    '8d510aa9111bf4e8d8f5c115d6614f3f498f24149f48cfff2c9a1bdc88db7a29',
+    'd04117c746f31438e4f27800937e7dc7b58b2a3f17654c50d9fade94028deeea',
+    '8b073a2c52bf2c16a6f8544d97f205502ad6f37590f2210bf603680b2260bb49',
+    '3e76867ed97a69afc44b5aa2f8343fbb4242abad4a157ae1c312a69cdb847c8a',
   ]
   check('六句语音是机械调声后的固定资产（防止回退为原先自然 TTS 母带）', mechanicalHashes.every((h, i) => createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'lib/assets', 'line-' + (i + 1) + '.mp3'))).digest('hex') === h))
+  check('六句连播试听为文档专用独立文件，不占内置声库槽位', fs.readFileSync(path.join(ROOT, 'docs/voice-preview.mp3')).length === 157536)
   check('两个原版界面音效未混入机械声库替换', fs.existsSync(path.join(ROOT, 'lib/assets/sfx-tick.mp3')) && fs.existsSync(path.join(ROOT, 'lib/assets/sfx-ticks-run.mp3')))
   const voiceDoc = read('docs/VOICE.md')
   check('机械音色文档写明带限锯齿喉音 / 相位声码器 / 非官方近似', ['带限锯齿', '相位声码器', '半音', '非官方', 'DSP'].every(k => voiceDoc.includes(k)))

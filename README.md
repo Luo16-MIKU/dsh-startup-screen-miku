@@ -3,7 +3,7 @@
 > **DeepSeek Harness 冷启动动画的初音未来主题定制分支。**
 > 原版的暖白档案底板、鲸鱼角色、六幕流程与交互节奏都保留；换上 **初音青 × 电子玫红** 的舞台灯，加入少量真正参与互动的 Miku 元素，并把六句开场台词重调成 **电子歌姬式的机械音**。
 
-[![Version](https://img.shields.io/badge/version-1.4.0--miku.3-ff4fa3)](./package.json)
+[![Version](https://img.shields.io/badge/version-1.4.0--miku.4-ff4fa3)](./package.json)
 [![License](https://img.shields.io/badge/license-MIT-39c5bb)](./LICENSE)
 
 这是一个**非官方个人定制 fork**，基于 [6shenhonghong9/dsh-startup-screen](https://github.com/6shenhonghong9/dsh-startup-screen) 的上游源码（1.3.1）。颜色、动效、交互反馈、三连跳过和声纹都写在运行时里；机械声库是 lib/assets/ 内实际可播放的 MP3，不是只改说明或贴图。
@@ -40,7 +40,7 @@
 
 - 音高先量化到半音格并整体提亮；再以**带限锯齿波喉音载波**替换元音段的谐波相位，保留原辅音的气声与齿音，让声音带出电子歌姬明亮、略硬、带金属感的合成唱歌质感。
 - 叠加延迟进入的轻微颤音、三路失谐合唱与周期性电平颤动；之后做谐波激励、EQ 提亮与软限幅，得到更接近合成器的音色。
-- 这是本项目从六句既有日语合成语音出发、用自写 DSP 调出的 **非官方 Miku 风格近似声库**；没有使用也不包含官方音频、Crypton 官方语音库、游戏或动漫采样，不是官方初音未来声线克隆。详细参数与试听方法见 [docs/VOICE.md](./docs/VOICE.md)。
+- 这是本项目从六句既有日语合成语音出发、用自写 DSP 调出的 **非官方 Miku 风格近似声库**；没有使用也不包含官方音频、Crypton 官方语音库、游戏或动漫采样，不是官方初音未来声线克隆。机械声库以 24 kHz / 单声道 / 96 kbps MP3 交付；详细参数见 [docs/VOICE.md](./docs/VOICE.md)，也可直接播放 [六句连播试听](./docs/voice-preview.mp3)（文档专用混音，13.07 秒）。
 
 | 幕 | 日语台词 | 中文意思 |
 |---|---|---|

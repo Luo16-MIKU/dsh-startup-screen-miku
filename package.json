@@ -1,6 +1,6 @@
 {
   "name": "dsh-startup-screen",
-  "version": "1.4.0-miku.3",
+  "version": "1.4.0-miku.4",
   "description": "dsh-startup-screen · Miku Edition：保留原版 DeepSeek 冷启动与六幕交互式授权动画，以纯 CSS / DOM 加入初音未来主题的「01 / HATSUNE MIKU」声纹铭牌、初音青 × 电子玫红配色、漂浮音符 / 声呐 / 终幕声波与三次快速按键跳过；六句日语语音为量子化音高 + 锯齿载波相位声码器 + 颤音 / 合唱调音的非官方电子歌姬机械声线。不替换原版底板、不引入图片或视频素材。",
   "keywords": [
     "dsh",
