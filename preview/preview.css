@@ -1,4 +1,4 @@
-/* dsh-startup-screen Miku Edition · preview workbench */
+/* dsh-startup-screen-miku Miku Edition · preview workbench */
 :root { color-scheme: dark; }
 [hidden] { display: none !important; }
 * { box-sizing: border-box; }
@@ -108,7 +108,7 @@ dialog.pv-dialog::backdrop { background: rgba(2, 6, 12, .72); backdrop-filter: b
 @media (min-width: 1180px) {
   html.pv-dock-open { background: #070b12; }
   html.pv-dock-open body { background: radial-gradient(ellipse at 75% 12%, #102233 0, #070b12 55%); }
-  html.pv-dock-open #dsh-startup-root { right: 400px; }
+  html.pv-dock-open #dsh-startup-miku-root { right: 400px; }
 }
 
 @media (max-width: 900px) {

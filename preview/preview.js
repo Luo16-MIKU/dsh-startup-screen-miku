@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  /* dsh-startup-screen Miku Edition · preview workbench
+  /* dsh-startup-screen-miku Miku Edition · preview workbench
    * The preview has exactly one draft. Both the side console and the settings
    * mock render from SCHEMA and write through the same event handler. */
 
@@ -10,7 +10,7 @@
   var $ = function (selector) { return document.querySelector(selector); };
   var clone = function (value) { return JSON.parse(JSON.stringify(value)); };
   var draft = clone(DEFAULTS);
-  var api = window.__DSH_STARTUP_API__;
+  var api = window.__DSH_STARTUP_MIKU_API__;
   var auditionAudio = null;
   var modalSnapshot = null;
   var liveToneTimer = null;
@@ -182,7 +182,7 @@
     if (location.protocol === 'file:') { setNotice('file:// 页面不能加载声库。请运行「打开预览.cmd」或 npm run preview 后再试听。', 'warn'); return; }
     if (!/^(ja|en|zh)$/.test(lang)) return;
     try {
-      var audio = new Audio('/dsh-startup/asset/miku-' + lang + '-01.mp3');
+      var audio = new Audio('/dsh-startup-miku/asset/miku-' + lang + '-01.mp3');
       audio.volume = clamp(Number(draft.voiceVolume), 0, 1); auditionAudio = audio;
       audio.addEventListener('ended', function () { if (auditionAudio === audio) auditionAudio = null; });
       var promise = audio.play();
@@ -195,7 +195,7 @@
     setNotice(message, 'live'); if (liveToneTimer) clearTimeout(liveToneTimer);
     liveToneTimer = setTimeout(function () { if (currentNotice.dataset.tone === 'live') setNotice('草稿仍保留在本地预览；点「重新播放」可随时重放。', 'info'); }, 2600);
   }
-  function isRunning() { return !!(window.__DSH_STARTUP_RUNNING__ === true && window.__DSH_STARTUP_FINISHED__ !== true && api); }
+  function isRunning() { return !!(window.__DSH_STARTUP_MIKU_RUNNING__ === true && window.__DSH_STARTUP_MIKU_FINISHED__ !== true && api); }
 
   function onFieldInput(event) {
     var input = event.target; var key = input.dataset.pvKey;
@@ -228,7 +228,7 @@
 
   function replay() {
     stopAudition();
-    if (!api) api = window.__DSH_STARTUP_API__;
+    if (!api) api = window.__DSH_STARTUP_MIKU_API__;
     var cfg = clone(draft); window.__DSH_PREVIEW_APPLIED__ = clone(cfg);
     var disabled = $('#disabledView');
     if (!cfg.enabled) {
@@ -260,17 +260,17 @@
   }
 
   function readout() {
-    api = window.__DSH_STARTUP_API__ || api;
+    api = window.__DSH_STARTUP_MIKU_API__ || api;
     var clockEl = $('#roClock'), voiceEl = $('#roVoice'), sfxEl = $('#roSfx');
     if (!clockEl) return;
     if (draft.enabled === false) { clockEl.textContent = '待机 · 启用启动动画后重播'; voiceEl.textContent = '—'; sfxEl.textContent = '—'; return; }
     if (!api) { clockEl.textContent = '运行时尚未就绪'; voiceEl.textContent = '—'; sfxEl.textContent = '—'; return; }
     var clock = null, audio = null, sfxState = null;
     try { clock = api.clock; audio = api.audio; sfxState = api.sfx; } catch (e) {}
-    if (window.__DSH_STARTUP_FAILED__ === true) {
-      clockEl.textContent = '兜底揭幕 · ' + (window.__DSH_STARTUP_FAIL_REASON__ || 'runtime-error'); voiceEl.textContent = '已停止'; sfxEl.textContent = '已停止'; return;
+    if (window.__DSH_STARTUP_MIKU_FAILED__ === true) {
+      clockEl.textContent = '兜底揭幕 · ' + (window.__DSH_STARTUP_MIKU_FAIL_REASON__ || 'runtime-error'); voiceEl.textContent = '已停止'; sfxEl.textContent = '已停止'; return;
     }
-    if (window.__DSH_STARTUP_FINISHED__ === true) { clockEl.textContent = '已谢幕 · 可重新播放'; voiceEl.textContent = '已停止'; sfxEl.textContent = '已停止'; return; }
+    if (window.__DSH_STARTUP_MIKU_FINISHED__ === true) { clockEl.textContent = '已谢幕 · 可重新播放'; voiceEl.textContent = '已停止'; sfxEl.textContent = '已停止'; return; }
     if (clock) clockEl.textContent = (clock.running ? 't + ' : '待启动 · ') + (Math.max(0, Number(clock.now) || 0) / 1000).toFixed(2) + ' s · ' + Number(api.tempo || draft.speed).toFixed(1) + '×' + (clock.paused ? ' · 暂停' : '');
     if (audio) {
       if (audio.muted) voiceEl.textContent = '已关闭（不影响界面音效）';

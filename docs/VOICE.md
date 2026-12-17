@@ -1,6 +1,6 @@
 # Miku TTS 语音与界面音效白皮书
 
-适用版本：`1.9.0-miku.1`
+适用版本：`1.0.0`（`dsh-startup-screen-miku`，继承并二次开发自 `dsh-startup-screen`，详见仓库根目录 NOTICE.md）
 
 ## 1. 语音唯一来源：Miku；界面氛围单独成层
 
@@ -63,7 +63,7 @@ Get-ChildItem lib/assets/miku-*.mp3 | ForEach-Object {
 ## 5. 编排、首屏起播与同步
 
 - **编排**：`single` 六幕同一语种；`sequence` 六槽各选 `ja/en/zh`；`random` 的固定槽使用锁定语种，`?` 槽每次从语音池随机，可重复。非法旧值由 Host 归一化；上次实际结果只写浏览器本地存储用于回看。
-- **唯一入口**：运行时只由 `voice.line(lang,cue)` 加载 `/dsh-startup/asset/miku-${lang}-0${cue}.mp3`，固定名与白名单有源码对照测试。设置页试听共用互斥播放器，切歌不会叠音。
+- **唯一入口**：运行时只由 `voice.line(lang,cue)` 加载 `/dsh-startup-miku/asset/miku-${lang}-0${cue}.mp3`，固定名与白名单有源码对照测试。设置页试听共用互斥播放器，切歌不会叠音。
 - **首屏起播**：开场根节点显形后，`run()` 不等用户确认就先触发第一句；`AudioContext` 创建时请求 `interactive` 延迟，首次合法手势会自动 `resume`。预加载未结束则解码完成立即播。等待用户期间第一句可以先播完；普通确认遇到仍在播的当前句，会等它自然收尾后再进入下一幕，不重启这一句。
 - **同倍率不断音**：`speed` 范围 `0.5–3.0`，默认 `1.0`。滑块 `input` 实时更新并保存；档位按钮为 `0.5× / 1× / 1.5× / 2× / 3×`。播放器写同一个 `AudioBufferSourceNode.playbackRate` 的 `AudioParam`，不重建节点；原生重采样会使音高随速度变化，不做独立变调或时间拉伸，也不引入第二种声音。
 - **时钟**：开场状态机、CSS 扫光/声呐/声纹/进度条与终幕全息黑胶的播放速率、暂停状态都由 `C.speed` 换算。唱片盘面以 8.4s／圈匀速绕轴心旋转，保留外圈 9s、内圈 5.4s 反向的主弧；掠光只呼吸、不旋转。它们通过 Web Animations `updatePlaybackRate()` 与语音倍率同步；暂停时盘面、掠光、仪表环、HUD 与语音一同停住，恢复后继续。`AudioContext.resume()` 异步完成时会显式释放时钟，即使终幕已无活动语音也不会锁死。全部装饰是声明式 SVG / CSS，不使用 Canvas、WebGL 或额外 rAF。浏览器输出缓冲固有延迟无法由脚本消除，验收目标是无明显音画漂移。
@@ -85,8 +85,8 @@ Get-ChildItem lib/assets/miku-*.mp3 | ForEach-Object {
 - 启用条件：`sound:true` 且对应音量非零、AudioContext 可运行；与 `voice` 独立。关闭语音不会关闭音效，反之亦然。
 - 音量：`voiceVolume` 默认 0.9，`soundVolume` 默认 0.6；设置页与预览调参台均独立可调。已运行中的 `setSfxVolume` 只调整界面音效增益，不改语音。
 - 路由白名单：除 18 个 Miku 文件名外，仅允许 `sfx-tick.mp3` 与 `sfx-ticks-run.mp3`；不加载任意远程或用户音频。
-- 采样仍是上游原版资源；合成音由本 fork 的 Web Audio 调度器现场产生，不落盘、不引入外部模型或新音频依赖。
+- 采样仍是上游原版资源；合成音由本插件的 Web Audio 调度器现场产生，不落盘、不引入外部模型或新音频依赖。
 
 ## 6. 白屏与诊断
 
-运行时启动前检查样式是否就绪；同步异常、初始化 Promise 被拒、推进超时等走统一 fail-open：停止音频与 RAF、移除启动根节点、解锁滚动恢复宿主界面并派发 `dsh-startup:done`。Host 在启动脚本错误时立即清理并恢复页面。可在浏览器控制台筛选 `[dsh-startup]` 诊断；若无启动层，先确认插件版本 `1.9.0-miku.1`、仅启用本 fork 并无旧同名插件冲突。
+运行时启动前检查样式是否就绪；同步异常、初始化 Promise 被拒、推进超时等走统一 fail-open：停止音频与 RAF、移除启动根节点、解锁滚动恢复宿主界面并派发 `dsh-startup-miku:done`。Host 在启动脚本错误时立即清理并恢复页面。可在浏览器控制台筛选 `[dsh-startup-screen-miku]` 诊断；若无启动层，先确认插件版本 `1.0.0`、仅启用本插件 并无旧同名插件冲突。

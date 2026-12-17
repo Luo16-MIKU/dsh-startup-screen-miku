@@ -23,24 +23,24 @@ try {
   r = await get('/preview/preview.js');
   check('以前 404 的 preview.js 现已同源提供 200', r.status === 200 && /javascript/.test(r.type) && r.body.includes('function syncDockLayout') && r.body.length > 10000, r.status + ' ' + r.body.length);
   r = await get('/preview/preview.css');
-  check('以前 404 的 preview.css 现已同源提供 200，含停靠防遮挡规则', r.status === 200 && /text\/css/.test(r.type) && r.body.includes('html.pv-dock-open #dsh-startup-root { right: 400px; }'), r.status + ' ' + r.body.length);
+  check('以前 404 的 preview.css 现已同源提供 200，含停靠防遮挡规则', r.status === 200 && /text\/css/.test(r.type) && r.body.includes('html.pv-dock-open #dsh-startup-miku-root { right: 400px; }'), r.status + ' ' + r.body.length);
   r = await get('/lib/splash.js');
-  check('预览真实加载生产运行时即 lib/splash.js', r.status === 200 && r.body.includes('__DSH_STARTUP_API__') && r.body.includes('mikuTTS'));
+  check('预览真实加载生产运行时即 lib/splash.js', r.status === 200 && r.body.includes('__DSH_STARTUP_MIKU_API__') && r.body.includes('mikuTTS'));
   r = await get('/lib/splash.css');
-  check('预览真实加载生产样式即 lib/splash.css', r.status === 200 && r.body.includes('.dsu-reticle .dsu-ring-a'));
-  r = await get('/dsh-startup/asset/sfx-tick.mp3');
+  check('预览真实加载生产样式即 lib/splash.css', r.status === 200 && r.body.includes('.dsm-reticle .dsm-ring-a'));
+  r = await get('/dsh-startup-miku/asset/sfx-tick.mp3');
   check('预览可读取原版按键提示采样 sfx-tick.mp3', r.status === 200 && r.type === 'audio/mpeg' && r.body.length > 1000);
-  r = await get('/dsh-startup/asset/sfx-ticks-run.mp3');
+  r = await get('/dsh-startup-miku/asset/sfx-ticks-run.mp3');
   check('预览可读取读数采样 sfx-ticks-run.mp3', r.status === 200 && r.type === 'audio/mpeg' && r.body.length > 10000);
-  r = await get('/dsh-startup/asset/miku-en-03.mp3');
+  r = await get('/dsh-startup-miku/asset/miku-en-03.mp3');
   check('预览可读取 Miku 母带', r.status === 200 && r.type === 'audio/mpeg' && r.body.length > 50000);
 
   console.log('\n[2] 预览写入隔离与路径边界');
-  r = await get('/dsh-startup/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"patch":{"voice":false}}' });
+  r = await get('/dsh-startup-miku/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"patch":{"voice":false}}' });
   check('草稿 POST /config 只返回 preview 标记，声明未落盘', r.status === 200 && r.body.includes('"preview":true') && r.body.includes('"persisted":false'));
-  r = await get('/dsh-startup/config');
+  r = await get('/dsh-startup-miku/config');
   check('预览服务器不提供真实 GET 配置', r.status === 405);
-  for (const bad of ['/package.json', '/preview/../test/smoke-host.mjs', '/lib/../../outside.txt', '/dsh-startup/asset/../../package.json', '/dsh-startup/asset/other.mp3']) {
+  for (const bad of ['/package.json', '/preview/../test/smoke-host.mjs', '/lib/../../outside.txt', '/dsh-startup-miku/asset/../../package.json', '/dsh-startup-miku/asset/other.mp3']) {
     r = await get(bad); check('拒绝非白名单路径 ' + bad, r.status === 403 || r.status === 404, String(r.status));
   }
 
@@ -53,11 +53,13 @@ try {
   check('拖滑块/开关/编排共用同一草稿并镜像两个面板', preview.includes("document.querySelectorAll('[data-pv-key]').forEach") && preview.includes("renderGroup(consoleHost, 'pv'") && preview.includes("renderGroup(modalHost, 'modal'"));
   check('设置弹窗取消恢复快照、保存立即重播', preview.includes('if (!apply && modalSnapshot) { draft = clone(modalSnapshot); syncControls(); }') && preview.includes('if (apply) replay();'));
   check('恢复默认后按新值重播，不再只有旧按钮刷新', preview.includes("draft = clone(DEFAULTS); syncControls();") && preview.includes('var ok = replay();'));
-  check('已停止运行时与启动时均能重播：重新抓取最新 API', preview.includes('api = window.__DSH_STARTUP_API__ || api;'));
+  check('已停止运行时与启动时均能重播：重新抓取最新 API', preview.includes('api = window.__DSH_STARTUP_MIKU_API__ || api;'));
   check('窄屏兼容：停靠让位只在宽桌面启用，窄屏回落底部面板', css.includes('@media (min-width: 1180px)') && css.includes('@media (max-width: 900px)') && preview.includes("window.addEventListener('resize', syncDockLayout)"));
   check('收起/纯净欣赏/展开同步恢复舞台宽度', (preview.match(/syncDockLayout\(\);/g) || []).length >= 3 && preview.includes("addEventListener('resize', syncDockLayout)") && css.includes('.pv-console.pv-collapsed .pv-scroll'));
   check('预览不引用远程脚本或样式', !/https?:\/\//.test(preview + css + html) && !/<script[^>]+src="https?:/.test(html));
-  check('版本与预览测试已纳入 npm test', pkg.version === '1.9.0-miku.1' && pkg.scripts.test.includes('smoke-preview.mjs'));
+  r = await get('/__preview/health');
+  check('预览健康检查标明独立插件身份', r.status === 200 && JSON.parse(r.body).plugin === 'dsh-startup-screen-miku');
+  check('版本与预览测试已纳入 npm test', pkg.version === '1.0.0' && pkg.scripts.test.includes('smoke-preview.mjs'));
 } finally { await new Promise(resolve => server.close(resolve)); }
 console.log('\n============================\n  passed ' + pass + ' / failed ' + fail + '\n============================\n');
 process.exitCode = fail === 0 ? 0 : 1;

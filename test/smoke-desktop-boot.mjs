@@ -185,7 +185,7 @@ function boot(opts) {
 }
 
 const tags = (sandbox, pred) => walk(sandbox.head).concat(walk(sandbox.body)).filter(pred)
-const rootOf = (sandbox) => sandbox.document.getElementById('dsh-startup-root')
+const rootOf = (sandbox) => sandbox.document.getElementById('dsh-startup-miku-root')
 const flush = () => new Promise((r) => process.nextTick(r))
 async function settle(n = 8) { for (let i = 0; i < n; i++) await flush() }
 
@@ -198,9 +198,9 @@ function panelTree(sandbox) {
 function panelTexts(sandbox) {
   return walk(panelTree(sandbox)).filter((n) => typeof n.props.children === 'string').map((n) => n.props.children)
 }
-/** 找出版本号节点（className 恒为 __ss_version）。 */
+/** 找出版本号节点（className 恒为 __dssm_version）。 */
 function versionText(sandbox) {
-  const node = walk(panelTree(sandbox)).find((n) => n.props && n.props.className === '__ss_version')
+  const node = walk(panelTree(sandbox)).find((n) => n.props && n.props.className === '__dssm_version')
   return node ? String(node.props.children) : ''
 }
 
@@ -208,52 +208,52 @@ function versionText(sandbox) {
 console.log('\n[1] Host 没注入（桌面端 file:// + IPC 形态）→ 自举')
 {
   const s = boot()
-  check('仅加载 bundle 时不抢跑（apply 之前没有任何标记）', s.win.__DSH_STARTUP_BOOT__ === undefined, String(s.win.__DSH_STARTUP_BOOT__))
+  check('仅加载 bundle 时不抢跑（apply 之前没有任何标记）', s.win.__DSH_STARTUP_MIKU_BOOT__ === undefined, String(s.win.__DSH_STARTUP_MIKU_BOOT__))
   s.apply()
   check('apply() 里先自举，settings.section 照样注册', s.registrations.length === 1)
   await settle()
-  check('打了 __DSH_STARTUP_BOOT__ = client', s.win.__DSH_STARTUP_BOOT__ === 'client', String(s.win.__DSH_STARTUP_BOOT__))
-  check('读了 Host 配置接口 /dsh-startup/config', s.requested.some((r) => r.url === '/dsh-startup/config'), s.requested.map((r) => r.url).join(','))
+  check('打了 __DSH_STARTUP_MIKU_BOOT__ = client', s.win.__DSH_STARTUP_MIKU_BOOT__ === 'client', String(s.win.__DSH_STARTUP_MIKU_BOOT__))
+  check('读了 Host 配置接口 /dsh-startup-miku/config', s.requested.some((r) => r.url === '/dsh-startup-miku/config'), s.requested.map((r) => r.url).join(','))
   const root = rootOf(s)
-  check('建了 #dsh-startup-root', !!root)
-  check('根节点带 dsu-boot（首屏黑幕态）', root && root.className.indexOf('dsu-boot') !== -1, root && root.className)
-  check('锁住了 <html> 滚动（dsu-lock）', s.html.classList.contains('dsu-lock'))
-  const link = tags(s, (e) => e.tagName === 'LINK' && e.href === '/dsh-startup/splash.css')[0]
+  check('建了 #dsh-startup-miku-root', !!root)
+  check('根节点带 dsm-boot（首屏黑幕态）', root && root.className.indexOf('dsm-boot') !== -1, root && root.className)
+  check('锁住了 <html> 滚动（dsm-lock）', s.html.classList.contains('dsm-lock'))
+  const link = tags(s, (e) => e.tagName === 'LINK' && e.href === '/dsh-startup-miku/splash.css')[0]
   check('挂了 splash.css 样式表', !!link, link && link.href)
-  const script = tags(s, (e) => e.tagName === 'SCRIPT' && String(e.src || '').indexOf('/dsh-startup/splash.js') === 0)[0]
+  const script = tags(s, (e) => e.tagName === 'SCRIPT' && String(e.src || '').indexOf('/dsh-startup-miku/splash.js') === 0)[0]
   check('挂了 splash.js 运行时', !!script, script && script.src)
   check('splash.js 带时间戳绕缓存', script && /splash\.js\?t=\d+$/.test(String(script.src)), script && script.src)
-  check('配置先落 window（splash.js 直接读它）', s.win.__DSH_STARTUP__ && s.win.__DSH_STARTUP__.identity === undefined && s.win.__DSH_STARTUP__.enabled === true, JSON.stringify(s.win.__DSH_STARTUP__))
-  check('加载完成前不写已播标记（失败还能重试）', s.win.sessionStorage.getItem('dsh-startup-screen:shown') === null)
+  check('配置先落 window（splash.js 直接读它）', s.win.__DSH_STARTUP_MIKU__ && s.win.__DSH_STARTUP_MIKU__.identity === undefined && s.win.__DSH_STARTUP_MIKU__.enabled === true, JSON.stringify(s.win.__DSH_STARTUP_MIKU__))
+  check('加载完成前不写已播标记（失败还能重试）', s.win.sessionStorage.getItem('dsh-startup-screen-miku:shown') === null)
   /* 样式与脚本都 load 成功之后才落标记 */
   link.emit && link.emit('load')
   script.emit && script.emit('load')
   await settle()
-  check('只有资源 load、未收到运行时 RUNNING 回执时不抢先写标记', s.win.sessionStorage.getItem('dsh-startup-screen:shown') === null)
-  s.win.__DSH_STARTUP_RUNNING__ = true
+  check('只有资源 load、未收到运行时 RUNNING 回执时不抢先写标记', s.win.sessionStorage.getItem('dsh-startup-screen-miku:shown') === null)
+  s.win.__DSH_STARTUP_MIKU_RUNNING__ = true
   script.emit('load')
   await settle()
-  check('运行时挂载成功握手后才回填已播标记', s.win.sessionStorage.getItem('dsh-startup-screen:shown') === '1')
+  check('运行时挂载成功握手后才回填已播标记', s.win.sessionStorage.getItem('dsh-startup-screen-miku:shown') === '1')
   check('挂了 9 秒自愈定时器', s.timers.some((t) => t.ms === 9000), s.timers.map((t) => t.ms).join(','))
 }
 
 console.log('\n[2] Host 已经注入过 → 一律不动手')
 {
-  const s = boot({ given: { __DSH_STARTUP_BOOT__: 'index', __DSH_STARTUP__: { enabled: true, mode: 'session' } } }); s.apply()
+  const s = boot({ given: { __DSH_STARTUP_MIKU_BOOT__: 'index', __DSH_STARTUP_MIKU__: { enabled: true, mode: 'session' } } }); s.apply()
   await settle()
-  check('没碰 BOOT 标记', s.win.__DSH_STARTUP_BOOT__ === 'index', String(s.win.__DSH_STARTUP_BOOT__))
+  check('没碰 BOOT 标记', s.win.__DSH_STARTUP_MIKU_BOOT__ === 'index', String(s.win.__DSH_STARTUP_MIKU_BOOT__))
   check('没有建根节点', rootOf(s) === null)
-  check('没有请求配置接口', !s.requested.some((r) => r.url === '/dsh-startup/config'), s.requested.map((r) => r.url).join(','))
+  check('没有请求配置接口', !s.requested.some((r) => r.url === '/dsh-startup-miku/config'), s.requested.map((r) => r.url).join(','))
   check('没有挂 splash.js', tags(s, (e) => e.tagName === 'SCRIPT').length === 0)
 }
 {
   /* 只有配置、没有 BOOT 标记（老版本 Host 注入）：同样当作已接管 */
-  const s = boot({ given: { __DSH_STARTUP__: { enabled: true, mode: 'session' } } }); s.apply()
+  const s = boot({ given: { __DSH_STARTUP_MIKU__: { enabled: true, mode: 'session' } } }); s.apply()
   await settle()
-  check('只有 __DSH_STARTUP__ 时也不重复自举', rootOf(s) === null && s.win.__DSH_STARTUP_BOOT__ === undefined)
+  check('只有 __DSH_STARTUP_MIKU__ 时也不重复自举', rootOf(s) === null && s.win.__DSH_STARTUP_MIKU_BOOT__ === undefined)
 }
 {
-  const s = boot({ given: { __DSH_STARTUP_SKIP__: true, __DSH_STARTUP_BOOT__: 'index' } }); s.apply()
+  const s = boot({ given: { __DSH_STARTUP_MIKU_SKIP__: true, __DSH_STARTUP_MIKU_BOOT__: 'index' } }); s.apply()
   await settle()
   check('Host 判定跳过时不抢播', rootOf(s) === null)
 }
@@ -263,12 +263,12 @@ console.log('\n[3] 不播的几种情况')
   const s = boot({ config: { enabled: false, mode: 'session' } }); s.apply()
   await settle()
   check('enabled=false → 不建根节点', rootOf(s) === null)
-  check('enabled=false → 不写已播标记', s.win.sessionStorage.getItem('dsh-startup-screen:shown') === null)
+  check('enabled=false → 不写已播标记', s.win.sessionStorage.getItem('dsh-startup-screen-miku:shown') === null)
 }
 {
   const s = boot({
     config: { enabled: true, mode: 'session' },
-    session: { 'dsh-startup-screen:shown': '1' },
+    session: { 'dsh-startup-screen-miku:shown': '1' },
   }); s.apply()
   await settle()
   check('session 模式本会话已播过 → 不重播', rootOf(s) === null)
@@ -277,33 +277,33 @@ console.log('\n[3] 不播的几种情况')
   const today = new Date().toISOString().slice(0, 10)
   const s = boot({
     config: { enabled: true, mode: 'daily' },
-    local: { 'dsh-startup-screen:day': today },
+    local: { 'dsh-startup-screen-miku:day': today },
   }); s.apply()
   await settle()
   check('daily 模式今天已播过 → 不重播', rootOf(s) === null)
 }
 {
-  const s = boot({ config: { enabled: true, mode: 'always' }, session: { 'dsh-startup-screen:shown': '1' } }); s.apply()
+  const s = boot({ config: { enabled: true, mode: 'always' }, session: { 'dsh-startup-screen-miku:shown': '1' } }); s.apply()
   await settle()
   check('always 模式无视已播标记 → 照播', !!rootOf(s))
-  check('always 模式不写 session 标记', s.win.sessionStorage.getItem('dsh-startup-screen:shown') === '1', '（应保持原值 1）')
+  check('always 模式不写 session 标记', s.win.sessionStorage.getItem('dsh-startup-screen-miku:shown') === '1', '（应保持原值 1）')
 }
 {
   const s = boot({ config: { enabled: true, mode: 'daily' } }); s.apply()
   await settle()
   const today = new Date().toISOString().slice(0, 10)
-  check('daily 首次播放：加载完成前不写日期', s.win.localStorage.getItem('dsh-startup-screen:day') === null, s.win.localStorage.getItem('dsh-startup-screen:day'))
+  check('daily 首次播放：加载完成前不写日期', s.win.localStorage.getItem('dsh-startup-screen-miku:day') === null, s.win.localStorage.getItem('dsh-startup-screen-miku:day'))
   const dLink = tags(s, (e) => e.tagName === 'LINK')[0]
   const dScript = tags(s, (e) => e.tagName === 'SCRIPT')[0]
   dLink.emit && dLink.emit('load')
   dScript.emit && dScript.emit('load')
   await settle()
-  check('daily 未收到 RUNNING 回执不写日期', s.win.localStorage.getItem('dsh-startup-screen:day') === null)
-  s.win.__DSH_STARTUP_RUNNING__ = true
+  check('daily 未收到 RUNNING 回执不写日期', s.win.localStorage.getItem('dsh-startup-screen-miku:day') === null)
+  s.win.__DSH_STARTUP_MIKU_RUNNING__ = true
   dScript.emit('load')
   await settle()
-  check('daily 运行时挂载成功后记下今天的日期', s.win.localStorage.getItem('dsh-startup-screen:day') === today, s.win.localStorage.getItem('dsh-startup-screen:day'))
-  check('daily 模式不写 session 标记', s.win.sessionStorage.getItem('dsh-startup-screen:shown') === null)
+  check('daily 运行时挂载成功后记下今天的日期', s.win.localStorage.getItem('dsh-startup-screen-miku:day') === today, s.win.localStorage.getItem('dsh-startup-screen-miku:day'))
+  check('daily 模式不写 session 标记', s.win.sessionStorage.getItem('dsh-startup-screen-miku:shown') === null)
 }
 
 console.log('\n[4] 自举失败 → 把页面还回去')
@@ -316,20 +316,20 @@ console.log('\n[4] 自举失败 → 把页面还回去')
   script.emit('error')
   await settle()
   check('脚本载入失败 → 移除根节点', rootOf(s) === null)
-  check('脚本载入失败 → 解开滚动锁', !s.html.classList.contains('dsu-lock'), s.html.className)
-  check('脚本载入失败 → 亮 FAILED 标记', s.win.__DSH_STARTUP_FAILED__ === true)
+  check('脚本载入失败 → 解开滚动锁', !s.html.classList.contains('dsm-lock'), s.html.className)
+  check('脚本载入失败 → 亮 FAILED 标记', s.win.__DSH_STARTUP_MIKU_FAILED__ === true)
   check('脚本载入失败 → 打了警告日志', s.warnings.some((w) => w.indexOf('自举失败') !== -1), s.warnings.join(' | '))
 }
 {
   const s = boot(); s.apply()
   await settle()
   const root = rootOf(s)
-  root.className = 'dsu-root dsu-boot'
+  root.className = 'dsm-root dsm-boot'
   const selfHeal = s.timers.filter((t) => t.ms === 9000).pop()
   check('[前置] 拿到 9 秒自愈回调', !!selfHeal)
   selfHeal.fn()
   check('自愈触发 → 移除黑幕根节点', rootOf(s) === null)
-  check('自愈触发 → 解开滚动锁', !s.html.classList.contains('dsu-lock'))
+  check('自愈触发 → 解开滚动锁', !s.html.classList.contains('dsm-lock'))
 }
 {
   const s = boot({ fetchFails: true }); s.apply()
@@ -344,7 +344,7 @@ console.log('\n[4] 自举失败 → 把页面还回去')
 }
 {
   /* 唯一明确"不播"的信号是配置里 enabled=false，见 [3] */
-  const s = boot({ fetchFails: true, session: { 'dsh-startup-screen:shown': '1' } }); s.apply()
+  const s = boot({ fetchFails: true, session: { 'dsh-startup-screen-miku:shown': '1' } }); s.apply()
   await settle()
   check('session 已播 + 配置接口不可达 → 宁可不播（不重复打扰）', rootOf(s) === null)
 }
@@ -354,7 +354,7 @@ console.log('\n[5] 自举与设置面板互不干扰')
   const s = boot(); s.apply()
   await settle()
   check('settings.section 注册成功且 id/order 正确',
-    s.registrations[0].options.name === 'settings.section' && s.registrations[0].options.id === 'startup-screen',
+    s.registrations[0].options.name === 'settings.section' && s.registrations[0].options.id === 'startup-screen-miku' && s.registrations[0].options.order === 26,
     JSON.stringify(s.registrations[0].options))
   check('自举后仍暴露设置面板 render', typeof s.registrations[0].render === 'function')
 }
@@ -365,12 +365,12 @@ console.log('\n[6] 设置面板顶部的版本号（桌面端 / 旧 Host 的兜�
   /* Host 没注入版本、配置接口也没回版本 —— 面板显示本地兜底常量 */
   const s = boot(); s.apply()
   await settle()
-  const injected = s.win.__DSH_STARTUP_VERSION__
+  const injected = s.win.__DSH_STARTUP_MIKU_VERSION__
   const text = versionText(s)
   check('没有版本来源时仍显示版本号（不出现 undefined）', /^版本 v\d+\.\d+\.\d+/.test(text), text)
   check('兜底常量与 package.json 的版本一致（防两处漂移）', text === '版本 v' + pkgVersion, text + ' vs ' + pkgVersion)
   check('顶部那行确实是版本号，不是原来那段说明', !panelTexts(s).some((t) => String(t).includes('启动界面：')), '')
-  check('host 没注入版本时 window.__DSH_STARTUP_VERSION__ 为空', !injected, String(injected))
+  check('host 没注入版本时 window.__DSH_STARTUP_MIKU_VERSION__ 为空', !injected, String(injected))
 }
 
 console.log('\n============================')

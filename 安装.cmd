@@ -3,7 +3,7 @@ setlocal enabledelayedexpansion
 chcp 65001 >nul 2>nul
 
 REM ============================================================================
-REM  dsh-startup-screen 安装脚本
+REM  dsh-startup-screen-miku 安装脚本（独立二次开发插件，继承自 dsh-startup-screen）
 REM  ---------------------------------------------------------------------------
 REM  同时支持两种 DSH：
 REM    web     —— `npm i -g @deepseek-ai/dsh` 起的 dsh web 服务（web profile）
@@ -18,7 +18,7 @@ if "%HERE:~-1%"=="\" set "HERE=%HERE:~0,-1%"
 
 echo.
 echo ============================================================
-echo   dsh-startup-screen 安装
+echo   dsh-startup-screen-miku 安装
 echo ============================================================
 echo   包目录：%HERE%
 echo.
@@ -87,9 +87,9 @@ if defined HAS_DESKTOP (
   echo   desktop  ：重新打开 DeepSeek Harness Desktop，点开任意对话即可看到启动动画。
 )
 echo.
-echo   设置页里会多出一项「启动动画」，身份名称、权限等级、配色、速度、语音都能改。
-echo   卸载：dsh plugin --profile web remove dsh-startup-screen
-echo         dsh plugin --profile desktop remove dsh-startup-screen
+echo   设置页里会多出一项「启动动画 · Miku Edition」，身份名称、权限等级、配色、速度、语音都能改。
+echo   卸载：dsh plugin --profile web remove dsh-startup-screen-miku
+echo         dsh plugin --profile desktop remove dsh-startup-screen-miku
 echo.
 pause
 exit /b 0

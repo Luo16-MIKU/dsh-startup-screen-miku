@@ -8,6 +8,6 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo 正在启动 dsh-startup-screen Miku Edition 实时预览...
+echo 正在启动 dsh-startup-screen-miku 实时预览...
 node "%HERE%preview\server.cjs" --open
 if errorlevel 1 pause

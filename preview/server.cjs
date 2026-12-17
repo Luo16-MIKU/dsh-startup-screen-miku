@@ -1,7 +1,7 @@
  'use strict';
 
 /**
- * dsh-startup-screen Miku Edition - zero-dependency local preview server.
+ * dsh-startup-screen-miku Miku Edition - zero-dependency local preview server.
  * Browsers refuse fetch()/WebAudio loading for file:// pages, so the preview
  * is served over loopback only. This process never writes plugin settings.
  */
@@ -18,7 +18,7 @@ const MIME = {
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon'
 };
-const ASSET = /^\/dsh-startup\/asset\/(miku-(?:ja|en|zh)-0[1-6]|sfx-tick|sfx-ticks-run)\.mp3$/;
+const ASSET = /^\/dsh-startup-miku\/asset\/(miku-(?:ja|en|zh)-0[1-6]|sfx-tick|sfx-ticks-run)\.mp3$/;
 
 function send(res, status, headers, body) {
   res.writeHead(status, headers);
@@ -34,7 +34,7 @@ function createPreviewServer() {
       try { pathname = decodeURIComponent(url.pathname); } catch { return send(res, 400, { 'Content-Type': 'text/plain; charset=utf-8' }, 'Bad URL'); }
 
       // Preview writes are draft-only. Never let this local server modify real DSH settings.
-      if (pathname === '/dsh-startup/config' || pathname === '/dsh-startup/finish') {
+      if (pathname === '/dsh-startup-miku/config' || pathname === '/dsh-startup-miku/finish') {
         if (method !== 'POST') return send(res, 405, { 'Content-Type': 'application/json', Allow: 'POST' }, '{"ok":false}');
         req.resume();
         req.on('end', () => send(res, 200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, '{"ok":true,"preview":true,"persisted":false}'));
@@ -44,7 +44,7 @@ function createPreviewServer() {
 
       if (pathname === '/' || pathname === '/preview' || pathname === '/preview/' || pathname === '/preview/index.html') return sendFile(req, res, PREVIEW);
       if (pathname === '/favicon.ico') return send(res, 204, {});
-      if (pathname === '/__preview/health') return send(res, 200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, JSON.stringify({ ok: true, plugin: 'dsh-startup-screen', edition: 'Miku', preview: true }));
+      if (pathname === '/__preview/health') return send(res, 200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, JSON.stringify({ ok: true, plugin: 'dsh-startup-screen-miku', edition: 'Miku', preview: true }));
 
       let relative;
       const asset = pathname.match(ASSET);
@@ -116,7 +116,7 @@ if (require.main === module) {
     const addr = server.address();
     const url = 'http://127.0.0.1:' + addr.port + '/preview/';
     console.log('');
-    console.log('  dsh-startup-screen Miku Edition · 实时预览');
+    console.log('  dsh-startup-screen-miku Miku Edition · 实时预览');
     console.log('  ' + url);
     console.log('  仅本机回环可访问；预览中的草稿不会写入 DSH 配置。按 Ctrl+C 结束。');
     console.log('');

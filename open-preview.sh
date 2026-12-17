@@ -1,5 +1,5 @@
 #!/bin/sh
-# dsh-startup-screen Miku Edition - live loopback preview (macOS / Linux).
+# dsh-startup-screen-miku - live loopback preview (macOS / Linux).
 # Usage: ./open-preview.sh [--port 4173] [--no-open]
 set -e
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)

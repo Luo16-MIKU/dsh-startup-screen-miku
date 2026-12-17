@@ -1,10 +1,11 @@
 {
-  "name": "dsh-startup-screen",
-  "version": "1.9.0-miku.1",
-  "description": "dsh-startup-screen Miku Edition：六幕可交互开机动画，初音未来青绿×绯红界面、声纹与全息黑胶终幕。语音仅播放内置18条 mikuTTS 三语 RVC 母带；另有独立的原版界面提示音、引擎氛围与原创终幕旋律。支持 0.5×–3.0× 实时同步变速、首屏即开口、长按/三连跳过，以及可实时调参的本地预览工作台，以及纯 SVG／CSS 绘制的全息黑胶结尾。",
+  "name": "dsh-startup-screen-miku",
+  "version": "1.0.0",
+  "description": "dsh-startup-screen-miku（Miku Edition）：独立的二次开发插件，继承自 dsh-startup-screen（MIT，沈宏宏）并完整保留原作者版权声明。六幕可交互开机动画，初音未来青绿×绯红界面、声纹与全息黑胶终幕。语音仅播放内置18条 mikuTTS 三语 RVC 母带；另有独立的原版界面提示音、引擎氛围与原创终幕旋律。支持 0.5×–3.0× 实时同步变速、首屏即开口、长按/三连跳过，以及可实时调参的本地预览工作台，以及纯 SVG／CSS 绘制的全息黑胶结尾。",
   "keywords": [
     "dsh",
     "dsh-plugin",
+    "dsh-startup-screen-miku",
     "deepseek-harness",
     "deepseek-harness-desktop",
     "startup",
@@ -37,6 +38,7 @@
     "INSTALL.md",
     "DESKTOP.md",
     "AUDIO-FIELDS.md",
+    "NOTICE.md",
     "LICENSE"
   ],
   "scripts": {
@@ -45,6 +47,18 @@
     "test": "node test/smoke-host.mjs && node test/smoke-splash.mjs && node test/smoke-client.mjs && node test/smoke-preview.mjs && node test/smoke-desktop-boot.mjs && node test/smoke-miku.mjs"
   },
   "license": "MIT",
+  "author": "三九感冒绫 (Luo16-MIKU)",
+  "contributors": [
+    "沈宏宏 (dsh-startup-screen 原作者 / upstream author)"
+  ],
+  "derivedFrom": {
+    "name": "dsh-startup-screen",
+    "author": "沈宏宏 (LeeRolling)",
+    "license": "MIT",
+    "repository": "https://github.com/6shenhonghong9/dsh-startup-screen",
+    "fork": "https://github.com/Luo16-MIKU/dsh-startup-screen",
+    "baseCommit": "872ae01"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Luo16-MIKU/dsh-startup-screen.git"
@@ -66,9 +80,5 @@
       ],
       "platform": "web"
     }
-  },
-  "author": "沈宏宏",
-  "contributors": [
-    "Luo16-MIKU"
-  ]
+  }
 }

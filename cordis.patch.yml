@@ -1,12 +1,16 @@
-# dsh-startup-screen — DSH bundle patch
+# dsh-startup-screen-miku — DSH bundle patch
+#
+# 独立的二次开发插件：继承自 dsh-startup-screen（MIT，沈宏宏），
+# Miku Edition 二次开发与独立插件化由 三九感冒绫（Luo16-MIKU）完成。
+# 详见 NOTICE.md。
 #
 # 把插件的 Host 半侧挂进当前 profile 的配置树；Web 半侧由 dsh.client 声明，
 # 宿主按 package.json 的 dsh.client 自动组装 bundle，这里不用写。
 #
 # 安装（不手改 profile patch）：
-#   dsh plugin --profile web add dsh-startup-screen
-# 本地开发安装：
-#   dsh plugin --profile web add link:D:\工作区\插件\dsh-startup-screen
+#   dsh plugin --profile web add link:<仓库绝对路径>\dsh-startup-screen-miku
+# 与上游 dsh-startup-screen 使用不同的插件 id 与运行时命名空间，可并列安装，
+# 但两者都是启动覆盖层，请只启用其中一个。
 - insert:
-    - id: dsh-startup-screen
-      name: dsh-startup-screen
+    - id: dsh-startup-screen-miku
+      name: dsh-startup-screen-miku

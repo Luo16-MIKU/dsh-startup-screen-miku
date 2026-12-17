@@ -2,10 +2,10 @@
  * 启动动画初始化冒烟测试 —— 用最小 DOM 桩把 splash.js 完整跑一遍
  *
  * 为什么需要它：黑幕兜底是"贴在第一屏上的"，一旦 splash.js 初始化抛异常，
- * dsu-boot 就永远摘不掉 → 用户看到永久黑屏。这个测试专门守住那条线：
+ * dsm-boot 就永远摘不掉 → 用户看到永久黑屏。这个测试专门守住那条线：
  *   1) 初始化不许抛异常
- *   2) 跑完必须摘掉 dsu-boot（否则就是黑屏）
- *   3) 暴露 __DSH_STARTUP_API__
+ *   2) 跑完必须摘掉 dsm-boot（否则就是黑屏）
+ *   3) 暴露 __DSH_STARTUP_MIKU_API__
  *   4) JS 里用到的每个选择器，都必须在生成出来的 markup 里真实存在
  *      —— 这条能抓到"接了个不存在的元素"这类手误
  *   5) 没有 speechSynthesis 的环境（Node / 老浏览器）也必须能跑
@@ -140,7 +140,7 @@ function run(withSpeech, cfgOverride, env) {
   const E = env || {}
 
   const root = makeEl('div')
-  root._cls = 'dsu-root dsu-boot'
+  root._cls = 'dsm-root dsm-boot'
   const head = makeEl('head')
   const body = makeEl('body')
   const htmlEl = makeEl('html')
@@ -149,7 +149,7 @@ function run(withSpeech, cfgOverride, env) {
     readyState: 'complete',
     head, body,
     documentElement: htmlEl,
-    getElementById: (id) => (id === 'dsh-startup-root' ? root : null),
+    getElementById: (id) => (id === 'dsh-startup-miku-root' ? root : null),
     createElement: (t) => makeEl(t),
     createElementNS: (_ns, t) => makeEl(t),
     querySelector: (sel) => (E.probe && /span/.test(String(sel)) ? E.probe : null),
@@ -160,7 +160,7 @@ function run(withSpeech, cfgOverride, env) {
 
   const timers = []
   const windowStub = {
-    __DSH_STARTUP__: {
+    __DSH_STARTUP_MIKU__: {
       enabled: true, mode: 'always', theme: 'light', speed: 1,
       requireInteraction: true, allowSkip: true,
       identity: 'JOYCE MOORE', identityId: '0087', accessLevel: '3',
@@ -242,7 +242,7 @@ function run(withSpeech, cfgOverride, env) {
   sandbox.self = sandbox
 
   /* 配置覆盖必须在跑脚本之前生效 —— splash.js 只在加载时读一次配置 */
-  Object.assign(windowStub.__DSH_STARTUP__, cfgOverride || {})
+  Object.assign(windowStub.__DSH_STARTUP_MIKU__, cfgOverride || {})
 
   vm.createContext(sandbox)
   const src = fs.readFileSync(BUNDLE, 'utf8')
@@ -259,18 +259,18 @@ function run(withSpeech, cfgOverride, env) {
 console.log('\n[1] 有 speechSynthesis 的环境（Chrome / Edge）')
 let r = run(true)
 check('初始化不抛异常', r.thrown === null, r.thrown && (r.thrown.message + '\n       ' + String(r.thrown.stack).split('\n')[1]))
-check('摘掉了黑幕 dsu-boot（没摘掉 = 永久黑屏）', !r.root.classList.contains('dsu-boot'), '当前 class = ' + r.root._cls)
-check('暴露了 __DSH_STARTUP_API__', !!(r.windowStub.__DSH_STARTUP_API__ && r.windowStub.__DSH_STARTUP_API__.replay))
-check('API 上有 replay / skip / finish', ['replay', 'skip', 'finish'].every((k) => typeof (r.windowStub.__DSH_STARTUP_API__ || {})[k] === 'function'))
-check('没有 FAILED 兜底标记', r.windowStub.__DSH_STARTUP_FAILED__ !== true)
+check('摘掉了黑幕 dsm-boot（没摘掉 = 永久黑屏）', !r.root.classList.contains('dsm-boot'), '当前 class = ' + r.root._cls)
+check('暴露了 __DSH_STARTUP_MIKU_API__', !!(r.windowStub.__DSH_STARTUP_MIKU_API__ && r.windowStub.__DSH_STARTUP_MIKU_API__.replay))
+check('API 上有 replay / skip / finish', ['replay', 'skip', 'finish'].every((k) => typeof (r.windowStub.__DSH_STARTUP_MIKU_API__ || {})[k] === 'function'))
+check('没有 FAILED 兜底标记', r.windowStub.__DSH_STARTUP_MIKU_FAILED__ !== true)
 
 console.log('\n[2] 生成出来的 markup 完整性')
 for (const cls of [
-  'dsu-plate', 'dsu-vignette', 'dsu-black-inner', 'dsu-wash', 'dsu-brand-1', 'dsu-frame',
-  'dsu-scanline', 'dsu-corner', 'dsu-slats', 'dsu-voice', 'dsu-meta', 'dsu-status-zh',
-  'dsu-sub-en', 'dsu-rule', 'dsu-logo', 'dsu-dots', 'dsu-idline', 'dsu-reticle', 'dsu-hex',
-  'dsu-welcome', 'dsu-w1', 'dsu-btn', 'dsu-card', 'dsu-skip', 'dsu-foot', 'dsu-sub-zh',
-  'dsu-progress', 'dsu-bloom', 'dsu-streak', 'dsu-flash',
+  'dsm-plate', 'dsm-vignette', 'dsm-black-inner', 'dsm-wash', 'dsm-brand-1', 'dsm-frame',
+  'dsm-scanline', 'dsm-corner', 'dsm-slats', 'dsm-voice', 'dsm-meta', 'dsm-status-zh',
+  'dsm-sub-en', 'dsm-rule', 'dsm-logo', 'dsm-dots', 'dsm-idline', 'dsm-reticle', 'dsm-hex',
+  'dsm-welcome', 'dsm-w1', 'dsm-btn', 'dsm-card', 'dsm-skip', 'dsm-foot', 'dsm-sub-zh',
+  'dsm-progress', 'dsm-bloom', 'dsm-streak', 'dsm-flash',
 ]) {
   check('markup 含 .' + cls, r.markup.includes(cls))
 }
@@ -281,8 +281,8 @@ check('没有落空的选择器', MISSED.size === 0, [...MISSED].join(', '))
 console.log('\n[4] 没有 speechSynthesis 的环境（老浏览器 / 隐私模式）')
 r = run(false)
 check('初始化不抛异常', r.thrown === null, r.thrown && r.thrown.message)
-check('照样摘掉黑幕', !r.root.classList.contains('dsu-boot'), '当前 class = ' + r.root._cls)
-check('暴露了 API', !!r.windowStub.__DSH_STARTUP_API__)
+check('照样摘掉黑幕', !r.root.classList.contains('dsm-boot'), '当前 class = ' + r.root._cls)
+check('暴露了 API', !!r.windowStub.__DSH_STARTUP_MIKU_API__)
 
 console.log('\n[5] 音频白名单：只有 mikuTTS RVC 母带')
 {
@@ -301,26 +301,26 @@ console.log('\n[5] 音频白名单：只有 mikuTTS RVC 母带')
   const stats = assets.map(n => ({ n, b: fs.readFileSync(fileURLToPath(new URL('../lib/assets/' + n, import.meta.url))) }))
   check('18 条 Miku 母带 >60KB、2 条提示采样 >1KB，MP3 帧头全部有效', stats.filter(x => x.n.startsWith('miku-')).every(x => x.b.length > 60000 && mp3SyncOk(x.b)) && stats.filter(x => x.n.startsWith('sfx-')).every(x => x.b.length > 1000 && mp3SyncOk(x.b)) && stats.length === 20, stats.map(x => x.n + ':' + x.b.length).join(' '))
   check('运行时彻底移除系统 TTS；振荡器仅供独立 SFX 合成', !/speechSynthesis|SpeechSynthesisUtterance/.test(code) && code.includes('ctx.createOscillator()') && code.includes("'sfx-tick.mp3': true, 'sfx-ticks-run.mp3': true"))
-  check('运行时只有一个受白名单约束的音频 fetch', /var ALLOWED = \/\^miku-\((?:ja|en|zh)\)-0\[1-6\]\\\.mp3\$\/\.test\(String\(name \|\| ''\)\)/.test(src) || (src.match(/fetch\('\/dsh-startup\/asset\//g) || []).length === 1)
+  check('运行时只有一个受白名单约束的音频 fetch', /var ALLOWED = \/\^miku-\((?:ja|en|zh)\)-0\[1-6\]\\\.mp3\$\/\.test\(String\(name \|\| ''\)\)/.test(src) || (src.match(/fetch\('\/dsh-startup-miku\/asset\//g) || []).length === 1)
   check('运行时没有 HTMLAudioElement 播放路径', !/new\s+(?:window\.)?Audio\s*\(/.test(code))
   r = run(true)
-  const api = r.windowStub.__DSH_STARTUP_API__
+  const api = r.windowStub.__DSH_STARTUP_MIKU_API__
   check('预览 API 只接受 miku 母带并走 voice.line → play', /speak: function \(asset\) \{ return voice\.line\(null, null, asset \|\| mikuAssetFor\(1\)\) \}/.test(src))
   check('voice.line 没有 TTS 回退分支', /line: function \(_en, _zh, asset\) \{ return play\(asset\) \}/.test(src))
   const rejected = api.speak('../../etc/passwd')
   check('非白名单路径被拒绝且返回 Promise', rejected && typeof rejected.then === 'function')
-  check('无声库初始化：不抛异常、不摘掉 API、不写 FAILED', r.thrown === null && !!api && r.windowStub.__DSH_STARTUP_FAILED__ !== true, r.thrown && r.thrown.message)
+  check('无声库初始化：不抛异常、不摘掉 API、不写 FAILED', r.thrown === null && !!api && r.windowStub.__DSH_STARTUP_MIKU_FAILED__ !== true, r.thrown && r.thrown.message)
   rejected.catch(() => {})
 }
 
 console.log('\n[6] 默认速度、上下界与统一入口')
 {
   r = run(true)
-  const api = r.windowStub.__DSH_STARTUP_API__
+  const api = r.windowStub.__DSH_STARTUP_MIKU_API__
   check('默认速度 1.00×', api.config.speed === 1 && api.tempo === 1 && r.root.dataset.tempo === '1.00', String(api.tempo))
   check('setTempo(9) 钳制到 3×', api.setTempo(9, { persist: false }) === 3 && api.tempo === 3)
   check('setTempo(0.01) 钳制到 0.5×', api.setTempo(0.01, { persist: false }) === 0.5 && api.tempo === 0.5)
-  check('setTempo(2.5) 写回配置与根节点 CSS 变量', api.setTempo(2.5, { persist: false }) === 2.5 && api.config.speed === 2.5 && r.root.dataset.tempo === '2.50' && r.root.style.getPropertyValue('--dsu-speed') === '2.5')
+  check('setTempo(2.5) 写回配置与根节点 CSS 变量', api.setTempo(2.5, { persist: false }) === 2.5 && api.config.speed === 2.5 && r.root.dataset.tempo === '2.50' && r.root.style.getPropertyValue('--dsm-speed') === '2.5')
   const src = fs.readFileSync(BUNDLE, 'utf8')
   check('setTempo 同时更新 WebAudio 参数与 WAAPI 动画速率', /C\.speed = n[\s\S]{0,100}voice\.setRate\(n\)[\s\S]{0,100}paintTempo\(\)[\s\S]{0,80}syncAnimations\(\)/.test(src))
   api.setTempo(1, { persist: false })
@@ -329,7 +329,7 @@ console.log('\n[6] 默认速度、上下界与统一入口')
 console.log('\n[7] 唯一时钟：暂停 / 恢复与动画变速')
 {
   r = run(true)
-  const api = r.windowStub.__DSH_STARTUP_API__
+  const api = r.windowStub.__DSH_STARTUP_MIKU_API__
   check('启动后时钟运行、未暂停', api.clock.running === true && api.clock.paused === false)
   api.pause()
   check('pause() 挂起统一时钟并标记 data-clock=paused', api.clock.paused === true && api.clock.hold.user === true && r.root.dataset.clock === 'paused')
@@ -348,14 +348,14 @@ console.log('\n[8] 首屏开门：免白屏与失败即揭幕')
   const src = fs.readFileSync(BUNDLE, 'utf8')
   const host = fs.readFileSync(fileURLToPath(new URL('../lib/index.js', import.meta.url)), 'utf8')
   check('首屏引擎：三语动态计划 × 六句母带槽位', /var MIKU_LANGS = \['ja', 'en', 'zh'\]/.test(src) && /for \(var i = 0; i < 6; i\+\+\)/.test(src) && /asset: 'miku-' \+ lang \+ '-0' \+ \(i \+ 1\)/.test(src) && /return item \? item\.asset \+ '\.mp3' : null/.test(src))
-  check('样式/运行时加载失败 onerror 调用 release', host.includes('style-load-error') && host.includes('runtime-load-error') && host.includes('__DSH_STARTUP_RELEASE__'))
-  check('bootstrap 兜底去掉 overlay 与滚动锁', /bootstrap-timeout/.test(host) && /classList\.remove\('dsu-lock'\)/.test(host))
+  check('样式/运行时加载失败 onerror 调用 release', host.includes('style-load-error') && host.includes('runtime-load-error') && host.includes('__DSH_STARTUP_MIKU_RELEASE__'))
+  check('bootstrap 兜底去掉 overlay 与滚动锁', /bootstrap-timeout/.test(host) && /classList\.remove\('dsm-lock'\)/.test(host))
   check('run() 同步异常和异步拒绝都 failOpen', /run-sync-error/.test(src) && /run-rejected/.test(src) && /function failOpen\(/.test(src))
   check('clockTick 对同步 rAF 重入有保护', /var clockTicking = false/.test(src) && /if \(clockTicking\) return/.test(src))
   check('系统 reduced-motion 仅停装饰，不关语音', (() => {
     const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
-    const pos = css.indexOf('#dsh-startup-root .dsu-ret-rot-a')
-    return pos > 0 && /\.dsu-ret-rot-b\s*\{\s*animation:\s*none;/.test(css.slice(pos, pos + 180)) && /\.dsu-voice\.dsu-on i\s*\{\s*animation:\s*none;\s*height:\s*100%;/.test(css)
+    const pos = css.indexOf('#dsh-startup-miku-root .dsm-ret-rot-a')
+    return pos > 0 && /\.dsm-ret-rot-b\s*\{\s*animation:\s*none;/.test(css.slice(pos, pos + 180)) && /\.dsm-voice\.dsm-on i\s*\{\s*animation:\s*none;\s*height:\s*100%;/.test(css)
   })())
 }
 
@@ -363,10 +363,10 @@ console.log('\n[9] 终幕双弧：克制、可读、同步与减动降级')
 {
   const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
   const src = fs.readFileSync(BUNDLE, 'utf8')
-  check('3D 外挂轨道/拖尾/星尘已删除，运行时不创建装饰 field', !src.includes('dsu-orbit') && !css.includes('dsu-orbit') && ['dsu-ret-rot-a', 'dsu-ret-rot-b', 'dsu-ring-a', 'dsu-ring-b', 'dsu-dot-a', 'dsu-dot-b'].every(k => src.includes(k) || css.includes(k)))
-  check('原版双弧保持线性反向错速与细线渐变柔光，无透视扩张越界', /animation: dsu-spin 9s linear infinite/.test(css) && /animation: dsu-spin 5\.4s linear infinite reverse/.test(css) && /stroke: var\(--dsu-miku-ring\)/.test(css) && /stroke: var\(--dsu-miku-pink\)/.test(css) && css.includes('drop-shadow') && !css.includes('perspective:'))
+  check('3D 外挂轨道/拖尾/星尘已删除，运行时不创建装饰 field', !src.includes('dsm-orbit') && !css.includes('dsm-orbit') && ['dsm-ret-rot-a', 'dsm-ret-rot-b', 'dsm-ring-a', 'dsm-ring-b', 'dsm-dot-a', 'dsm-dot-b'].every(k => src.includes(k) || css.includes(k)))
+  check('原版双弧保持线性反向错速与细线渐变柔光，无透视扩张越界', /animation: dsm-spin 9s linear infinite/.test(css) && /animation: dsm-spin 5\.4s linear infinite reverse/.test(css) && /stroke: var\(--dsm-miku-ring\)/.test(css) && /stroke: var\(--dsm-miku-pink\)/.test(css) && css.includes('drop-shadow') && !css.includes('perspective:'))
   check('终幕旋转速率仍等于统一时基倍率（WAAPI）', /a\.updatePlaybackRate\(C\.speed\)/.test(src))
-  check('reduced-motion 停止双弧并保留静态准星；声纹和倍率控件也不做装饰动画', /\.dsu-ret-rot-b\s*\{\s*animation:\s*none;/.test(css) && /\.dsu-voice\.dsu-on i \{ animation: none; height: 100%; \}/.test(css) && /\.dsu-tempo[\s\S]{0,80}\.dsu-tempo \* \{ transition: none; \}/.test(css))
+  check('reduced-motion 停止双弧并保留静态准星；声纹和倍率控件也不做装饰动画', /\.dsm-ret-rot-b\s*\{\s*animation:\s*none;/.test(css) && /\.dsm-voice\.dsm-on i \{ animation: none; height: 100%; \}/.test(css) && /\.dsm-tempo[\s\S]{0,80}\.dsm-tempo \* \{ transition: none; \}/.test(css))
 }
 
 console.log('\n[10] 交互通道：三连击与长按硬跳过，不拖淡出')
@@ -383,10 +383,10 @@ console.log('\n[11] 桌面端探针隐藏/还原仍可用')
   const CLEAR = 'rgba(0, 0, 0, 0)'
   const mkProbe = () => { const el = makeEl('span'); el.isConnected = true; el.style.setProperty('background-color', 'var(--dsw-specific-sidebar-fill)'); return el }
   const WIN_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-  let probe = mkProbe(); let env = { probe, protocol: 'http:', userAgent: WIN_UA }; let rr = run(true, {}, env); let chrome = rr.windowStub.__DSH_STARTUP_CHROME__
-  check('暴露 __DSH_STARTUP_CHROME__ 把手', !!chrome && typeof chrome.hide === 'function' && typeof chrome.show === 'function')
+  let probe = mkProbe(); let env = { probe, protocol: 'http:', userAgent: WIN_UA }; let rr = run(true, {}, env); let chrome = rr.windowStub.__DSH_STARTUP_MIKU_CHROME__
+  check('暴露 __DSH_STARTUP_MIKU_CHROME__ 把手', !!chrome && typeof chrome.hide === 'function' && typeof chrome.show === 'function')
   check('浏览器不触碰探针', chrome.isDesktopWin() === false && probe.style.getPropertyValue('background-color') === 'var(--dsw-specific-sidebar-fill)')
-  probe = mkProbe(); env = { probe, protocol: 'dsh-app:', userAgent: WIN_UA }; rr = run(true, {}, env); chrome = rr.windowStub.__DSH_STARTUP_CHROME__; const de = rr.sandbox.document.documentElement
+  probe = mkProbe(); env = { probe, protocol: 'dsh-app:', userAgent: WIN_UA }; rr = run(true, {}, env); chrome = rr.windowStub.__DSH_STARTUP_MIKU_CHROME__; const de = rr.sandbox.document.documentElement
   check('Windows 桌面 hide 透明探针与 token', chrome.isDesktopWin() === true && probe.style.getPropertyValue('background-color') === CLEAR && de.style.getPropertyValue('--dsw-specific-sidebar-fill') === CLEAR)
   chrome.show()
   check('show 还原探针与 token', probe.style.getPropertyValue('background-color') === '' && de.style.getPropertyValue('--dsw-specific-sidebar-fill') === '')

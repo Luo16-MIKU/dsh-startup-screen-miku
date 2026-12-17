@@ -76,7 +76,7 @@ const fetchStub = (url, init) => {
   return Promise.resolve({
     json: () => Promise.resolve(isPost
       ? { ok: true, version: versionInResponse, config, defaults: CFG }
-      : { ok: true, version: versionInResponse, config, defaults: CFG, file: 'C:\\\\Users\\\\x\\\\.dsh\\\\dsh-startup.json' }),
+      : { ok: true, version: versionInResponse, config, defaults: CFG, file: 'C:\\\\Users\\\\x\\\\.dsh\\\\dsh-startup-miku.json' }),
   })
 }
 
@@ -93,7 +93,7 @@ sandbox.globalThis = sandbox
 vm.createContext(sandbox)
 vm.runInContext(code, sandbox, { filename: 'client.js' })
 check('调用了 ModuleLoader.load', loaded !== null)
-check('注册 id 等于 loader entry 名（否则会报 loaded without registering）', loaded && loaded.id === 'dsh-startup-screen', loaded && loaded.id)
+check('注册 id 等于 loader entry 名（否则会报 loaded without registering）', loaded && loaded.id === 'dsh-startup-screen-miku', loaded && loaded.id)
 check('提供了 factory', loaded && typeof loaded.factory === 'function')
 
 console.log('\n[2] factory 导出形状')
@@ -104,7 +104,7 @@ const requireStub = (name) => {
 const mod = loaded.factory(requireStub)
 check('exports.inject = ["slots"]', Array.isArray(mod.inject) && mod.inject.length === 1 && mod.inject[0] === 'slots', JSON.stringify(mod.inject))
 check('exports.apply 是函数', typeof mod.apply === 'function')
-check('注入了插件样式 <style data-plugin-css>', styleTags.length === 1 && styleTags[0].dataset.pluginCss === 'dsh-startup-screen/main.css', styleTags.length + ' 个')
+check('注入了插件样式 <style data-plugin-css>', styleTags.length === 1 && styleTags[0].dataset.pluginCss === 'dsh-startup-screen-miku/main.css', styleTags.length + ' 个')
 
 console.log('\n[3] ctx.slots 注册 settings.section')
 let registration = null
@@ -117,8 +117,8 @@ const ctx = {
 mod.apply(ctx)
 check('注册了 settings.section', registration !== null)
 check('options.name 正确', registration && registration.options.name === 'settings.section', registration && registration.options.name)
-check('options.id = startup-screen', registration && registration.options.id === 'startup-screen', registration && registration.options.id)
-check('options.label = 启动动画（字符串，由注册方本地化）', registration && registration.options.label === '启动动画', registration && registration.options.label)
+check('options.id = startup-screen-miku', registration && registration.options.id === 'startup-screen-miku', registration && registration.options.id)
+check('options.label = 启动动画 · Miku Edition（字符串，由注册方本地化）', registration && registration.options.label === '启动动画 · Miku Edition', registration && registration.options.label)
 check('options.order 是数字', registration && typeof registration.options.order === 'number', registration && registration.options.order)
 check('render 是函数', registration && typeof registration.render === 'function')
 
@@ -149,17 +149,17 @@ let tree = renderPanel()
 check('首屏显示"读取配置中…"', JSON.stringify(tree).includes('读取配置中'), JSON.stringify(tree).slice(0, 80))
 await flush(); await flush()
 tree = renderPanel()
-check('GET /dsh-startup/config 被调用', requests.some((r) => r.url === '/dsh-startup/config' && (!r.init || !r.init.method)), requests.map((r) => (r.init && r.init.method) || 'GET').join(','))
+check('GET /dsh-startup-miku/config 被调用', requests.some((r) => r.url === '/dsh-startup-miku/config' && (!r.init || !r.init.method)), requests.map((r) => (r.init && r.init.method) || 'GET').join(','))
 const texts = walk(tree).filter((n) => typeof n.props.children === 'string').map((n) => n.props.children)
 check('渲染出「身份名称」字段', texts.includes('身份名称'), texts.slice(0, 12).join('/'))
 check('渲染出「身份编号」字段', texts.includes('身份编号'))
 
 /* 面板顶部：原来的大段说明已移除，改成版本号 */
-const versionNode = find(tree, (n) => n.props && n.props.className === '__ss_version')
-check('顶部渲染出版本号节点 __ss_version', !!versionNode, versionNode && String(versionNode.props.children))
-check('版本号取自 /dsh-startup/config 返回的 version', versionNode && versionNode.props.children === '版本 v9.9.9', versionNode && String(versionNode.props.children))
+const versionNode = find(tree, (n) => n.props && n.props.className === '__dssm_version')
+check('顶部渲染出版本号节点 __dssm_version', !!versionNode, versionNode && String(versionNode.props.children))
+check('版本号取自 /dsh-startup-miku/config 返回的 version', versionNode && versionNode.props.children === '版本 v9.9.9', versionNode && String(versionNode.props.children))
 check('已删除原来那段「启动界面：黑幕…」说明', !JSON.stringify(tree).includes('启动界面：'), '')
-check('已删除 __ss_lead 样式类', !JSON.stringify(tree).includes('__ss_lead'), '')
+check('已删除 __dssm_lead 样式类', !JSON.stringify(tree).includes('__dssm_lead'), '')
 check('渲染出「权限等级」字段', texts.includes('权限等级'))
 const idInput = find(tree, (n) => n.type === 'input' && n.props.type === 'text' && n.props.value === 'JOYCE MOORE')
 check('身份名称输入框回填了当前配置', !!idInput, idInput && idInput.props.value)
@@ -183,7 +183,7 @@ check('找到保存按钮', !!saveBtn)
 saveBtn.props.onClick()
 await flush(); await flush(); await flush()
 const post = requests.filter((r) => r.init && r.init.method === 'POST').pop()
-check('POST 到 /dsh-startup/config', post && post.url === '/dsh-startup/config', post && post.url)
+check('POST 到 /dsh-startup-miku/config', post && post.url === '/dsh-startup-miku/config', post && post.url)
 check('POST 体是 {patch:{identity:"琉璃",...}}', post && JSON.parse(post.init.body).patch.identity === '琉璃', post && post.init.body.slice(0, 90))
 check('Content-Type 是 application/json', post && post.init.headers['Content-Type'] === 'application/json')
 tree = renderPanel()
@@ -196,12 +196,12 @@ await flush(); await flush()
 const resetPost = requests.filter((r) => r.init && r.init.method === 'POST').pop()
 check('恢复默认 POST {action:"reset"}', resetPost && JSON.parse(resetPost.init.body).action === 'reset', resetPost && resetPost.init.body)
 
-windowStub.__DSH_STARTUP_API__ = { replay() { windowStub.__replayed = true } }
+windowStub.__DSH_STARTUP_MIKU_API__ = { replay() { windowStub.__replayed = true } }
 tree = renderPanel()
 const previewBtn = find(tree, (n) => n.type === 'button' && n.props.children === '立即预览')
 previewBtn.props.onClick()
-check('立即预览调用 __DSH_STARTUP_API__.replay()', windowStub.__replayed === true)
-delete windowStub.__DSH_STARTUP_API__
+check('立即预览调用 __DSH_STARTUP_MIKU_API__.replay()', windowStub.__replayed === true)
+delete windowStub.__DSH_STARTUP_MIKU_API__
 previewBtn.props.onClick()
 check('没有 API 时回退到 location.reload()', windowStub.__reloaded === true)
 
@@ -237,7 +237,7 @@ console.log('\n[7] 面板与 README 对齐（唯一 Miku 声源 / 故障色 / �
 console.log('\n[8] 「立即预览」入口必须永远有反应（1.2.1 回归防线）')
 {
   check('preview 用当前草稿重播并 catch replay 抛错', /try \{ api\.replay\(Object\.assign\(\{\}, defaults \|\| \{\}, draft \|\| \{\}\)\) \} catch \(e\) \{ threw = true \}/.test(code))
-  check('replay 之后有兜底刷新（1.2 秒看根节点 / RUNNING）', /__DSH_STARTUP_RUNNING__/.test(code) && /setTimeout\(function \(\)/.test(code))
+  check('replay 之后有兜底刷新（1.2 秒看根节点 / RUNNING）', /__DSH_STARTUP_MIKU_RUNNING__/.test(code) && /setTimeout\(function \(\)/.test(code))
   check('重挂失败时退回 location.reload()', /window\.location\.reload\(\)/.test(code))
 }
 
@@ -258,17 +258,17 @@ console.log('\n[9] 液态玻璃面板控件')
   check('Miku Edition 不再渲染玻璃开关 / 滑条', !labels.some((l) => l.indexOf('液态玻璃') !== -1 && l.indexOf('已关闭') === -1) && !labels.includes('玻璃不透明度') && !labels.includes('磨砂模糊') && !labels.includes('玻璃饱和度') && !labels.includes('背景模糊'))
   check('面板源码已无旧玻璃参数绑定', !/glassOpacity|glassBlur|glassSaturate|glassBackdropBlur|glassWallpaper/.test(code))
   check('FALLBACK 明确 opaque：glass:false 且不含玻璃数值', /glass: false/.test(code) && !/glass: true, glassOpacity/.test(code))
-  check('说明卡样式使用青→粉渐变（非玻璃磨砂）', /.__ss_note\{/.test(code) && /linear-gradient/.test(code))
+  check('说明卡样式使用青→粉渐变（非玻璃磨砂）', /.__dssm_note\{/.test(code) && /linear-gradient/.test(code))
 }
 
 console.log('\n[10] 设置页分类目录（点击平滑滚动）')
 {
-  check('有目录容器 .__ss_toc', /__ss_toc/.test(code))
-  check('目录项是按钮并可点击', /__ss_tocItem/.test(code) && /onClick: function \(\) \{ jumpTo\(/.test(code))
+  check('有目录容器 .__dssm_toc', /__dssm_toc/.test(code))
+  check('目录项是按钮并可点击', /__dssm_tocItem/.test(code) && /onClick: function \(\) \{ jumpTo\(/.test(code))
   check('滚动用 scrollIntoView + smooth', /scrollIntoView\(\{ block: 'start', behavior: 'smooth' \}\)/.test(code))
   const groups = ['play', 'identity', 'interact', 'voice', 'sfx', 'visual', 'text']
   check('七个分类都有锚点分组名（含独立 sfx）', groups.every((g) => code.indexOf("'" + g + "'") !== -1), groups.join(','))
-  check('分组节点都挂了 id 锚点', (code.match(/id: '__ss_group_/g) || []).length === 7, String((code.match(/id: '__ss_group_/g) || []).length))
+  check('分组节点都挂了 id 锚点', (code.match(/id: '__dssm_group_/g) || []).length === 7, String((code.match(/id: '__dssm_group_/g) || []).length))
 
   const t2 = renderPanel()
   const ids = []
@@ -280,15 +280,15 @@ console.log('\n[10] 设置页分类目录（点击平滑滚动）')
     else if (kids && typeof kids === 'object') walkId(kids)
   }
   walkId(t2)
-  check('渲染出的面板里真的有七个锚点 id', groups.every((g) => ids.indexOf('__ss_group_' + g) !== -1), ids.join(','))
+  check('渲染出的面板里真的有七个锚点 id', groups.every((g) => ids.indexOf('__dssm_group_' + g) !== -1), ids.join(','))
 
   /* 底部操作条固定在视口内：滚到哪都能点到「保存」 */
-  check('操作条用了 sticky 固定', /__ss_actionsSticky/.test(code) && /position:sticky/.test(code))
-  check('sticky 贴在底部', /__ss_actionsSticky\{[^}]*bottom:/.test(code))
-  check('有未保存状态提示', /__ss_dirty/.test(code) && /未保存/.test(code))
-  check('「立即预览」也在底部操作条里（和保存并排）', /__ss_actionsSticky[\s\S]{0,400}立即预览/.test(code))
-  check('预览说明也并进操作条，明确包含未保存草稿', /__ss_barHint/.test(code) && /立即预览会按当前草稿重播（包括尚未保存的改动）/.test(code))
-  check('配置文件路径也在操作条里', /__ss_barFile/.test(code) && /配置文件：/.test(code))
+  check('操作条用了 sticky 固定', /__dssm_actionsSticky/.test(code) && /position:sticky/.test(code))
+  check('sticky 贴在底部', /__dssm_actionsSticky\{[^}]*bottom:/.test(code))
+  check('有未保存状态提示', /__dssm_dirty/.test(code) && /未保存/.test(code))
+  check('「立即预览」也在底部操作条里（和保存并排）', /__dssm_actionsSticky[\s\S]{0,400}立即预览/.test(code))
+  check('预览说明也并进操作条，明确包含未保存草稿', /__dssm_barHint/.test(code) && /立即预览会按当前草稿重播（包括尚未保存的改动）/.test(code))
+  check('配置文件路径也在操作条里', /__dssm_barFile/.test(code) && /配置文件：/.test(code))
   check('改动置 dirty、保存/恢复/放弃都会清除', /setDirty\(true\)/.test(code) && (code.match(/setDirty\(false\)/g) || []).length >= 3, String((code.match(/setDirty\(false\)/g) || []).length))
 }
 

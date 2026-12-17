@@ -1,12 +1,18 @@
-# dsh-startup-screen · Miku Edition
+# dsh-startup-screen-miku · Miku Edition
 
 > 给 DeepSeek Harness 的六幕开机流程，加入初音未来的数字舞台。
 > **只做开头可交互的几段**：保留上游暖白/暗夜档案底板、鲸鱼线稿、排版与仪式感；不使用视频、人物贴图或壁纸。
-> Fork：[Luo16-MIKU/dsh-startup-screen](https://github.com/Luo16-MIKU/dsh-startup-screen) · 上游：[沈宏宏 / LeeRolling · dsh-startup-screen](https://github.com/6shenhonghong9/dsh-startup-screen)。
+
+## 来源与二次开发声明
+
+- **独立二次开发插件**：本插件包名 / 插件 id 为 `dsh-startup-screen-miku`，是基于上游 [dsh-startup-screen](https://github.com/6shenhonghong9/dsh-startup-screen)（作者：沈宏宏 / LeeRolling，**MIT License**）的二次开发作品，不是上游官方版本，与上游无隶属或背书关系。
+- **演进路径**：上游提交 `872ae01` → fork [Luo16-MIKU/dsh-startup-screen](https://github.com/Luo16-MIKU/dsh-startup-screen) 的 Miku Edition（`1.9.0-miku.1`）→ 本独立插件 `dsh-startup-screen-miku`。
+- **署名与许可**：沿用 MIT 许可，[LICENSE](LICENSE) 完整保留原作者版权声明 `Copyright (c) 2026 沈宏宏`，并补充二次开发部分版权 `Copyright (c) 2026 三九感冒绫 (Luo16-MIKU)`。
+- **继承与改动清单**：上游保留内容、Miku Edition 重写内容、语音 / 角色 / 第三方素材声明详见 [NOTICE.md](NOTICE.md)。
 
 ![v1.9 全息黑胶实时预览：密纹唱片、双色唱标与实时调参台](docs/screenshots/dark-vinyl.jpg)
 
-**当前版本 `1.9.0-miku.1`**
+**当前版本 `1.0.0`**（首个独立插件版本，派生自 Miku Edition `1.9.0-miku.1`）
 
 - **语音只来自 Miku**：18 条随包的 `mikuTTS` RVC 推理母带（日 / 英 / 中各六句）是唯一人类语音。不包含浏览器 TTS、电影旁白或其他回退人声。原版 `sfx-tick.mp3`、`sfx-ticks-run.mp3` 与 Web Audio 合成器只负责**非语音**的按键、确认、读数、转场和终幕氛围音效。
 - **实时同步变速**：开场左下角 `SYNC TEMPO` 支持 `0.50×–3.00×`，默认 `1.00×`；可拖滑块或点 `0.5× / 1× / 1.5× / 2× / 3×`。正在播放的语音只改 `AudioSource.playbackRate` / `AudioParam`，不重建、不重启。字幕、进度、CSS/SVG 动画（含全息准星各层）共用同一时基与倍率并随语音播放状态同步暂停或继续；界面提示音和终幕旋律独立由「界面音效」开关与音量控制。
@@ -46,7 +52,7 @@ npm run preview          # 零依赖本地服务器，仅在 127.0.0.1 监听并
 
 ## 全部可自定义选项
 
-设置 → 启动动画：
+设置 → 启动动画 · Miku Edition：
 
 | 分组 | 选项 | 行为 |
 |---|---|---|
@@ -59,17 +65,17 @@ npm run preview          # 零依赖本地服务器，仅在 127.0.0.1 监听并
 
 ## 安装、更新与开发
 
-要求 Node.js ≥ 20。本 fork 未发布独立 npm 包，使用 git 链接安装：
+要求 Node.js ≥ 20。本插件未发布 npm 包，使用 git 链接安装：
 
 ```powershell
-git clone https://github.com/Luo16-MIKU/dsh-startup-screen.git
+git clone https://github.com/Luo16-MIKU/dsh-startup-screen.git dsh-startup-screen-miku
 # 若 dsh 不在 PATH，请用 DeepSeek Harness 自带 CLI；桌面端建议先完全退出
-dsh plugin --profile desktop add link:<仓库绝对路径>\dsh-startup-screen
-# 更新已有链接安装：拉取后重启 DeepSeek Harness → 设置 → 启动动画
+dsh plugin --profile desktop add link:<仓库绝对路径>\dsh-startup-screen-miku
+# 更新已有链接安装：拉取后重启 DeepSeek Harness → 设置 → 启动动画 · Miku Edition
 git pull
 ```
 
-不要与上游同名插件同时启用。更新本地插件后请**完全退出再启动桌面端**，只刷新页面不能清除旧客户端模块。诊断见 [INSTALL.md](INSTALL.md)、[DESKTOP.md](DESKTOP.md)；预览亦可直接 `npm run preview`（或上游兼容的 `打开预览.cmd`）。
+从旧包名 `dsh-startup-screen`（fork 阶段）迁移：先 `dsh plugin --profile desktop remove dsh-startup-screen` 再按上面命令安装；首次读取会自动沿用旧配置 `~/.dsh/dsh-startup.json`，保存后写入新路径 `~/.dsh/dsh-startup-miku.json`。本插件与上游 `dsh-startup-screen` 使用独立插件 id、路由、配置与运行时命名空间，可以并列安装；但两者都是启动覆盖层，请只启用其中一个。更新本地插件后请**完全退出再启动桌面端**，只刷新页面不能清除旧客户端模块。诊断见 [INSTALL.md](INSTALL.md)、[DESKTOP.md](DESKTOP.md)；预览亦可直接 `npm run preview`（或上游兼容的 `打开预览.cmd`）。
 
 ## 配置示例
 
@@ -101,13 +107,13 @@ git pull
 }
 ```
 
-配置存于 `~/.dsh/dsh-startup.json`（或 `$DSH_HOME/dsh-startup.json`）。Host 对枚举、数组长度、语种、颜色和数值区间做白名单归一化；语音素材路由只放行 18 个 Miku 固定名及 2 个原版界面音效名。字段细节见 [AUDIO-FIELDS.md](AUDIO-FIELDS.md)。
+配置存于 `~/.dsh/dsh-startup-miku.json`（或 `$DSH_HOME/dsh-startup-miku.json`）；新文件不存在时只读回退到改名前的 `dsh-startup.json`，保存始终写入新文件。Host 对枚举、数组长度、语种、颜色和数值区间做白名单归一化；语音素材路由只放行 18 个 Miku 固定名及 2 个原版界面音效名；路由前缀为 `/dsh-startup-miku`，根节点为 `#dsh-startup-miku-root`。字段细节见 [AUDIO-FIELDS.md](AUDIO-FIELDS.md)。
 
 ## 架构与同步时钟
 
 | 文件 | 职责 |
 |---|---|
-| `lib/index.js` | Host 默认值、白名单校验、18+2 音频素材路由、HTTP 配置/完成接口 |
+| `lib/index.js` | Host 默认值、白名单校验、18+2 音频素材路由、旧配置路径回退读取、HTTP 配置/完成接口 |
 | `lib/client.js` | DSH 设置页、Miku 语音编排预览、独立音效分组、试听 |
 | `lib/splash.js` | 六幕运行时：共享时钟、Web Audio、实时变速、界面音效合成/采样、原创终幕旋律、首屏播放、长按/三连、全息黑胶盘面／密纹／唱标与仪表生成、fail-open |
 | `lib/splash.css` | 初音青×绯红双主题、微电路底板、相位环、扫描光栅、数据包、全息黑胶双主题材质与掠光、仪表环与 reduced motion |
@@ -121,7 +127,7 @@ git pull
 旧流程中可能出现脚本未就绪即展示、样式表加载失败、初始化异常或后台节流久等。v7 的双侧护栏：
 
 1. Host 在样式 `onerror` 时不展示；运行时检查关键节点/方法存在后才启动。
-2. 初始化同步异常、Promise 拒绝、首段播放或推进超时统一 fail-open：停止音频/RAF、移除 `#dsh-startup-root`、解锁 `html/body`、派发 `dsh-startup:done`。
+2. 初始化同步异常、Promise 拒绝、首段播放或推进超时统一 fail-open：停止音频/RAF、移除 `#dsh-startup-miku-root`、解锁 `html/body`、派发 `dsh-startup-miku:done`。
 3. 心跳看门狗可识别推进停滞；音频解码失败只影响该声源，不回退其他 TTS，也不阻断揭幕。
 4. 完成路径清理监听、定时器、AudioContext 与覆盖层。预览有独立错误状态；失败不会写真实设置。
 

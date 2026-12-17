@@ -1,6 +1,6 @@
 # 音频 / 速度 / 预览字段参考
 
-适用版本：`1.9.0-miku.1`。实时预览调参台、设置面板镜像、Host 白名单与运行时消费字段对齐；`npm test` 中的 `smoke-preview` 守护预览草稿覆盖全部 25 个运行时字段。
+适用版本：`1.0.0`（`dsh-startup-screen-miku`）。实时预览调参台、设置面板镜像、Host 白名单与运行时消费字段对齐；`npm test` 中的 `smoke-preview` 守护预览草稿覆盖全部 25 个运行时字段。
 
 ## 语音与界面音效（独立）
 
@@ -45,5 +45,5 @@
 ## 预览故障与修复范围
 
 - v6 旧预览通过内联脚本维护一套过期设置项与重播函数，与新运行时字段脱节，导致音效缺失、部分弹窗修改取消后污染草稿、恢复默认不重播、停止后 API 引用失效。
-- v7 `preview/preview.js` 使用单一 `draft` + `syncControls()` 镜像右侧调参台与弹窗；保存/重播统一调用最新 `window.__DSH_STARTUP_API__.replay`；三路实时 API 通道只改音频参数；草稿保留，取消弹窗恢复快照，恢复默认重置后重播。
+- v7 `preview/preview.js` 使用单一 `draft` + `syncControls()` 镜像右侧调参台与弹窗；保存/重播统一调用最新 `window.__DSH_STARTUP_MIKU_API__.replay`；三路实时 API 通道只改音频参数；草稿保留，取消弹窗恢复快照，恢复默认重置后重播。
 - 通过本地 `preview/server.cjs` 提供真实脚本与音频；`file://` 下浏览器可能拒绝 Web Audio，所以需要用 `npm run preview`。
