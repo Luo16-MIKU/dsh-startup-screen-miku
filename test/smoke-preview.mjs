@@ -45,9 +45,11 @@ try {
   }
 
   console.log('\n[3] 调参台与真实运行时字段对齐');
-  const keys = ['enabled', 'mode', 'theme', 'speed', 'requireInteraction', 'allowSkip', 'voice', 'voiceVolume', 'voicePlayback', 'voiceLanguage', 'voicePool', 'voiceSequence', 'voiceRandomSlots', 'sound', 'soundVolume', 'sfx', 'displayLang', 'identity', 'identityId', 'accessLevel', 'accent', 'glitchA', 'glitchB', 'paletteRevision', 'glass'];
-  check('预览草稿默认值覆盖运行时全部 25 个字段', keys.every(k => new RegExp('(?:^|[,{ ])' + k + ':').test(html)), keys.filter(k => !new RegExp('(?:^|[,{ ])' + k + ':').test(html)).join(','));
-  for (const [label, k] of [['主题','theme'],['同步倍率','speed'],['界面显示语言','displayLang'],['启用 Miku 语音','voice'],['语音音量','voiceVolume'],['配音编排','voicePlayback'],['随机池','voicePool'],['随机模式槽位','voiceRandomSlots'],['界面氛围音效开关','sound'],['界面音效音量','soundVolume'],['音效实现','sfx'],['允许跳过','allowSkip'],['启动策略','enabled']]) check('调参台暴露可编辑字段：' + label, preview.includes("key: '" + k + "'"));
+  const keys = ['enabled', 'mode', 'theme', 'speed', 'requireInteraction', 'allowSkip', 'voice', 'voiceVolume', 'voicePlayback', 'voiceLanguage', 'voicePool', 'voiceSequence', 'voiceRandomSlots', 'sound', 'soundVolume', 'sfx', 'displayLang', 'identity', 'identityId', 'accessLevel', 'accent', 'glitchA', 'glitchB', 'paletteRevision', 'glass', 'vinylOpacity', 'vinylLineOpacity', 'vinylSpin', 'vinylGroove', 'vinylGloss', 'vinylGlow'];
+  check('预览草稿默认值覆盖运行时全部 31 个字段', keys.every(k => new RegExp('(?:^|[,{ ])' + k + ':').test(html)), keys.filter(k => !new RegExp('(?:^|[,{ ])' + k + ':').test(html)).join(','));
+  for (const [label, k] of [['主题','theme'],['同步倍率','speed'],['界面显示语言','displayLang'],['启用 Miku 语音','voice'],['语音音量','voiceVolume'],['配音编排','voicePlayback'],['随机池','voicePool'],['随机模式槽位','voiceRandomSlots'],['界面氛围音效开关','sound'],['界面音效音量','soundVolume'],['音效实现','sfx'],['允许跳过','allowSkip'],['启动策略','enabled'],['唱片透明度','vinylOpacity'],['线条透明度','vinylLineOpacity'],['唱片转速','vinylSpin'],['唱纹强度','vinylGroove'],['全息掠光','vinylGloss'],['辉光强度','vinylGlow']]) check('调参台暴露可编辑字段：' + label, preview.includes("key: '" + k + "'"));
+  check('唱片特效分组进入预览 schema，默认 6 项齐全', preview.includes("id: 'vinyl'") && preview.includes("title: '终幕全息黑胶'") && ['vinylOpacity', 'vinylLineOpacity', 'vinylSpin', 'vinylGroove', 'vinylGloss', 'vinylGlow'].every(k => new RegExp('key: \'' + k + '\'[^\\n]*type: \'range\'').test(preview)));
+  check('唱片滑条读数格式化：转速 0 显示静止，其余按百分比', preview.includes("key === 'vinylSpin'") && preview.includes("'静止'") && preview.includes("Math.round(Number(value) * 100) + '%'"));
   check('音效不再缺失：sound/soundVolume/sfx 三个字段齐全', preview.includes("options: [['audio',") && preview.includes("['synth',") && preview.includes("key: 'soundVolume'"));
   check('实时通道：倍率、语音音量、音效音量均调用运行时 API', ['api.setTempo(value', 'api.setVoiceVolume(value)', 'api.setSfxVolume(value)'].every(s => preview.includes(s)));
   check('拖滑块/开关/编排共用同一草稿并镜像两个面板', preview.includes("document.querySelectorAll('[data-pv-key]').forEach") && preview.includes("renderGroup(consoleHost, 'pv'") && preview.includes("renderGroup(modalHost, 'modal'"));
@@ -58,6 +60,10 @@ try {
   check('收起/纯净欣赏/展开同步恢复舞台宽度', (preview.match(/syncDockLayout\(\);/g) || []).length >= 3 && preview.includes("addEventListener('resize', syncDockLayout)") && css.includes('.pv-console.pv-collapsed .pv-scroll'));
   check('预览不引用远程脚本或样式', !/https?:\/\//.test(preview + css + html) && !/<script[^>]+src="https?:/.test(html));
   r = await get('/__preview/health');
+  check('实时调试通道：所有控件经 updateConfig 增量同步', preview.includes('api.updateConfig(patch)') && preview.includes('function liveApply(patch, message)') && preview.includes('applyLive: function (patch)'));
+  check('暂停 / 继续：按钮、API 调用与按钮态同步', ['id="btnPause"', 'aria-pressed="false"'].every(s => html.includes(s)) && ['api.pause()', 'api.resume()', 'clock.hold && clock.hold.user', 'function togglePause()', 'syncPauseButton();'].every(s => preview.includes(s)) && css.includes('#btnPause[aria-pressed="true"]') && /\.pv-actions \{[^}]*grid-template-columns: 1\.1fr \.78fr \.78fr/.test(css));
+  check('弹窗取消实时回滚、启动开关实时生效', preview.includes('function diffPatch(before, after)') && preview.includes("liveApply(rollback, '已取消设置修改，当前画面已回滚到打开弹窗前的状态。')") && preview.includes("if (key === 'enabled') { replay(); return; }"));
+  check('实时调试 / 暂停继续说明与预览页脚同步', html.includes('实时调试：改动控件会立即同步到当前预览') && html.includes('实时调试 / 暂停继续') && preview.includes('实时调试中：控件改动会立即同步到当前预览'));
   check('预览健康检查标明独立插件身份', r.status === 200 && JSON.parse(r.body).plugin === 'dsh-startup-screen-miku');
   check('版本与预览测试已纳入 npm test', pkg.version === '1.0.0' && pkg.scripts.test.includes('smoke-preview.mjs'));
 } finally { await new Promise(resolve => server.close(resolve)); }

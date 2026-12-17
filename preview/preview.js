@@ -62,6 +62,14 @@
       { key: 'glitchA', label: '电子玫红 · 故障色', type: 'color' },
       { key: 'glitchB', label: '天青 · 辅助色', type: 'color' }
     ] },
+    { id: 'vinyl', title: '终幕全息黑胶', tag: 'VINYL', open: false, fields: [
+      { key: 'vinylOpacity', label: '唱片透明度', type: 'range', min: 0, max: 1, step: 0.05, hint: '0% 隐藏黑胶盘面、唱纹与掠光；外圈主弧与刻度另由「线条透明度」控制。' },
+      { key: 'vinylLineOpacity', label: '线条透明度', type: 'range', min: 0, max: 1, step: 0.05, hint: '主弧、端点圆点、刻度与数据环等线条：0% 隐藏，100% 默认。' },
+      { key: 'vinylSpin', label: '唱片转速', type: 'range', min: 0, max: 3, step: 0.05, hint: '基准每圈 8.4 秒；0 = 静止。与 SYNC TEMPO 全局倍率相乘。' },
+      { key: 'vinylGroove', label: '唱纹强度', type: 'range', min: 0, max: 2, step: 0.05, hint: '同心唱纹显影强度：0% 隐藏，100% 默认，200% 最浓。' },
+      { key: 'vinylGloss', label: '全息掠光', type: 'range', min: 0, max: 2, step: 0.05, hint: '盘面高光扫掠强弱；0% 关闭。' },
+      { key: 'vinylGlow', label: '辉光强度', type: 'range', min: 0, max: 3, step: 0.05, hint: '唱片外发光与柔光罩强弱；0% 关闭。' }
+    ] },
     { id: 'policy', title: '启动策略', tag: 'HOST', open: false, fields: [
       { key: 'enabled', label: '启用启动动画', type: 'checkbox', hint: '预览中关闭会显示待机页；重新勾选并重播即可恢复。' },
       { key: 'mode', label: '正式启动出现时机', type: 'select', wide: true, options: [['session', '每个会话首次 · session'], ['daily', '每天首次 · daily'], ['always', '每次启动 · always']], hint: 'mode 由正式 DSH Host 判定；预览始终允许手动重播，只原样传给运行时，不更改安装配置。' }
@@ -72,7 +80,8 @@
 
   function formatValue(key, value) {
     if (key === 'speed') return Number(value).toFixed(1) + '×';
-    if (key === 'voiceVolume' || key === 'soundVolume') return Math.round(Number(value) * 100) + '%';
+    if (key === 'vinylSpin') return Number(value) > 0 ? Number(value).toFixed(2) + '×' : '静止';
+    if (key === 'voiceVolume' || key === 'soundVolume' || key === 'vinylOpacity' || key === 'vinylLineOpacity' || key === 'vinylGroove' || key === 'vinylGloss' || key === 'vinylGlow') return Math.round(Number(value) * 100) + '%';
     return String(value);
   }
 
@@ -193,9 +202,57 @@
 
   function flashLive(message) {
     setNotice(message, 'live'); if (liveToneTimer) clearTimeout(liveToneTimer);
-    liveToneTimer = setTimeout(function () { if (currentNotice.dataset.tone === 'live') setNotice('草稿仍保留在本地预览；点「重新播放」可随时重放。', 'info'); }, 2600);
+    liveToneTimer = setTimeout(function () { if (currentNotice.dataset.tone === 'live') setNotice('实时调试中：控件改动会立即同步到当前预览；可随时暂停 / 继续或重新播放。', 'info'); }, 2600);
   }
   function isRunning() { return !!(window.__DSH_STARTUP_MIKU_RUNNING__ === true && window.__DSH_STARTUP_MIKU_FINISHED__ !== true && api); }
+  function onePatch(key, value) { var patch = {}; patch[key] = value; return patch; }
+  function diffPatch(before, after) {
+    var patch = {};
+    Object.keys(after).forEach(function (key) {
+      if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) patch[key] = after[key];
+    });
+    return patch;
+  }
+  function liveApply(patch, message) {
+    api = window.__DSH_STARTUP_MIKU_API__ || api;
+    if (!isRunning() || !api || typeof api.updateConfig !== 'function') return false;
+    try { api.updateConfig(patch); } catch (e) { setNotice('实时应用失败：' + (e && e.message ? e.message : String(e)), 'error'); return false; }
+    if (message) flashLive(message);
+    return true;
+  }
+  function pauseHoldByUser() {
+    api = window.__DSH_STARTUP_MIKU_API__ || api;
+    if (!api || !isRunning()) return false;
+    var clock = {};
+    try { clock = api.clock || {}; } catch (e) {}
+    return !!(clock.hold && clock.hold.user);
+  }
+  function syncPauseButton() {
+    var button = $('#btnPause');
+    if (!button) return;
+    var paused = pauseHoldByUser();
+    var label = paused ? '▶ 继续' : '⏸ 暂停';
+    if (button.textContent !== label) button.textContent = label;
+    button.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    button.title = paused ? '继续播放启动动画与 Miku 语音' : '暂停启动动画与 Miku 语音，停帧观察当前画面';
+  }
+  function togglePause() {
+    api = window.__DSH_STARTUP_MIKU_API__ || api;
+    if (!api || !isRunning()) {
+      setNotice('当前没有正在播放的启动动画；点「重新播放」开始后再暂停。', 'warn');
+      syncPauseButton();
+      return false;
+    }
+    if (pauseHoldByUser()) {
+      try { api.resume(); } catch (e) { setNotice('继续播放失败：' + (e && e.message ? e.message : String(e)), 'error'); return false; }
+      setNotice('已继续播放：统一时钟、Miku 语音与 CSS / WAAPI 动画从暂停帧恢复。', 'live');
+    } else {
+      try { api.pause(); } catch (e) { setNotice('暂停失败：' + (e && e.message ? e.message : String(e)), 'error'); return false; }
+      setNotice('已暂停：统一时钟、Miku 语音与 CSS / WAAPI 动画已冻结；仍可实时调参，点「继续」恢复。', 'live');
+    }
+    syncPauseButton();
+    return true;
+  }
 
   function onFieldInput(event) {
     var input = event.target; var key = input.dataset.pvKey;
@@ -205,25 +262,41 @@
       var selected = Array.prototype.slice.call(document.querySelectorAll('[data-pv-key="' + key + '"][data-pv-value]')).filter(function (box) { return box.checked; }).map(function (box) { return box.dataset.pvValue; });
       if (!selected.length) { input.checked = true; setNotice('随机池至少保留一种语言。', 'warn'); return; }
       draft[key] = ['ja', 'en', 'zh'].filter(function (lang) { return selected.indexOf(lang) >= 0; });
-      syncControls(); setNotice('草稿已修改：随机池 → ' + draft[key].join(' / ') + '。点「重新播放」应用。', 'info'); return;
+      syncControls();
+      if (liveApply(onePatch(key, draft[key]), '实时编排：随机池 → ' + draft[key].join(' / ') + '，后续台词立即按新池抽取。')) return;
+      setNotice(formatNoticeForDraft(field), 'info'); return;
     }
-    if (input.dataset.pvIndex !== undefined) { draft[key][Number(input.dataset.pvIndex)] = input.value; syncControls(); setNotice('草稿已修改：' + field.label + '。点「重新播放」应用。', 'info'); return; }
-    if (input.type === 'checkbox') { draft[key] = input.checked; syncControls(); setNotice('草稿已修改：' + field.label + ' → ' + (input.checked ? '开启' : '关闭') + '。点「重新播放」应用。', 'info'); return; }
+    if (input.dataset.pvIndex !== undefined) {
+      draft[key][Number(input.dataset.pvIndex)] = input.value;
+      syncControls();
+      if (liveApply(onePatch(key, draft[key].slice()), '实时编排：' + field.label + ' 已更新，后续台词立即采用。')) return;
+      setNotice(formatNoticeForDraft(field), 'info'); return;
+    }
+    if (input.type === 'checkbox') {
+      draft[key] = input.checked;
+      syncControls();
+      if (key === 'enabled') { replay(); return; }
+      if (liveApply(onePatch(key, draft[key]), '实时应用：' + field.label + ' → ' + (input.checked ? '开启' : '关闭') + '。')) return;
+      setNotice(formatNoticeForDraft(field), 'info'); return;
+    }
     if (input.type === 'range') {
       var value = key === 'speed' ? Math.round(Number(input.value) * 10) / 10 : Math.round(Number(input.value) * 100) / 100;
       draft[key] = value; syncControls();
+      api = window.__DSH_STARTUP_MIKU_API__ || api;
       if (key === 'speed' && isRunning()) { try { api.setTempo(value, { persist: false }); } catch (e) {} flashLive('实时变速：' + value.toFixed(1) + '× 已同步到 Miku 语音、界面时间轴与终幕轨道。'); }
       else if (key === 'voiceVolume' && isRunning()) { try { api.setVoiceVolume(value); } catch (e) {} flashLive('实时音量：Miku 语音 ' + Math.round(value * 100) + '%，正在播放的母带已应用。'); }
       else if (key === 'soundVolume' && isRunning()) { try { api.setSfxVolume(value); } catch (e) {} flashLive('实时音量：界面音效 ' + Math.round(value * 100) + '%，下一次触发立即采用。'); }
+      else if (liveApply(onePatch(key, value), '实时应用：' + field.label + ' → ' + formatValue(key, value) + '，当前画面已同步。')) { /* live */ }
       else setNotice(formatNoticeForDraft(field), 'info');
       return;
     }
     draft[key] = input.value; syncControls();
+    if (liveApply(onePatch(key, draft[key]), '实时应用：' + field.label + ' → ' + draft[key] + '，当前画面已同步。')) return;
     setNotice(formatNoticeForDraft(field), 'info');
   }
   function formatNoticeForDraft(field) {
     if (field.key === 'speed') return '已设定倍率 ' + Number(draft.speed).toFixed(1) + '×。点「重新播放」从第一幕开始同步应用。';
-    return '草稿已修改：' + field.label + '。点「重新播放」应用；也可打开「设置面板预览」查看完整表单。';
+    return '草稿已修改：' + field.label + '。当前未播放，点「重新播放」应用；也可打开「设置面板预览」查看完整表单。';
   }
 
   function replay() {
@@ -239,6 +312,7 @@
     if (!api) { setNotice('运行时尚未就绪；请通过「打开预览.cmd」或 npm run preview 启动本地预览。', 'error'); return false; }
     setNotice('正在按当前草稿重新启动：theme=' + cfg.theme + ' · speed=' + Number(cfg.speed).toFixed(1) + '× · ' + cfg.displayLang + '。', 'live');
     try { api.replay(cfg); } catch (e) { setNotice('重播失败：' + (e && e.message ? e.message : String(e)), 'error'); return false; }
+    syncPauseButton();
     return true;
   }
   function resetDefaults() {
@@ -253,7 +327,15 @@
   }
   function closeSettings(apply) {
     var dialog = $('#settingsDialog');
+    var edited = clone(draft);
     if (!apply && modalSnapshot) { draft = clone(modalSnapshot); syncControls(); }
+    if (!apply && modalSnapshot) {
+      var rollback = diffPatch(edited, draft);
+      if (Object.keys(rollback).length) {
+        if ('enabled' in rollback) replay();
+        else liveApply(rollback, '已取消设置修改，当前画面已回滚到打开弹窗前的状态。');
+      }
+    }
     if (dialog.open) { if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); }
     modalSnapshot = null;
     if (apply) replay();
@@ -284,6 +366,7 @@
         sfxEl.textContent = sfxState.mode + ' · ' + sfxState.context + ' · 活跃 ' + sfxState.active + ' · 触发 ' + total + (sfxState.mode === 'audio' ? (sfxState.tick ? ' · 采样✓' : ' · 采样…') : '');
       }
     }
+    syncPauseButton();
   }
 
   function syncDockLayout() {
@@ -300,6 +383,7 @@
   $('#consoleFields').addEventListener('click', function (event) { var button = event.target.closest('[data-pv-audition]'); if (button) audition(button.dataset.pvAudition); });
   $('#modalFields').addEventListener('click', function (event) { var button = event.target.closest('[data-pv-audition]'); if (button) audition(button.dataset.pvAudition); });
   $('#btnReplay').addEventListener('click', replay);
+  $('#btnPause').addEventListener('click', togglePause);
   $('#btnReset').addEventListener('click', resetDefaults);
   $('#btnSettings').addEventListener('click', openSettings);
   $('#btnClean').addEventListener('click', function () { $('#previewConsole').classList.add('pv-collapsed'); $('#consoleCollapse').setAttribute('aria-expanded', 'false'); syncDockLayout(); });
@@ -311,12 +395,16 @@
   $('#settingsDialog').addEventListener('click', function (event) { if (event.target === this) closeSettings(false); });
 
   if (location.protocol === 'file:') setNotice('当前是 file:// 直开：浏览器会拦截 Miku 声库与音效采样。请运行「打开预览.cmd」或 npm run preview 启动本地实时预览。', 'warn');
-  setInterval(readout, 160); readout();
+  setInterval(readout, 160); readout(); syncPauseButton();
 
   /* Small local QA / console handle. Nothing here is shipped to the DSH app bundle. */
   window.__DSH_PREVIEW__ = {
     getDraft: function () { return clone(draft); }, getDefaults: function () { return clone(DEFAULTS); }, schema: GROUPS,
     setDraft: function (patch) { Object.assign(draft, clone(patch || {})); syncControls(); }, replay: replay, reset: resetDefaults, audition: audition,
-    isRunning: isRunning
+    isRunning: isRunning, pause: togglePause, togglePause: togglePause,
+    applyLive: function (patch) {
+      Object.assign(draft, clone(patch || {})); syncControls();
+      return liveApply(patch || {}, '已实时应用调试补丁。');
+    }
   };
 })();

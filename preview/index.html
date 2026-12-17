@@ -13,7 +13,7 @@
     <div class="disabled-card">
       <div class="disabled-mark">PREVIEW // STANDBY</div>
       <h1>启动动画已关闭</h1>
-      <p>当前预览草稿中 <code>enabled = false</code>。在右侧「启动策略」重新启用并点「重新播放」，即可继续查看六幕动画与终幕轨道。</p>
+      <p>当前预览草稿中 <code>enabled = false</code>。在右侧「启动策略」重新启用即可恢复实时预览，或点「重新播放」从头播放六幕动画与终幕轨道。</p>
     </div>
   </section>
 
@@ -25,12 +25,13 @@
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5-5 5 5"/></svg>
       </button>
     </header>
-    <div id="notice" class="pv-notice" role="status" aria-live="polite">调整任意参数后点「重新播放」应用；倍率滑块与语音音量可实时生效。</div>
+    <div id="notice" class="pv-notice" role="status" aria-live="polite">实时调试：改动控件会立即同步到当前预览；可随时暂停 / 继续，或点「重新播放」从头开始。</div>
     <div id="consoleScroll" class="pv-scroll">
       <div id="consoleFields"></div>
     </div>
     <div class="pv-actions">
       <button type="button" id="btnReplay" class="pv-primary">▶ 重新播放</button>
+      <button type="button" id="btnPause" class="pv-secondary" aria-pressed="false" title="暂停启动动画与 Miku 语音，停帧观察当前画面">⏸ 暂停</button>
       <button type="button" id="btnReset" class="pv-secondary">恢复默认</button>
     </div>
     <div class="pv-link-row">
@@ -42,7 +43,7 @@
       <div><b>语音</b><span id="roVoice">—</span></div>
       <div><b>音效</b><span id="roSfx">—</span></div>
     </div>
-    <div class="pv-foot">循环分段试听 / 实时变速 / 重播均不会写入 DSH 设置。建议使用最新版 Edge 或 Chrome。</div>
+    <div class="pv-foot">实时调试 / 暂停继续 / 变速重播均不会写入 DSH 设置。建议使用最新版 Edge 或 Chrome。</div>
   </aside>
 
   <dialog id="settingsDialog" class="pv-dialog" aria-labelledby="settingsTitle">
@@ -65,7 +66,8 @@
       voicePool: ['ja', 'en', 'zh'], voiceSequence: ['ja', 'zh', 'en', 'ja', 'zh', 'en'], voiceRandomSlots: ['ja', 'zh', 'en', '?', '?', '?'],
       sound: true, soundVolume: 0.6, sfx: 'audio',
       displayLang: 'zh', identity: 'JOYCE MOORE', identityId: '0087', accessLevel: '3',
-      accent: '#39c5bb', glitchA: '#ff4fa3', glitchB: '#00a6c4', paletteRevision: 2, glass: false
+      accent: '#39c5bb', glitchA: '#ff4fa3', glitchB: '#00a6c4', paletteRevision: 2, glass: false,
+      vinylOpacity: 1, vinylLineOpacity: 1, vinylSpin: 1, vinylGroove: 1, vinylGloss: 1, vinylGlow: 1
     };
     window.__DSH_PREVIEW_MODE__ = true;
     window.__DSH_STARTUP_MIKU__ = JSON.parse(JSON.stringify(window.__PREVIEW_DEFAULTS__));

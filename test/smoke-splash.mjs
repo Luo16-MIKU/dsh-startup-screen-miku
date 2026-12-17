@@ -394,6 +394,88 @@ console.log('\n[11] 桌面端探针隐藏/还原仍可用')
   check('探针重挂后能自愈', probe2.style.getPropertyValue('background-color') === CLEAR)
 }
 
+console.log('\n[12] 终幕唱片特效：CSS 变量、转速与边界夹取')
+{
+  const def = run(true)
+  const v = (rr, k) => rr.root.style.getPropertyValue(k)
+  check('默认：透明度/线条透明度/唱纹/掠光/辉光均为 1，转速 8.400s，非静止',
+    v(def, '--dsm-vinyl-opacity') === '1' && v(def, '--dsm-vinyl-line-opacity') === '1' && v(def, '--dsm-vinyl-groove-strength') === '1' &&
+    v(def, '--dsm-vinyl-gloss') === '1' && v(def, '--dsm-vinyl-glow') === '1' &&
+    v(def, '--dsm-vinyl-spin-duration') === '8.400s' && !def.root.classList.contains('dsm-vinyl-static'),
+    ['--dsm-vinyl-opacity', '--dsm-vinyl-line-opacity', '--dsm-vinyl-groove-strength', '--dsm-vinyl-gloss', '--dsm-vinyl-glow', '--dsm-vinyl-spin-duration'].map(k => v(def, k)).join(' '))
+  check('默认配置对象包含 6 个唱片特效字段', ['vinylOpacity', 'vinylLineOpacity', 'vinylSpin', 'vinylGroove', 'vinylGloss', 'vinylGlow'].every(k => def.windowStub.__DSH_STARTUP_MIKU_API__.config[k] === 1))
+
+  const custom = run(true, { vinylOpacity: 0.4, vinylLineOpacity: 0.6, vinylSpin: 2, vinylGroove: 1.5, vinylGloss: 0.5, vinylGlow: 2 })
+  check('自定义值原样写入根节点 CSS 变量', v(custom, '--dsm-vinyl-opacity') === '0.4' && v(custom, '--dsm-vinyl-line-opacity') === '0.6' && v(custom, '--dsm-vinyl-groove-strength') === '1.5' && v(custom, '--dsm-vinyl-gloss') === '0.5' && v(custom, '--dsm-vinyl-glow') === '2')
+  check('转速 2× → 每圈 4.200s', v(custom, '--dsm-vinyl-spin-duration') === '4.200s' && !custom.root.classList.contains('dsm-vinyl-static'), v(custom, '--dsm-vinyl-spin-duration'))
+
+  const clamped = run(true, { vinylOpacity: 9, vinylLineOpacity: 9, vinylSpin: -3, vinylGroove: 99, vinylGloss: 'bad', vinylGlow: -1 })
+  check('越界值被夹取：透明度 1 / 线条透明度 1 / 唱纹 2 / 掠光回落 1 / 辉光 0', v(clamped, '--dsm-vinyl-opacity') === '1' && v(clamped, '--dsm-vinyl-line-opacity') === '1' && v(clamped, '--dsm-vinyl-groove-strength') === '2' && v(clamped, '--dsm-vinyl-gloss') === '1' && v(clamped, '--dsm-vinyl-glow') === '0')
+  check('转速 ≤ 0 → 加 dsm-vinyl-static 静止类', v(clamped, '--dsm-vinyl-spin-duration') === '8.400s' && clamped.root.classList.contains('dsm-vinyl-static'), clamped.root._cls)
+
+  const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
+  check('CSS 使用唱片变量控制透明度、唱纹、掠光、辉光与转速',
+    css.includes('opacity: var(--dsm-vinyl-opacity, 1)') &&
+    css.includes('opacity: calc(0.34 * var(--dsm-vinyl-groove-strength, 1))') &&
+    css.includes('calc(0.50 * var(--dsm-vinyl-gloss, 1) * var(--dsm-vinyl-opacity, 1))') &&
+    css.includes('calc(0.15 * var(--dsm-vinyl-glow, 1) * var(--dsm-vinyl-opacity, 1))') &&
+    css.includes('animation: dsm-tech-spin var(--dsm-vinyl-spin-duration, 8.4s) linear infinite'))
+  check('CSS 使用线条透明度变量控制主弧、圆点与醒目线条',
+    css.includes('.dsm-reticle .dsm-ring-a { stroke: var(--dsm-miku-ring); opacity: var(--dsm-vinyl-line-opacity, 1);') &&
+    css.includes('.dsm-reticle .dsm-ring-b { stroke: var(--dsm-miku-hot); opacity: calc(0.9 * var(--dsm-vinyl-line-opacity, 1));') &&
+    css.includes('.dsm-reticle .dsm-dot-a { fill: var(--dsm-miku-ring); opacity: var(--dsm-vinyl-line-opacity, 1); }') &&
+    css.includes('.dsm-reticle .dsm-dot-b { fill: var(--dsm-miku-hot); opacity: var(--dsm-vinyl-line-opacity, 1); }') &&
+    css.includes('opacity: calc(0.56 * var(--dsm-vinyl-line-opacity, 1))') &&
+    css.includes('opacity: calc(0.68 * var(--dsm-vinyl-opacity, 1) * var(--dsm-vinyl-line-opacity, 1))'))
+  check('转速 0 的静止类暂停唱片/唱纹/微孔环动画', css.includes('.dsm-vinyl-static .dsm-tech-vinyl,') && css.includes('.dsm-vinyl-static .dsm-tech-tail,') && css.includes('.dsm-vinyl-static .dsm-tech-micro { animation-play-state: paused; }'))
+}
+
+console.log('\n[13] 实时调试：updateConfig 增量应用，不重播')
+{
+  const rr = run(true)
+  const api = rr.windowStub.__DSH_STARTUP_MIKU_API__
+  const v = k => rr.root.style.getPropertyValue(k)
+  check('API 暴露 updateConfig', typeof api.updateConfig === 'function')
+  api.updateConfig({ theme: 'dark', accent: '#115566', vinylOpacity: 0.35, vinylLineOpacity: 0.55, vinylSpin: 2, vinylGroove: 1.6, vinylGloss: 0.4, vinylGlow: 2.5 })
+  check('主题 / 强调色 / 唱片特效实时写入 CSS 与配置',
+    rr.root.classList.contains('dsm-dark') && api.config.theme === 'dark' && v('--dsm-accent') === '#115566' &&
+    v('--dsm-vinyl-opacity') === '0.35' && v('--dsm-vinyl-line-opacity') === '0.55' && v('--dsm-vinyl-groove-strength') === '1.6' &&
+    v('--dsm-vinyl-gloss') === '0.4' && v('--dsm-vinyl-glow') === '2.5' && v('--dsm-vinyl-spin-duration') === '4.200s',
+    [api.config.theme, v('--dsm-accent'), v('--dsm-vinyl-spin-duration')].join(' '))
+  api.updateConfig({ vinylSpin: 0 })
+  const frozen = rr.root.classList.contains('dsm-vinyl-static')
+  api.updateConfig({ vinylSpin: 1 })
+  check('转速实时归零进入静止类，回升恢复旋转', frozen && !rr.root.classList.contains('dsm-vinyl-static'))
+  api.updateConfig({ speed: 2.4 })
+  check('倍率经统一入口实时生效', api.config.speed === 2.4 && v('--dsm-speed') === '2.4' && api.tempo === 2.4, [api.config.speed, v('--dsm-speed'), api.tempo].join(' / '))
+  api.updateConfig({ displayLang: 'en', identity: 'LUO', identityId: '0101', brand1: 'BRAND-X', allowSkip: false })
+  check('显示语言 / 身份 / 品牌 / 跳过开关实时写回配置', api.config.displayLang === 'en' && api.config.identity === 'LUO' && api.config.identityId === '0101' && api.config.brand1 === 'BRAND-X' && api.config.allowSkip === false)
+  const src = fs.readFileSync(BUNDLE, 'utf8')
+  const liveBody = src.slice(src.indexOf('function updateLive(patch)'), src.indexOf('function refreshLiveText('))
+  check('实时更新不调用 replay / 不重建时间线', liveBody.length > 0 && !/injectSelf|replay\(/.test(liveBody) && src.includes('updateConfig: updateLive'))
+  api.dispose()
+}
+
+console.log('\n[14] 醒目文字：粗体高对比与 HUD 标签描边')
+{
+  const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
+  check('不使用整块遮罩底板，仅靠文字描边与阴影提升对比',
+    !css.includes('.dsm-center::before') && !css.includes('.dsm-center:before') && /\.dsm-miku-live \.dsm-status\.dsm-zhline \{[\s\S]{0,220}text-shadow:/.test(css))
+  check('标题加粗放大并带亮底深字 / 暗底白字高对比阴影',
+    /\.dsm-status\.dsm-zhline \{[\s\S]{0,160}font-weight: 700[\s\S]{0,120}font-size: 42px/.test(css) &&
+    /\.dsm-miku-live \.dsm-status\.dsm-zhline \{[\s\S]{0,220}text-shadow:/.test(css) &&
+    css.includes('.dsm-dark.dsm-miku-live .dsm-status.dsm-zhline { color: #ffffff; }'))
+  check('副标题 / 分隔线 / 光标同步增强',
+    /\.dsm-miku-live \.dsm-sub-en \{[\s\S]{0,160}font-size: 15px[\s\S]{0,120}font-weight: 700/.test(css) &&
+    /\.dsm-miku-live \.dsm-rule \{[\s\S]{0,100}height: 2px/.test(css) &&
+    /\.dsm-miku-live \.dsm-caret \{[\s\S]{0,80}box-shadow:/.test(css))
+  check('HUD 唱片标签加深描边提升可读性',
+    /\.dsm-tech-label \{[^\n]*font: 700 6\.6px\/1[^\n]*paint-order: stroke;[^\n]*stroke-width: 0\.5px/.test(css) &&
+    /\.dsm-dark \.dsm-tech-label \{[^\n]*stroke-width: 0\.95px/.test(css))
+  check('reduced-motion 保留静态深色描边而非移除文字阴影',
+    /\.dsm-dark\.dsm-miku-live \.dsm-status-zh \{\s*text-shadow: 0 1px 2px rgba\(0, 0, 0, 0\.98\), 0 0 12px rgba\(0, 0, 0, 0\.9\);/.test(css))
+}
+
 console.log('\n────────────────────────────────────────')
 console.log(`  passed ${pass} / failed ${fail}`)
 console.log('────────────────────────────────────────\n')

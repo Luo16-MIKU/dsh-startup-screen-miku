@@ -266,9 +266,9 @@ console.log('\n[10] 设置页分类目录（点击平滑滚动）')
   check('有目录容器 .__dssm_toc', /__dssm_toc/.test(code))
   check('目录项是按钮并可点击', /__dssm_tocItem/.test(code) && /onClick: function \(\) \{ jumpTo\(/.test(code))
   check('滚动用 scrollIntoView + smooth', /scrollIntoView\(\{ block: 'start', behavior: 'smooth' \}\)/.test(code))
-  const groups = ['play', 'identity', 'interact', 'voice', 'sfx', 'visual', 'text']
-  check('七个分类都有锚点分组名（含独立 sfx）', groups.every((g) => code.indexOf("'" + g + "'") !== -1), groups.join(','))
-  check('分组节点都挂了 id 锚点', (code.match(/id: '__dssm_group_/g) || []).length === 7, String((code.match(/id: '__dssm_group_/g) || []).length))
+  const groups = ['play', 'identity', 'interact', 'voice', 'sfx', 'visual', 'vinyl', 'text']
+  check('八个分类都有锚点分组名（含独立 sfx / vinyl）', groups.every((g) => code.indexOf("'" + g + "'") !== -1), groups.join(','))
+  check('分组节点都挂了 id 锚点', (code.match(/id: '__dssm_group_/g) || []).length === 8, String((code.match(/id: '__dssm_group_/g) || []).length))
 
   const t2 = renderPanel()
   const ids = []
@@ -280,7 +280,7 @@ console.log('\n[10] 设置页分类目录（点击平滑滚动）')
     else if (kids && typeof kids === 'object') walkId(kids)
   }
   walkId(t2)
-  check('渲染出的面板里真的有七个锚点 id', groups.every((g) => ids.indexOf('__dssm_group_' + g) !== -1), ids.join(','))
+  check('渲染出的面板里真的有八个锚点 id', groups.every((g) => ids.indexOf('__dssm_group_' + g) !== -1), ids.join(','))
 
   /* 底部操作条固定在视口内：滚到哪都能点到「保存」 */
   check('操作条用了 sticky 固定', /__dssm_actionsSticky/.test(code) && /position:sticky/.test(code))
@@ -290,6 +290,40 @@ console.log('\n[10] 设置页分类目录（点击平滑滚动）')
   check('预览说明也并进操作条，明确包含未保存草稿', /__dssm_barHint/.test(code) && /立即预览会按当前草稿重播（包括尚未保存的改动）/.test(code))
   check('配置文件路径也在操作条里', /__dssm_barFile/.test(code) && /配置文件：/.test(code))
   check('改动置 dirty、保存/恢复/放弃都会清除', /setDirty\(true\)/.test(code) && (code.match(/setDirty\(false\)/g) || []).length >= 3, String((code.match(/setDirty\(false\)/g) || []).length))
+}
+
+console.log('\n[11] 唱片特效设置（终幕全息黑胶）')
+{
+  const t = renderPanel()
+  const labels = []
+  const collect = (n) => {
+    if (!n || typeof n !== 'object') return
+    if (n.props && typeof n.props.label === 'string') labels.push(n.props.label)
+    if (n.props && typeof n.props.children === 'string') labels.push(n.props.children)
+    const kids = n.props && n.props.children
+    if (Array.isArray(kids)) kids.forEach(collect)
+    else if (kids && typeof kids === 'object') collect(kids)
+  }
+  collect(t)
+  check('有独立「唱片特效（终幕全息黑胶）」分组', labels.some((l) => l.indexOf('唱片特效（终幕全息黑胶）') !== -1))
+  check('六个唱片控件齐全：透明度 / 线条透明度 / 转速 / 唱纹 / 掠光 / 辉光', ['唱片透明度', '线条透明度', '唱片转速', '唱纹强度', '全息掠光', '辉光强度'].every((k) => labels.includes(k)), labels.filter((l) => l.indexOf('唱片') !== -1 || l.indexOf('线条') !== -1 || l.indexOf('唱纹') !== -1 || l.indexOf('掠光') !== -1 || l.indexOf('辉光') !== -1).join('|'))
+  check('FALLBACK 含 6 个唱片字段且默认 1', ['vinylOpacity: 1', 'vinylLineOpacity: 1', 'vinylSpin: 1', 'vinylGroove: 1', 'vinylGloss: 1', 'vinylGlow: 1'].every((k) => code.includes(k)))
+  check('面板草稿绑定 6 个字段并写入 set()', ['set(\'vinylOpacity\'', 'set(\'vinylLineOpacity\'', 'set(\'vinylSpin\'', 'set(\'vinylGroove\'', 'set(\'vinylGloss\'', 'set(\'vinylGlow\''].every((k) => code.includes(k)))
+  const ranges = []
+  const findRange = (n) => {
+    if (!n || typeof n !== 'object') return
+    if (n.props && typeof n.props.max === 'number' && typeof n.props.min === 'number') ranges.push(n.props)
+    const kids = n.props && n.props.children
+    if (Array.isArray(kids)) kids.forEach(findRange)
+    else if (kids && typeof kids === 'object') findRange(kids)
+  }
+  findRange(t)
+  check('透明度 0–1 / 转速 0–3 / 唱纹 0–2 / 掠光 0–2 / 辉光 0–3，步进 0.05',
+    ranges.some((r) => r.min === 0 && r.max === 1 && r.step === 0.05 && r.value === 1) &&
+    ranges.filter((r) => r.min === 0 && r.max === 3 && r.step === 0.05 && r.value === 1).length >= 2 &&
+    ranges.filter((r) => r.min === 0 && r.max === 2 && r.step === 0.05 && r.value === 1).length >= 2,
+    ranges.map((r) => r.min + '–' + r.max + '@' + r.step + '=' + r.value).join('; '))
+  check('目录新增「唱片特效」入口', code.includes("['vinyl', '唱片特效']"))
 }
 
 console.log('\n============================')

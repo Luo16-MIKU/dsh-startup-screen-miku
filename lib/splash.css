@@ -360,12 +360,21 @@
   white-space: nowrap;
 }
 .dsm-status.dsm-in { opacity: 1; }
+.dsm-miku-live .dsm-status.dsm-zhline {
+  color: #06100f;
+  text-shadow:
+    0 0 1px rgba(255, 255, 255, 0.98),
+    0 0 10px rgba(255, 255, 255, 0.95),
+    0 0 24px rgba(255, 255, 255, 0.86),
+    0 1px 0 rgba(255, 255, 255, 0.96);
+}
+.dsm-dark.dsm-miku-live .dsm-status.dsm-zhline { color: #ffffff; }
 .dsm-status.dsm-zhline {
   font-family: var(--dsm-zh);
-  font-weight: 400;
-  letter-spacing: 0.22em;
-  text-indent: 0.22em;
-  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  font-size: 42px;
 }
 .dsm-caret {
   display: inline-block;
@@ -393,6 +402,31 @@
   white-space: nowrap;
 }
 .dsm-sub-en.dsm-in { opacity: 1; }
+.dsm-miku-live .dsm-sub-en {
+  margin-top: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  color: #062a28;
+  text-shadow:
+    0 0 1px rgba(255, 255, 255, 0.98),
+    0 0 10px rgba(255, 255, 255, 0.96),
+    0 0 20px rgba(255, 255, 255, 0.84);
+}
+.dsm-dark.dsm-miku-live .dsm-sub-en {
+  color: #eafffb;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.98),
+    0 0 8px rgba(0, 0, 0, 0.95),
+    0 0 16px rgba(0, 0, 0, 0.82),
+    0 0 18px rgba(var(--dsm-miku-rgb), 0.46);
+}
+.dsm-miku-live .dsm-caret {
+  width: 18px;
+  height: 5px;
+  box-shadow: 0 0 10px rgba(var(--dsm-miku-rgb), 0.72);
+}
 
 .dsm-rule {
   margin-top: 22px;
@@ -402,6 +436,16 @@
   transition: width 620ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 .dsm-rule.dsm-in { width: min(560px, 42vw); }
+.dsm-miku-live .dsm-rule {
+  margin-top: 20px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--dsm-miku-ring) 20%, #0a6f69 50%, var(--dsm-miku-hot) 80%, transparent 100%);
+  box-shadow: 0 0 8px rgba(0, 142, 136, 0.3);
+}
+.dsm-dark.dsm-miku-live .dsm-rule {
+  background: linear-gradient(90deg, transparent 0%, rgba(var(--dsm-miku-rgb), 0.82) 18%, rgba(226, 255, 251, 0.96) 50%, rgba(var(--dsm-miku-pink-rgb), 0.84) 82%, transparent 100%);
+  box-shadow: 0 0 12px rgba(var(--dsm-miku-rgb), 0.5), 0 1px 3px rgba(0, 0, 0, 0.82);
+}
 
 /* 中央标识（鲸鱼）装配区 */
 .dsm-logo {
@@ -1555,20 +1599,20 @@
 .dsm-dark .dsm-hex-sign { color: var(--dsm-miku); text-shadow: 0 0 10px rgba(var(--dsm-miku-rgb), 0.62); }
 
 /* 验证准星：原版两条旋转弧，外环初音青、内环玫红，三颗轨道点青/玫交替 */
-.dsm-reticle .dsm-ring-a { stroke: var(--dsm-miku-ring); filter: drop-shadow(0 0 4px rgba(var(--dsm-miku-rgb), 0.42)); }
-.dsm-reticle .dsm-ring-b { stroke: var(--dsm-miku-hot); opacity: 0.9; filter: drop-shadow(0 0 3px rgba(var(--dsm-miku-pink-rgb), 0.28)); }
-.dsm-reticle .dsm-dot-a { fill: var(--dsm-miku-ring); }
-.dsm-reticle .dsm-dot-b { fill: var(--dsm-miku-hot); }
-.dsm-reticle .dsm-dot-o { fill: var(--dsm-miku); filter: drop-shadow(0 0 3px rgba(var(--dsm-miku-rgb), 0.8)); }
+.dsm-reticle .dsm-ring-a { stroke: var(--dsm-miku-ring); opacity: var(--dsm-vinyl-line-opacity, 1); filter: drop-shadow(0 0 4px rgba(var(--dsm-miku-rgb), 0.42)); }
+.dsm-reticle .dsm-ring-b { stroke: var(--dsm-miku-hot); opacity: calc(0.9 * var(--dsm-vinyl-line-opacity, 1)); filter: drop-shadow(0 0 3px rgba(var(--dsm-miku-pink-rgb), 0.28)); }
+.dsm-reticle .dsm-dot-a { fill: var(--dsm-miku-ring); opacity: var(--dsm-vinyl-line-opacity, 1); }
+.dsm-reticle .dsm-dot-b { fill: var(--dsm-miku-hot); opacity: var(--dsm-vinyl-line-opacity, 1); }
+.dsm-reticle .dsm-dot-o { fill: var(--dsm-miku); opacity: var(--dsm-vinyl-line-opacity, 1); filter: drop-shadow(0 0 3px rgba(var(--dsm-miku-rgb), 0.8)); }
 .dsm-reticle .dsm-dot-o.dsm-dot-pink { fill: var(--dsm-miku-pink); filter: drop-shadow(0 0 4px rgba(var(--dsm-miku-pink-rgb), 0.8)); }
-.dsm-reticle .dsm-bracket { stroke: var(--dsm-miku-ring); opacity: 0.72; }
+.dsm-reticle .dsm-bracket { stroke: var(--dsm-miku-ring); opacity: calc(0.72 * var(--dsm-vinyl-line-opacity, 1)); }
 .dsm-dark .dsm-reticle .dsm-ring-a { stroke: var(--dsm-miku); filter: drop-shadow(0 0 7px rgba(var(--dsm-miku-rgb), 0.62)); }
 .dsm-dark .dsm-reticle .dsm-ring-b { stroke: var(--dsm-miku-pink); filter: drop-shadow(0 0 5px rgba(var(--dsm-miku-pink-rgb), 0.45)); }
 .dsm-dark .dsm-reticle .dsm-dot-a { fill: #86fff4; }
 .dsm-dark .dsm-reticle .dsm-dot-b { fill: var(--dsm-miku-pink); }
 .dsm-dark .dsm-reticle .dsm-dot-o { fill: var(--dsm-miku); }
 .dsm-dark .dsm-reticle .dsm-dot-o.dsm-dot-pink { fill: var(--dsm-miku-pink); }
-.dsm-dark .dsm-reticle .dsm-bracket { stroke: var(--dsm-miku); opacity: 0.68; }
+.dsm-dark .dsm-reticle .dsm-bracket { stroke: var(--dsm-miku); opacity: calc(0.68 * var(--dsm-vinyl-line-opacity, 1)); }
 
 /* 尊重系统的「减少动态效果」：保留换色，停掉新增装饰动画 */
 @media (prefers-reduced-motion: reduce) {
@@ -2097,9 +2141,14 @@
   100% { top: 86%; opacity: 0; transform: scaleX(0.95); }
 }
 
-/* ④ 标题：暗夜中给白色字芯一薄层青粉灯边，不改变字重、字距或可读性。 */
+/* ④ 标题：白色粗字芯外加暗色描边底影与青粉灯边，压住黑胶密纹保证可读性。 */
 .dsm-dark.dsm-miku-live .dsm-status-zh {
-  text-shadow: 0 0 20px rgba(var(--dsm-miku-rgb), 0.26), 1px 0 0 rgba(var(--dsm-miku-pink-rgb), 0.17);
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.98),
+    0 0 8px rgba(0, 0, 0, 0.95),
+    0 0 18px rgba(0, 0, 0, 0.86),
+    0 0 26px rgba(var(--dsm-miku-rgb), 0.44),
+    0 2px 0 rgba(var(--dsm-miku-pink-rgb), 0.18);
 }
 /* ⑤ 分隔线的数据包：沿着横线持续运行的一粒光，不扩宽版式。 */
 .dsm-rule { position: relative; }
@@ -2164,8 +2213,8 @@
   --dsm-vinyl-code: rgba(5, 102, 104, 0.42);
   --dsm-vinyl-spindle: #075b5d;
   --dsm-vinyl-spindle-ring: rgba(255, 255, 255, 0.74);
-  --dsm-vinyl-gloss-opacity: 0.50;
-  --dsm-vinyl-glow-opacity: 0.15;
+  --dsm-vinyl-gloss-opacity: calc(0.50 * var(--dsm-vinyl-gloss, 1) * var(--dsm-vinyl-opacity, 1));
+  --dsm-vinyl-glow-opacity: calc(0.15 * var(--dsm-vinyl-glow, 1) * var(--dsm-vinyl-opacity, 1));
   --dsm-vinyl-arc-a: #00a89d;
   --dsm-vinyl-arc-b: #ee3a91;
 }
@@ -2186,8 +2235,8 @@
   --dsm-vinyl-code: rgba(132, 243, 227, 0.62);
   --dsm-vinyl-spindle: #020a0c;
   --dsm-vinyl-spindle-ring: rgba(207, 255, 248, 0.86);
-  --dsm-vinyl-gloss-opacity: 0.66;
-  --dsm-vinyl-glow-opacity: 0.22;
+  --dsm-vinyl-gloss-opacity: calc(0.66 * var(--dsm-vinyl-gloss, 1) * var(--dsm-vinyl-opacity, 1));
+  --dsm-vinyl-glow-opacity: calc(0.22 * var(--dsm-vinyl-glow, 1) * var(--dsm-vinyl-opacity, 1));
   --dsm-vinyl-arc-a: #39f2df;
   --dsm-vinyl-arc-b: #ff5eae;
 }
@@ -2201,30 +2250,31 @@
 .dsm-vinyl-label-s2 { stop-color: var(--dsm-vinyl-label-s2); }
 .dsm-vinyl-label-s3 { stop-color: var(--dsm-vinyl-label-s3); }
 
-/* 唱片整体绕轴孔正转。8.4 秒一圈：既有黑胶的稳，又能看清彩标在走。 */
+/* 唱片整体绕轴孔正转。基准 8.4 秒一圈，转速由 --dsm-vinyl-spin-duration 接管。 */
 .dsm-tech-vinyl {
   transform-origin: 50% 50%;
-  animation: dsm-tech-spin 8.4s linear infinite;
+  opacity: var(--dsm-vinyl-opacity, 1);
+  animation: dsm-tech-spin var(--dsm-vinyl-spin-duration, 8.4s) linear infinite;
   filter: drop-shadow(0 0 6px rgba(var(--dsm-miku-rgb), var(--dsm-vinyl-glow-opacity)));
   will-change: transform;
 }
 .dsm-vinyl-disc { fill: url(#dsm-vinyl-disc-grad); stroke: var(--dsm-vinyl-edge); stroke-width: 1.05; }
-.dsm-vinyl-groove { fill: none; stroke: var(--dsm-vinyl-groove); stroke-width: 0.46; opacity: 0.34; }
-.dsm-vinyl-groove-hi { stroke-width: 0.74; opacity: 0.64; }
-.dsm-vinyl-groove-soft { stroke-width: 0.36; opacity: 0.20; }
-.dsm-dark .dsm-vinyl-groove { opacity: 0.20; }
-.dsm-dark .dsm-vinyl-groove-hi { opacity: 0.44; }
-.dsm-dark .dsm-vinyl-groove-soft { opacity: 0.11; }
+.dsm-vinyl-groove { fill: none; stroke: var(--dsm-vinyl-groove); stroke-width: 0.46; opacity: calc(0.34 * var(--dsm-vinyl-groove-strength, 1)); }
+.dsm-vinyl-groove-hi { stroke-width: 0.74; opacity: calc(0.64 * var(--dsm-vinyl-groove-strength, 1)); }
+.dsm-vinyl-groove-soft { stroke-width: 0.36; opacity: calc(0.20 * var(--dsm-vinyl-groove-strength, 1)); }
+.dsm-dark .dsm-vinyl-groove { opacity: calc(0.20 * var(--dsm-vinyl-groove-strength, 1)); }
+.dsm-dark .dsm-vinyl-groove-hi { opacity: calc(0.44 * var(--dsm-vinyl-groove-strength, 1)); }
+.dsm-dark .dsm-vinyl-groove-soft { opacity: calc(0.11 * var(--dsm-vinyl-groove-strength, 1)); }
 .dsm-vinyl-label { fill: url(#dsm-vinyl-label-grad); stroke: var(--dsm-vinyl-label-edge); stroke-width: 1.35; }
-.dsm-vinyl-label-rim { fill: none; stroke: var(--dsm-vinyl-label-edge); stroke-width: 0.72; stroke-dasharray: 1.1 3.25; opacity: 0.72; }
-.dsm-vinyl-label-arc { fill: none; stroke-width: 2.35; stroke-linecap: round; }
+.dsm-vinyl-label-rim { fill: none; stroke: var(--dsm-vinyl-label-edge); stroke-width: 0.72; stroke-dasharray: 1.1 3.25; opacity: calc(0.72 * var(--dsm-vinyl-line-opacity, 1)); }
+.dsm-vinyl-label-arc { fill: none; stroke-width: 2.35; stroke-linecap: round; opacity: var(--dsm-vinyl-line-opacity, 1); }
 .dsm-vinyl-label-arc-a { stroke: var(--dsm-vinyl-arc-a); stroke-dasharray: 88 257.58; stroke-dashoffset: -14; }
 .dsm-vinyl-label-arc-b { stroke: var(--dsm-vinyl-arc-b); stroke-dasharray: 57 288.58; stroke-dashoffset: -184; }
 .dsm-dark .dsm-vinyl-label-arc-a { filter: drop-shadow(0 0 1.8px rgba(var(--dsm-miku-rgb), 0.78)); }
 .dsm-dark .dsm-vinyl-label-arc-b { filter: drop-shadow(0 0 1.8px rgba(var(--dsm-miku-pink-rgb), 0.76)); }
-.dsm-vinyl-label-fine { fill: none; stroke: var(--dsm-vinyl-code); stroke-width: 0.55; stroke-dasharray: 0.1 4.2; stroke-linecap: round; opacity: 0.72; }
-.dsm-vinyl-label-code { fill: none; stroke: var(--dsm-vinyl-code); stroke-width: 0.78; stroke-dasharray: 18 4 3 4 31 5 2 4; opacity: 0.66; }
-.dsm-dark .dsm-vinyl-label-code { stroke: var(--dsm-vinyl-arc-a); opacity: 0.44; }
+.dsm-vinyl-label-fine { fill: none; stroke: var(--dsm-vinyl-code); stroke-width: 0.55; stroke-dasharray: 0.1 4.2; stroke-linecap: round; opacity: calc(0.72 * var(--dsm-vinyl-line-opacity, 1)); }
+.dsm-vinyl-label-code { fill: none; stroke: var(--dsm-vinyl-code); stroke-width: 0.78; stroke-dasharray: 18 4 3 4 31 5 2 4; opacity: calc(0.66 * var(--dsm-vinyl-line-opacity, 1)); }
+.dsm-dark .dsm-vinyl-label-code { stroke: var(--dsm-vinyl-arc-a); opacity: calc(0.44 * var(--dsm-vinyl-line-opacity, 1)); }
 .dsm-vinyl-spindle-ring { fill: none; stroke: var(--dsm-vinyl-spindle-ring); stroke-width: 1.45; opacity: 0.88; }
 .dsm-vinyl-spindle { fill: var(--dsm-vinyl-spindle); stroke: var(--dsm-vinyl-label-edge); stroke-width: 0.9; }
 .dsm-dark .dsm-vinyl-spindle { filter: drop-shadow(0 0 1.8px rgba(var(--dsm-miku-rgb), 0.62)); }
@@ -2266,34 +2316,38 @@
 }
 
 /* 外圈 HUD 留在盘缘：刻度、轻量数据梳与上下弦文字均沿用代码生成的 SVG。 */
-.dsm-tech-ticks { color: var(--dsm-miku-ring); opacity: 0.56; transform-origin: 50% 50%; animation: dsm-tech-spin 56s linear infinite; }
-.dsm-dark .dsm-tech-ticks { color: var(--dsm-miku); opacity: 0.72; }
+.dsm-tech-ticks { color: var(--dsm-miku-ring); opacity: calc(0.56 * var(--dsm-vinyl-line-opacity, 1)); transform-origin: 50% 50%; animation: dsm-tech-spin 56s linear infinite; }
+.dsm-dark .dsm-tech-ticks { color: var(--dsm-miku); opacity: calc(0.72 * var(--dsm-vinyl-line-opacity, 1)); }
 .dsm-tech-tick { stroke: currentColor; stroke-width: 0.82; opacity: 0.60; }
 .dsm-tech-major { stroke-width: 1.36; opacity: 0.98; }
-.dsm-tech-halo { fill: none; stroke: var(--dsm-miku-ring); stroke-width: 0.85; stroke-dasharray: 0.8 4.8; opacity: 0.62; transform-origin: 50% 50%; animation: dsm-tech-spin 76s linear infinite reverse; }
-.dsm-dark .dsm-tech-halo { stroke: var(--dsm-miku); opacity: 0.52; }
-.dsm-tech-data { fill: none; stroke: var(--dsm-miku-hot); stroke-width: 1.15; stroke-dasharray: 1.4 5 12 5; stroke-linecap: round; opacity: 0.56; transform-origin: 50% 50%; animation: dsm-tech-spin 24s linear infinite reverse; }
-.dsm-dark .dsm-tech-data { stroke: var(--dsm-miku-pink); opacity: 0.60; }
+.dsm-tech-halo { fill: none; stroke: var(--dsm-miku-ring); stroke-width: 0.85; stroke-dasharray: 0.8 4.8; opacity: calc(0.62 * var(--dsm-vinyl-line-opacity, 1)); transform-origin: 50% 50%; animation: dsm-tech-spin 76s linear infinite reverse; }
+.dsm-dark .dsm-tech-halo { stroke: var(--dsm-miku); opacity: calc(0.52 * var(--dsm-vinyl-line-opacity, 1)); }
+.dsm-tech-data { fill: none; stroke: var(--dsm-miku-hot); stroke-width: 1.15; stroke-dasharray: 1.4 5 12 5; stroke-linecap: round; opacity: calc(0.56 * var(--dsm-vinyl-line-opacity, 1)); transform-origin: 50% 50%; animation: dsm-tech-spin 24s linear infinite reverse; }
+.dsm-dark .dsm-tech-data { stroke: var(--dsm-miku-pink); opacity: calc(0.60 * var(--dsm-vinyl-line-opacity, 1)); }
 
 /* r122 的两条彩色唱纹和 r91 的微孔环，印刷在盘面上与唱片同角速度旋转。 */
-.dsm-tech-tail { fill: none; stroke-linecap: round; transform-origin: 50% 50%; animation: dsm-tech-spin 8.4s linear infinite; }
-.dsm-tech-tail-a { stroke: var(--dsm-vinyl-arc-a); stroke-width: 2.3; opacity: 0.68; stroke-dasharray: 82 684.55; stroke-dashoffset: -19; filter: drop-shadow(0 0 1px rgba(var(--dsm-miku-rgb), 0.34)); }
-.dsm-tech-tail-b { stroke: var(--dsm-vinyl-arc-b); stroke-width: 1.9; opacity: 0.61; stroke-dasharray: 51 715.55; stroke-dashoffset: -213; filter: drop-shadow(0 0 1px rgba(var(--dsm-miku-pink-rgb), 0.30)); }
+.dsm-tech-tail { fill: none; stroke-linecap: round; transform-origin: 50% 50%; animation: dsm-tech-spin var(--dsm-vinyl-spin-duration, 8.4s) linear infinite; }
+.dsm-tech-tail-a { stroke: var(--dsm-vinyl-arc-a); stroke-width: 2.3; opacity: calc(0.68 * var(--dsm-vinyl-opacity, 1) * var(--dsm-vinyl-line-opacity, 1)); stroke-dasharray: 82 684.55; stroke-dashoffset: -19; filter: drop-shadow(0 0 1px rgba(var(--dsm-miku-rgb), 0.34)); }
+.dsm-tech-tail-b { stroke: var(--dsm-vinyl-arc-b); stroke-width: 1.9; opacity: calc(0.61 * var(--dsm-vinyl-opacity, 1) * var(--dsm-vinyl-line-opacity, 1)); stroke-dasharray: 51 715.55; stroke-dashoffset: -213; filter: drop-shadow(0 0 1px rgba(var(--dsm-miku-pink-rgb), 0.30)); }
 .dsm-dark .dsm-tech-tail-a { filter: drop-shadow(0 0 1.5px rgba(var(--dsm-miku-rgb), 0.60)); }
 .dsm-dark .dsm-tech-tail-b { filter: drop-shadow(0 0 1.4px rgba(var(--dsm-miku-pink-rgb), 0.50)); }
-.dsm-tech-micro { fill: none; stroke: var(--dsm-miku-ring); stroke-width: 0.72; stroke-dasharray: 1.2 4.6; opacity: 0.46; transform-origin: 50% 50%; animation: dsm-tech-spin 8.4s linear infinite; }
-.dsm-tech-pulse { fill: none; stroke: var(--dsm-miku-hot); stroke-width: 0.72; opacity: 0.19; transform-origin: 50% 50%; animation: dsm-tech-breathe 2.8s ease-in-out infinite alternate; }
-.dsm-dark .dsm-tech-micro { stroke: var(--dsm-miku); opacity: 0.52; }
-.dsm-dark .dsm-tech-pulse { stroke: var(--dsm-miku-pink); opacity: 0.28; }
+.dsm-tech-micro { fill: none; stroke: var(--dsm-miku-ring); stroke-width: 0.72; stroke-dasharray: 1.2 4.6; opacity: calc(0.46 * var(--dsm-vinyl-opacity, 1) * var(--dsm-vinyl-line-opacity, 1)); transform-origin: 50% 50%; animation: dsm-tech-spin var(--dsm-vinyl-spin-duration, 8.4s) linear infinite; }
+.dsm-tech-pulse { fill: none; stroke: var(--dsm-miku-hot); stroke-width: 0.72; opacity: calc(0.19 * var(--dsm-vinyl-line-opacity, 1)); transform-origin: 50% 50%; animation: dsm-tech-breathe 2.8s ease-in-out infinite alternate; }
+.dsm-dark .dsm-tech-micro { stroke: var(--dsm-miku); opacity: calc(0.52 * var(--dsm-vinyl-opacity, 1) * var(--dsm-vinyl-line-opacity, 1)); }
+.dsm-dark .dsm-tech-pulse { stroke: var(--dsm-miku-pink); opacity: calc(0.28 * var(--dsm-vinyl-line-opacity, 1)); }
+/* 转速拉到 0 时整张唱片与随动唱纹静止，不靠极慢动画硬撑。 */
+.dsm-vinyl-static .dsm-tech-vinyl,
+.dsm-vinyl-static .dsm-tech-tail,
+.dsm-vinyl-static .dsm-tech-micro { animation-play-state: paused; }
 @keyframes dsm-tech-breathe {
-  from { opacity: 0.12; transform: scale(0.94); }
-  to { opacity: 0.44; transform: scale(1.055); }
+  from { opacity: calc(0.12 * var(--dsm-vinyl-line-opacity, 1)); transform: scale(0.94); }
+  to { opacity: calc(0.44 * var(--dsm-vinyl-line-opacity, 1)); transform: scale(1.055); }
 }
 @keyframes dsm-tech-spin { to { transform: rotate(360deg); } }
-.dsm-tech-label { fill: var(--dsm-miku-ring); font: 600 6.2px/1 "Consolas", "SFMono-Regular", monospace; letter-spacing: 1.35px; opacity: 0.68; }
-.dsm-tech-label-pink { fill: var(--dsm-miku-hot); opacity: 0.68; }
-.dsm-dark .dsm-tech-label { fill: #a8f7ee; opacity: 0.78; }
-.dsm-dark .dsm-tech-label-pink { fill: #ff9dd0; opacity: 0.78; }
+.dsm-tech-label { fill: var(--dsm-miku-ring); font: 700 6.6px/1 "Consolas", "SFMono-Regular", monospace; letter-spacing: 1.35px; opacity: 0.88; paint-order: stroke; stroke: rgba(255, 255, 255, 0.72); stroke-width: 0.5px; stroke-linejoin: round; }
+.dsm-tech-label-pink { fill: var(--dsm-miku-hot); opacity: 0.88; }
+.dsm-dark .dsm-tech-label { fill: #dcfffb; opacity: 0.97; stroke: rgba(0, 10, 12, 0.9); stroke-width: 0.95px; }
+.dsm-dark .dsm-tech-label-pink { fill: #ffc0df; opacity: 0.97; stroke: rgba(0, 10, 12, 0.9); stroke-width: 0.95px; }
 
 /* ⑧ 减少动态：唱片保留静态沟槽、染标与柔光的一帧，不旋转、不扫光、不呼吸。 */
 @media (prefers-reduced-motion: reduce) {
@@ -2301,14 +2355,16 @@
   .dsm-black-inner::before { animation: none; opacity: 0.32; }
   .dsm-frame::after { animation: none !important; opacity: 0 !important; }
   .dsm-rule::after { animation: none !important; opacity: 0 !important; }
-  .dsm-dark.dsm-miku-live .dsm-status-zh { text-shadow: none; }
+  .dsm-dark.dsm-miku-live .dsm-status-zh {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.98), 0 0 12px rgba(0, 0, 0, 0.9);
+  }
   .dsm-welcome.dsm-in .dsm-w2 { animation: none; }
   .dsm-welcome.dsm-in .dsm-w3 svg { animation: none; filter: none; }
-  .dsm-reticle::before { animation: none !important; opacity: 0.42 !important; }
+  .dsm-reticle::before { animation: none !important; opacity: calc(0.42 * var(--dsm-vinyl-gloss, 1) * var(--dsm-vinyl-opacity, 1)) !important; }
   .dsm-tech-vinyl, .dsm-tech-ticks, .dsm-tech-halo, .dsm-tech-data, .dsm-tech-tail,
   .dsm-tech-micro, .dsm-tech-pulse { animation: none !important; }
   .dsm-tech-vinyl { filter: none; }
-  .dsm-tech-pulse { opacity: 0.16 !important; transform: none !important; }
-  .dsm-tech-ticks, .dsm-tech-halo, .dsm-tech-data { opacity: 0.30; }
-  .dsm-tech-tail-a, .dsm-tech-tail-b { opacity: 0.38; filter: none; }
+  .dsm-tech-pulse { opacity: calc(0.16 * var(--dsm-vinyl-line-opacity, 1)) !important; transform: none !important; }
+  .dsm-tech-ticks, .dsm-tech-halo, .dsm-tech-data { opacity: calc(0.30 * var(--dsm-vinyl-line-opacity, 1)); }
+  .dsm-tech-tail-a, .dsm-tech-tail-b { opacity: calc(0.38 * var(--dsm-vinyl-opacity, 1) * var(--dsm-vinyl-line-opacity, 1)); filter: none; }
 }
