@@ -1,126 +1,29 @@
-# 安装说明
+# 安装、更新与排障 · Miku Edition 1.7.0-miku.1
 
-## 一、直接安装（推荐）
+## 安装 / 更新
 
-```bash
-dsh plugin --profile web add ./dsh-startup-screen-1.3.0.tgz
+```powershell
+git clone https://github.com/Luo16-MIKU/dsh-startup-screen.git
+cd dsh-startup-screen
+# 使用能启动当前 DSH Desktop 的 CLI；桌面端建议先完整退出
+dsh plugin --profile desktop add link:<仓库绝对路径>\dsh-startup-screen
 ```
 
-Windows 上双击 `安装.cmd` 也一样。
+已有克隆则 `git pull` 后**完全退出并重新启动宿主**。仅刷新页面可能仍加载旧客户端 bundle。仓库名与 git remote 以 fork 为准；不要与上游同名插件同时启用。Node.js 仅用于测试/预览，运行时由 DSH 提供环境。
 
-装完 **重启 dsh web**（关掉启动器窗口再重新双击）。刷新页面就能看到启动动画。
+## 验证（v7）
 
-### 为什么必须用 `dsh plugin add`
+1. 设置 → 启动动画应有三组独立控制：Miku 语音、界面音效（非语音）、播放/交互；还可切换主题、界面语言、身份、颜色。
+2. 保存后完全退出再启动：首屏界面显形即开口；按键/确认可听到界面提示音，终幕有和弦；关闭 Miku 语音不影响提示音，关闭界面音效不影响 Miku。
+3. 左下 `SYNC TEMPO` 实时变速但不断音；终幕多层发光轨道只在语音运行时按同倍率旋转。
+4. `npm run preview` 打开实时预览：右侧调参台与设置面板镜像同一草稿；逐项试主题、倍率、语言、身份、语音、音效后重新播放，应全部生效。
+5. `npm test` 完全离线，含 Host、运行时、客户端、预览 HTTP、桌面启动与 Miku 专项，不会改写实际用户配置。
 
-DSH 靠 **`dsh.profile.bundles`** 这个层堆栈决定加载哪些插件，而
-`dsh plugin add` 是 `pnpm add` 的包装，装完之后 DSH 会自动把
-「声明了 `dsh.bundle` 的依赖」并入层堆栈 —— 插件自带的 `cordis.patch.yml`
-就是在那时候作为一层被应用的。
+## 白屏 / 无声排障
 
-**手工把目录拷进 `node_modules` 不会被识别。**
-
-### 装完请检查一次
-
-如果你之前是手工在 profile 的 `cordis.patch.yml` 里加了这类条目：
-
-```yaml
-- insert:
-    - id: dsh-startup-screen
-      name: dsh-startup-screen
-```
-
-**必须删掉。** 否则插件被注册两次，`apply` 跑两遍，
-`ctx.webServer.register()` 对同一路径重复注册会报错。
-
-`安装.cmd` 会自动检测并提示。
-
----
-
-## 二、手工安装（不用 pnpm）
-
-1. 把 `plugin/` 目录解压到任意位置
-2. 让 profile 能解析到它 —— 在 `~/.dsh/profiles/web/node_modules/` 下建目录联接：
-
-   ```cmd
-   mklink /J "%USERPROFILE%\.dsh\profiles\web\node_modules\dsh-startup-screen" "解压路径\plugin"
-   ```
-
-3. 在 `~/.dsh/profiles/web/cordis.patch.yml` 末尾追加：
-
-   ```yaml
-   - insert:
-       - id: dsh-startup-screen
-         name: dsh-startup-screen
-   ```
-
-4. 重启 dsh web
-
----
-
-## 三、验证装好了
-
-重启后，**没带 token** 访问插件路由：
-
-- `/dsh-startup/splash.js` 返回 **401** → 路由已注册（401 是插件自己的信任栅栏，正常）
-- 返回 **404** → 没装成功，或没重启
-
-打开页面后应该看到：黑幕 → DeepSeek 标识 → 过曝洗白 → 暖白底板 →
-五步授权序列 → 揭幕。
-
----
-
-## 四、卸载
-
-```bash
-dsh plugin --profile web remove dsh-startup-screen
-```
-
-走「二、手工安装」的，删掉目录联接和那两行 patch 条目即可。
-
----
-
-## 五、配置项
-
-设置页 → **启动动画**（order 26）：
-
-| 分组 | 可调 |
-|---|---|
-| 播放 | 显示模式（每次会话 / 总是）、速度、是否可跳过 |
-| 身份资料 | 身份名称（默认 `JOYCE MOORE`）、编号、权限等级 |
-| 交互 | 是否要求点击按钮确认 |
-| 语音与音效 | 语音开关、**语音来源（真声素材 / 系统 TTS）**、音色、语速、音调、音量、播报前提示音、开口前留白；界面音效开关与音量 |
-| 视觉 | 主题、动效强度 |
-| 文案 | 中文主字 / 英文副标题 / 日志行 / 按钮文字 |
-
-配置落盘在 `$DSH_HOME/dsh-startup.json`（默认 `~/.dsh/dsh-startup.json`）。
-
----
-
-## 六、环境要求
-
-| 项 | 要求 |
-|---|---|
-| Node | **>= 20** |
-| 平台 | DSH **web** profile（`dsh.client.platform = "web"`） |
-| 运行时依赖 | **零**（`dependencies` / `peerDependencies` 都是空的） |
-| 语音 | 浏览器 Web Speech API；Edge 里能挑到 `... Online (Natural)` 神经网络音色 |
-| 真声素材 | 已内置 `lib/assets/`；**取不到会自动回落 TTS**，不影响启动 |
-
----
-
-## 七、包内容
-
-```
-lib/index.js          Host 半：路由 + index.html 注入
-lib/splash.js         启动动画运行时
-lib/splash.css        全部样式
-lib/client.js         设置面板（浏览器半）
-lib/assets/           真声台词 x5 + 终幕欢迎语 + 界面音效 x2
-cordis.patch.yml      bundle 层声明
-preview/index.html    离线预览页
-test/                 四套冒烟测试（336 项断言）
-README.md             完整文档
-AUDIO-FIELDS.md       需要音频的字段清单
-```
-
-跑测试：`npm test`
+- 浏览器控制台筛选 `[dsh-startup]`；先确认客户端版本 `1.7.0-miku.1`，且没有同时加载其他启动动画插件。确认本地链接插件目录是更新后的仓库；必要时关闭宿主进程后重启。
+- 样式/初始化异常会 fail-open 移除覆盖层；若设置页已启用但仍白屏，先禁用其他启动动画插件并保留控制台堆栈。
+- 有动画但无人声：检查「启用 Miku 语音」、`voiceVolume` 非零、系统输出未静音；浏览器自动播放策略可能要求首次按键/点击解锁。18 条母带随包，无网不应导致缺失。
+- 无人声但有按键/转场声属于正常分层：检查语音开关而非界面音效开关。反过来终幕只有人声没有和弦，请检查「启用界面音效」及 `sfx:"audio"|"synth"`。
+- 想临时停用：设置中关闭启用，或 `dsh plugin --profile desktop remove dsh-startup-screen`。
+- 预览若无声，用 `npm run preview` 的 HTTP 地址，不要依赖 `file://` 的音频权限；预览草稿绝不写真实设置。

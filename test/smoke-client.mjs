@@ -164,12 +164,12 @@ check('渲染出「权限等级」字段', texts.includes('权限等级'))
 const idInput = find(tree, (n) => n.type === 'input' && n.props.type === 'text' && n.props.value === 'JOYCE MOORE')
 check('身份名称输入框回填了当前配置', !!idInput, idInput && idInput.props.value)
 check('渲染出「启动动画」开关', texts.includes('启用启动动画'))
-check('渲染出「虚拟歌姬播报」开关', texts.includes('虚拟歌姬播报（Miku RVC 机械声库 · 日 / 英 / 中）'))
-check('渲染出语音来源字段', texts.includes('语音来源'))
-check('TTS 模式仍提供「备用 TTS 的播报语言」', texts.includes('备用 TTS 的播报语言'))
-check('渲染出「界面音效」开关', texts.includes('界面音效'))
+check('渲染出「启用 Miku 语音」唯一开关', texts.includes('启用 Miku 语音（mikuTTS RVC 机械声库 · 日 / 英 / 中）'))
+check('已移除「语音来源」选择（只保留 Miku）', !texts.includes('语音来源') && !texts.includes('TTS 备用'))
+check('提供独立的 Miku「配音语言」选项', texts.includes('配音语言'))
+check('Miku 语音与界面音效是独立开关', texts.includes('启用 Miku 语音（mikuTTS RVC 机械声库 · 日 / 英 / 中）') && texts.includes('界面音效（非语音）') && texts.includes('启用界面提示音与氛围音效') && !texts.includes('虚拟歌姬播报（Miku RVC 机械声库 · 日 / 英 / 中）'))
 check('旧的「电影旁白」一键预设已移除', !texts.some((t) => t.includes('套用「电影旁白」档')))
-check('TTS 备用模式渲染出语速/音调/音量', texts.some((t) => t.includes('TTS 语速')) && texts.some((t) => t.includes('TTS 音调')) && texts.includes('音量'))
+check('语音音量与界面音效音量独立，不恢复 TTS 语速/音调旋钮', texts.includes('音量') && texts.includes('界面音效音量') && !texts.some((t) => t.includes('TTS 语速') || t.includes('TTS 音调')))
 check('渲染出「立即预览」按钮', !!find(tree, (n) => n.type === 'button' && n.props.children === '立即预览'))
 check('渲染出「恢复默认」按钮', !!find(tree, (n) => n.type === 'button' && n.props.children === '恢复默认'))
 
@@ -205,7 +205,7 @@ delete windowStub.__DSH_STARTUP_API__
 previewBtn.props.onClick()
 check('没有 API 时回退到 location.reload()', windowStub.__reloaded === true)
 
-console.log('\n[7] 面板与 README 对齐（音效来源 / 故障色 / 单一音效开关 / 范围）')
+console.log('\n[7] 面板与 README 对齐（唯一 Miku 声源 / 故障色 / 同步倍率范围）')
 {
   const t = renderPanel()
   const labels = []
@@ -218,25 +218,25 @@ console.log('\n[7] 面板与 README 对齐（音效来源 / 故障色 / 单一�
     else if (kids && typeof kids === 'object') collect(kids)
   }
   collect(t)
-  check('面板有「音效来源」控件', labels.some((l) => l.indexOf('音效来源') !== -1), labels.filter((l) => l.indexOf('音效') !== -1).join('|'))
+  check('恢复独立界面音效分组：总开关、音量与实现方式', labels.some((l) => l.indexOf('启用界面提示音与氛围音效') !== -1) && labels.includes('界面音效音量') && labels.some((l) => l.indexOf('音效实现') !== -1) && !labels.some((l) => l.indexOf('音效来源') !== -1 || l.indexOf('备用 TTS') !== -1), labels.filter((l) => l.indexOf('音效') !== -1).join('|'))
   check('面板有「故障色 · 电子玫红」控件', labels.some((l) => l.indexOf('故障色 · 电子玫红') !== -1))
-  check('只有一处「界面音效」开关（旧「音效」已删）', labels.filter((l) => l === '音效').length === 0)
+  check('旧「音效」二选一页签已删，只有界面氛围音效开关', labels.filter((l) => l === '音效').length === 0 && labels.filter((l) => l === '启用界面提示音与氛围音效').length === 1)
 
   const ranges = []
   const findRange = (n) => {
     if (!n || typeof n !== 'object') return
-    if (n.props && typeof n.props.max === 'number' && typeof n.props.min === 'number' && n.props.step === 20) ranges.push(n.props)
+    if (n.props && typeof n.props.max === 'number' && typeof n.props.min === 'number') ranges.push(n.props)
     const kids = n.props && n.props.children
     if (Array.isArray(kids)) kids.forEach(findRange)
     else if (kids && typeof kids === 'object') findRange(kids)
   }
   findRange(t)
-  check('「开口前留白」上限 1200ms（与 Host 一致）', ranges.some((r) => r.max === 1200), ranges.map((r) => r.max).join(','))
+  check('同步速度范围为 0.5×–3.0×、步进 0.05、默认 1.0×', ranges.some((r) => r.min === 0.5 && r.max === 3 && r.step === 0.05) && ranges.some((r) => r.min === 0.5 && r.value === 1), ranges.map((r) => r.min + '–' + r.max + '@' + r.step).join('; '))
 }
 
 console.log('\n[8] 「立即预览」入口必须永远有反应（1.2.1 回归防线）')
 {
-  check('preview 里 catch 了 replay 抛错', /try \{ api\.replay\(\) \} catch/.test(code))
+  check('preview 用当前草稿重播并 catch replay 抛错', /try \{ api\.replay\(Object\.assign\(\{\}, defaults \|\| \{\}, draft \|\| \{\}\)\) \} catch \(e\) \{ threw = true \}/.test(code))
   check('replay 之后有兜底刷新（1.2 秒看根节点 / RUNNING）', /__DSH_STARTUP_RUNNING__/.test(code) && /setTimeout\(function \(\)/.test(code))
   check('重挂失败时退回 location.reload()', /window\.location\.reload\(\)/.test(code))
 }
@@ -266,9 +266,9 @@ console.log('\n[10] 设置页分类目录（点击平滑滚动）')
   check('有目录容器 .__ss_toc', /__ss_toc/.test(code))
   check('目录项是按钮并可点击', /__ss_tocItem/.test(code) && /onClick: function \(\) \{ jumpTo\(/.test(code))
   check('滚动用 scrollIntoView + smooth', /scrollIntoView\(\{ block: 'start', behavior: 'smooth' \}\)/.test(code))
-  const groups = ['play', 'identity', 'interact', 'voice', 'visual', 'text']
-  check('六个分类都有锚点分组名', groups.every((g) => code.indexOf("'" + g + "'") !== -1), groups.join(','))
-  check('分组节点都挂了 id 锚点', (code.match(/id: '__ss_group_/g) || []).length === 6, String((code.match(/id: '__ss_group_/g) || []).length))
+  const groups = ['play', 'identity', 'interact', 'voice', 'sfx', 'visual', 'text']
+  check('七个分类都有锚点分组名（含独立 sfx）', groups.every((g) => code.indexOf("'" + g + "'") !== -1), groups.join(','))
+  check('分组节点都挂了 id 锚点', (code.match(/id: '__ss_group_/g) || []).length === 7, String((code.match(/id: '__ss_group_/g) || []).length))
 
   const t2 = renderPanel()
   const ids = []
@@ -280,14 +280,14 @@ console.log('\n[10] 设置页分类目录（点击平滑滚动）')
     else if (kids && typeof kids === 'object') walkId(kids)
   }
   walkId(t2)
-  check('渲染出的面板里真的有六个锚点 id', groups.every((g) => ids.indexOf('__ss_group_' + g) !== -1), ids.join(','))
+  check('渲染出的面板里真的有七个锚点 id', groups.every((g) => ids.indexOf('__ss_group_' + g) !== -1), ids.join(','))
 
   /* 底部操作条固定在视口内：滚到哪都能点到「保存」 */
   check('操作条用了 sticky 固定', /__ss_actionsSticky/.test(code) && /position:sticky/.test(code))
   check('sticky 贴在底部', /__ss_actionsSticky\{[^}]*bottom:/.test(code))
   check('有未保存状态提示', /__ss_dirty/.test(code) && /未保存/.test(code))
   check('「立即预览」也在底部操作条里（和保存并排）', /__ss_actionsSticky[\s\S]{0,400}立即预览/.test(code))
-  check('预览说明也并进操作条', /__ss_barHint/.test(code) && /预览会按当前「已保存」的配置重播一次/.test(code))
+  check('预览说明也并进操作条，明确包含未保存草稿', /__ss_barHint/.test(code) && /立即预览会按当前草稿重播（包括尚未保存的改动）/.test(code))
   check('配置文件路径也在操作条里', /__ss_barFile/.test(code) && /配置文件：/.test(code))
   check('改动置 dirty、保存/恢复/放弃都会清除', /setDirty\(true\)/.test(code) && (code.match(/setDirty\(false\)/g) || []).length >= 3, String((code.match(/setDirty\(false\)/g) || []).length))
 }

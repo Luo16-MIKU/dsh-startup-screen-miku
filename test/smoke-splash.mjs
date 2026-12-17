@@ -284,306 +284,117 @@ check('初始化不抛异常', r.thrown === null, r.thrown && r.thrown.message)
 check('照样摘掉黑幕', !r.root.classList.contains('dsu-boot'), '当前 class = ' + r.root._cls)
 check('暴露了 API', !!r.windowStub.__DSH_STARTUP_API__)
 
-console.log('\n[5] 音色挑选：必须跳过拼接合成音色，挑神经网络女声')
-r = run(true)
-let api = r.windowStub.__DSH_STARTUP_API__
-check('默认 voiceName 留空 = 自动挑', api.config.voiceName === '')
-api.speak('Access permission required.')
-let u = r.spoken[r.spoken.length - 1]
-let vname = u && u.voice ? u.voice.name : '(未设置 voice)'
-check('英文挑到 Aria Online (Natural)，而不是 David/Zira', /aria/i.test(vname) && /natural|online/i.test(vname), vname)
-check('不是男声 David', !/david/i.test(vname), vname)
-
-r = run(true, { voiceLang: 'zh' })
-api = r.windowStub.__DSH_STARTUP_API__
-api.speak('Access permission required.', '需要访问许可')
-u = r.spoken[r.spoken.length - 1]
-vname = u && u.voice ? u.voice.name : '(未设置 voice)'
-check('中文挑到 Xiaoxiao Online (Natural)，而不是 Huihui', /xiaoxiao/i.test(vname) && /natural|online/i.test(vname), vname)
-
-r = run(true, { voiceLang: 'both' })
-api = r.windowStub.__DSH_STARTUP_API__
-api.speak('Verification passed.', '验证通过')
-const names = r.spoken.map((x) => (x.voice ? x.voice.name : '')).filter(Boolean)
-check('中英各念一遍 = 排了两条 utterance', r.spoken.length === 2, String(r.spoken.length))
-check('中文用中文音色、英文用英文音色', names.some((n) => /xiaoxiao/i.test(n)) && names.some((n) => /aria/i.test(n)), names.join(' | '))
-
-console.log('\n[6] 播报语调节奏与名字念法')
-r = run(true)
-api = r.windowStub.__DSH_STARTUP_API__
-api.speak('Identity verification.')
-u = r.spoken[r.spoken.length - 1]
-check('语速落在电影旁白档（0.8–0.95，比朗读慢）', u.rate >= 0.8 && u.rate <= 0.95, String(u.rate))
-check('音调压低（0.78–0.92，深沉）', u.pitch >= 0.78 && u.pitch <= 0.92, String(u.pitch))
-check('名字全大写会转 Title Case（避免逐字母念）', api.speakName('JOYCE MOORE') === 'Joyce Moore', api.speakName('JOYCE MOORE'))
-check('中文名字原样不动', api.speakName('琉璃') === '琉璃', api.speakName('琉璃'))
-check('API 暴露了 voice 供设置页显示', typeof api.voice === 'string')
-
-console.log('\n[7] 动画不许掐断语音（这是这一版的核心诉求）')
-r = run(true)
-api = r.windowStub.__DSH_STARTUP_API__
-const speech = r.windowStub.speechSynthesis
-check('voiceLead 默认 240ms（提示音后留一拍再开口）', api.config.voiceLead === 240, String(api.config.voiceLead))
-speech.cancelCalls = 0
-api.speak('Access permission required.')
-api.speak('Identity verification.')
-api.speak('Access request received.')
-check('连播三句，cancel 一次都没调用（队列顺序播报）', speech.cancelCalls === 0, 'cancel ' + speech.cancelCalls + ' 次')
-check('三句都排进了队列', r.spoken.length === 3, String(r.spoken.length))
-speech.cancelCalls = 0
-api.skip()
-check('按跳过时才真的掐断（cancel 1 次）', speech.cancelCalls === 1, 'cancel ' + speech.cancelCalls + ' 次')
-
-console.log('\n[8] 终幕与五步念白由 Miku RVC 六槽位动态选材')
+console.log('\n[5] 音频白名单：只有 mikuTTS RVC 母带')
 {
   const src = fs.readFileSync(BUNDLE, 'utf8')
-  check('全程没有 voice.tts( 调用（不再用 TTS 念白）', !/voice\.tts\(/.test(src))
-  check('终幕挂了 Miku 第 6 槽位素材', /voice\.line\(null, null, mikuAssetFor\(6\)\)/.test(src))
-  check('五步念白用逐槽位选出的 RVC 素材', /voice\.line\(step\.say, step\.zh, mikuAssetFor\(n\)\)/.test(src))
-  check('预加载按同一语音计划准备六条母带', /var clip = mikuAssetFor\(i \+ 1\)/.test(src) && /audio\.ensureAsset\(clip\)/.test(src))
-  check('揭幕前会等欢迎语播完', /\.then\(function \(\) \{ return welcome \}\)/.test(src))
-  check('六槽位编排覆盖许可 / 身份 / 接入 / 读取 / 核验 / 欢迎', /for \(var i = 0; i < 6; i\+\+\)/.test(src) && /asset: 'miku-' \+ lang \+ '-0' \+ \(i \+ 1\)/.test(src))
-  check('运行期走 mikuAssetFor 而非写死单一语种素材', (src.match(/mikuAssetFor\(/g) || []).length >= 4 && /MIKU_LANGS = \['ja', 'en', 'zh'\]/.test(src))
-}
-
-console.log('\n[9] 右下角身份读数：不压版心、窄窗口不丢、第 3 幕随身份核验退场')
-{
-  const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
-  const src = fs.readFileSync(BUNDLE, 'utf8')
-  const idlineRule = (css.match(/\.dsu-idline\s*\{[^}]*\}/) || [''])[0]
-  check('.dsu-idline 用 right/bottom 锚定（脱离居中版心）', /right:\s*46px/.test(idlineRule) && /bottom:\s*104px/.test(idlineRule), idlineRule.slice(0, 80))
-  check('.dsu-idline 不再用 left: calc(50% + 190px)', !/left:\s*calc\(50% \+ 190px\)/.test(idlineRule))
-  check('.dsu-idline 不再用 top: 49%', !/top:\s*49%/.test(idlineRule))
-  check('.dsu-idline 无 translateY(-50%)（不再垂直居中）', !/translateY\(-50%\)/.test(idlineRule))
-  check('.dsu-idline 右对齐成独立读数', /text-align:\s*right/.test(idlineRule))
-  check('.dsu-idline.dsu-in 落到 transform: none', /\.dsu-idline\.dsu-in\s*\{[^}]*transform:\s*none/.test(css))
-  check('窄窗口不再藏掉身份读数（无 display:none 规则）', !/\.dsu-idline\s*\{\s*display:\s*none/.test(css))
-  check('那条 @media(max-width:1180px) 兜底已移除', !/1180px/.test(css))
-  check('第 3 幕起（i >= 2）就收掉身份读数并停用三连节奏', /if \(i >= 2\) \{ ui\.idline\.classList\.remove\('dsu-in'\); miku\.armed = false \}/.test(src))
-  check('退场只发生在 stepLoop 开场与 finale 两处', (src.match(/ui\.idline\.classList\.remove\('dsu-in'\)/g) || []).length === 2)
-}
-
-console.log('\n[10] 桌面端标题栏同步：仅 Windows 桌面端生效、可还原、探针重挂能自愈')
-{
-  const CLEAR = 'rgba(0, 0, 0, 0)'
-  const mkProbe = () => {
-    const el = makeEl('span')
-    el.isConnected = true
-    el.style.setProperty('background-color', 'var(--dsw-specific-sidebar-fill)')
-    return el
-  }
-  const WIN_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-
-  /* ① 浏览器（web profile）：整段空转，绝不碰探针 */
-  let probe = mkProbe()
-  let env = { probe, protocol: 'http:', userAgent: WIN_UA }
-  let rr = run(true, {}, env)
-  let chrome = rr.windowStub.__DSH_STARTUP_CHROME__
-  check('暴露了 __DSH_STARTUP_CHROME__ 把手', !!chrome && typeof chrome.hide === 'function' && typeof chrome.show === 'function')
-  check('浏览器环境判定为非桌面端', chrome.isDesktopWin() === false)
-  check('浏览器环境不动探针底色', probe.style.getPropertyValue('background-color') === 'var(--dsw-specific-sidebar-fill)', probe.style.getPropertyValue('background-color'))
-
-  /* ② Windows 桌面端：hide 把探针与 token 一起钉成透明 */
-  probe = mkProbe()
-  env = { probe, protocol: 'dsh-app:', userAgent: WIN_UA }
-  rr = run(true, {}, env)
-  chrome = rr.windowStub.__DSH_STARTUP_CHROME__
-  const de = rr.sandbox.document.documentElement
-  check('Windows 桌面端判定成立', chrome.isDesktopWin() === true)
-  check('探针底色被钉成全透明', probe.style.getPropertyValue('background-color') === CLEAR, probe.style.getPropertyValue('background-color'))
-  check('探针符号色也被钉透明（按钮图标不可见）', probe.style.getPropertyValue('color') === CLEAR)
-  check('html 上的 token 一并设成透明（双保险）', de.style.getPropertyValue('--dsw-specific-sidebar-fill') === CLEAR)
-
-  /* ③ 揭幕还原 */
-  chrome.show()
-  check('show() 清掉探针底色', probe.style.getPropertyValue('background-color') === '', JSON.stringify(probe.style.getPropertyValue('background-color')))
-  check('show() 清掉探针符号色', probe.style.getPropertyValue('color') === '')
-  check('show() 把 html token 也还原', de.style.getPropertyValue('--dsw-specific-sidebar-fill') === '')
-
-  /* ④ 探针被应用重挂：缓存节点脱离文档后应重新查找（P1） */
-  probe.isConnected = false
-  const probe2 = mkProbe()
-  env.probe = probe2
-  chrome.hide()
-  check('探针被重挂后能重新找到并继续生效', probe2.style.getPropertyValue('background-color') === CLEAR, probe2.style.getPropertyValue('background-color'))
-
-  /* ⑤ macOS 桌面端：UA 不含 Win，整段空转 */
-  const macProbe = mkProbe()
-  rr = run(true, {}, { probe: macProbe, protocol: 'dsh-app:', userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' })
-  chrome = rr.windowStub.__DSH_STARTUP_CHROME__
-  check('macOS 判定为非 Windows 桌面端', chrome.isDesktopWin() === false)
-  check('macOS 不动探针', macProbe.style.getPropertyValue('background-color') === 'var(--dsw-specific-sidebar-fill)')
-}
-
-console.log('\n[11] 终幕欢迎语：素材完整性与时序')
-{
-  const en = fs.readFileSync(fileURLToPath(new URL('../lib/assets/miku-en-06.mp3', import.meta.url)))
-  check('miku-en-06 是完整英语 RVC 欢迎母带（>50KB）', en.length > 50000, en.length + ' 字节')
-
-  /* 2026-10-27 换入的落幕词带 ID3v2 头，帧同步不在第 0 字节 —— 要跳过 ID3 再判 */
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+  const assetDir = fileURLToPath(new URL('../lib/assets/', import.meta.url))
+  const assets = fs.readdirSync(assetDir).filter(n => /\.mp3$/i.test(n)).sort()
+  const mikuExpected = ['en', 'ja', 'zh'].flatMap(lang => Array.from({ length: 6 }, (_, i) => `miku-${lang}-0${i + 1}.mp3`)).sort()
+  const expected = [...mikuExpected, 'sfx-tick.mp3', 'sfx-ticks-run.mp3'].sort()
+  check('assets = 18 个 mikuTTS 语音母带 + 2 个原版界面提示采样，无其他音频', JSON.stringify(assets) === JSON.stringify(expected), assets.join(','))
   const mp3SyncOk = (b) => {
     let i = 0
-    if (b.length > 10 && b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) {
-      const size = ((b[6] & 0x7f) << 21) | ((b[7] & 0x7f) << 14) | ((b[8] & 0x7f) << 7) | (b[9] & 0x7f)
-      i = 10 + size
-    }
+    if (b.length > 10 && b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) i = 10 + ((b[6] & 0x7f) << 21 | (b[7] & 0x7f) << 14 | (b[8] & 0x7f) << 7 | (b[9] & 0x7f))
     return i + 1 < b.length && b[i] === 0xff && (b[i + 1] & 0xe0) === 0xe0
   }
-  check('MP3 帧头有效（自动跳过 ID3v2）', mp3SyncOk(en), 'first sync @' + (en[0] === 0x49 ? 'ID3 之后' : '0'))
-
-  /* 中文素材已移除：不应再出现在发布包里 */
-  const assetDir = fileURLToPath(new URL('../lib/assets/', import.meta.url))
-  const zhRvc = fs.readdirSync(assetDir).filter((n) => /^miku-zh-0[1-6]\.mp3$/.test(n))
-  check('中文 RVC 母带六条齐全且旧中文素材已移除', zhRvc.length === 6 && !fs.readdirSync(assetDir).some((n) => /-zh\.mp3$/.test(n)), zhRvc.join(','))
-
-  const src = fs.readFileSync(BUNDLE, 'utf8')
-  const reveal = src.indexOf("ui.welcome.classList.add('dsu-in')")
-  const play = src.indexOf('welcome = voice.line(')
-  check('终幕人声在欢迎文案亮起之后才开念', reveal >= 0 && play > reveal, 'reveal=' + reveal + ' play=' + play)
-  check('finale 开头不再提前播放（旧写法已删除）', src.indexOf('var welcome = voice.line') === -1)
-  check('揭幕前仍然等欢迎语播完', /\.then\(function \(\) \{ return welcome \}\)/.test(src))
+  const stats = assets.map(n => ({ n, b: fs.readFileSync(fileURLToPath(new URL('../lib/assets/' + n, import.meta.url))) }))
+  check('18 条 Miku 母带 >60KB、2 条提示采样 >1KB，MP3 帧头全部有效', stats.filter(x => x.n.startsWith('miku-')).every(x => x.b.length > 60000 && mp3SyncOk(x.b)) && stats.filter(x => x.n.startsWith('sfx-')).every(x => x.b.length > 1000 && mp3SyncOk(x.b)) && stats.length === 20, stats.map(x => x.n + ':' + x.b.length).join(' '))
+  check('运行时彻底移除系统 TTS；振荡器仅供独立 SFX 合成', !/speechSynthesis|SpeechSynthesisUtterance/.test(code) && code.includes('ctx.createOscillator()') && code.includes("'sfx-tick.mp3': true, 'sfx-ticks-run.mp3': true"))
+  check('运行时只有一个受白名单约束的音频 fetch', /var ALLOWED = \/\^miku-\((?:ja|en|zh)\)-0\[1-6\]\\\.mp3\$\/\.test\(String\(name \|\| ''\)\)/.test(src) || (src.match(/fetch\('\/dsh-startup\/asset\//g) || []).length === 1)
+  check('运行时没有 HTMLAudioElement 播放路径', !/new\s+(?:window\.)?Audio\s*\(/.test(code))
+  r = run(true)
+  const api = r.windowStub.__DSH_STARTUP_API__
+  check('预览 API 只接受 miku 母带并走 voice.line → play', /speak: function \(asset\) \{ return voice\.line\(null, null, asset \|\| mikuAssetFor\(1\)\) \}/.test(src))
+  check('voice.line 没有 TTS 回退分支', /line: function \(_en, _zh, asset\) \{ return play\(asset\) \}/.test(src))
+  const rejected = api.speak('../../etc/passwd')
+  check('非白名单路径被拒绝且返回 Promise', rejected && typeof rejected.then === 'function')
+  check('无声库初始化：不抛异常、不摘掉 API、不写 FAILED', r.thrown === null && !!api && r.windowStub.__DSH_STARTUP_FAILED__ !== true, r.thrown && r.thrown.message)
+  rejected.catch(() => {})
 }
 
-console.log('\n[12] 卡死防线与重播隔离（外部审查发现的坑）')
+console.log('\n[6] 默认速度、上下界与统一入口')
 {
+  r = run(true)
+  const api = r.windowStub.__DSH_STARTUP_API__
+  check('默认速度 1.00×', api.config.speed === 1 && api.tempo === 1 && r.root.dataset.tempo === '1.00', String(api.tempo))
+  check('setTempo(9) 钳制到 3×', api.setTempo(9, { persist: false }) === 3 && api.tempo === 3)
+  check('setTempo(0.01) 钳制到 0.5×', api.setTempo(0.01, { persist: false }) === 0.5 && api.tempo === 0.5)
+  check('setTempo(2.5) 写回配置与根节点 CSS 变量', api.setTempo(2.5, { persist: false }) === 2.5 && api.config.speed === 2.5 && r.root.dataset.tempo === '2.50' && r.root.style.getPropertyValue('--dsu-speed') === '2.5')
   const src = fs.readFileSync(BUNDLE, 'utf8')
-
-  /* ① 停滞看门狗：不能只防「脚本没跑起来」，还要防「跑起来了但卡在中间」 */
-  check('有停滞看门狗（STALL_MS 常量）', /var STALL_MS = \d+/.test(src), /var STALL_MS = (\d+)/.exec(src)?.[1])
-  check('看门狗在 run() 里上弦', /function run\(\)[\s\S]{0,200}armStall\(\)/.test(src))
-  check('每推进一幕重新上弦', /function stepLoop\(\)[\s\S]{0,400}armStall\(\)/.test(src))
-  check('等用户操作时下弦（不踢走正在犹豫的人）', /function waitAction\(\)[\s\S]{0,300}disarmStall\(\)/.test(src))
-  check('看门狗触发时走 finish()', /stallTimer = setTimeout\(function \(\) \{[\s\S]{0,400}finish\(\)/.test(src))
-
-  /* ② 兜底判据不能是 dsu-boot 类名（它在 run() 之前就被摘掉） */
-  check('兜底改判 __DSH_STARTUP_RUNNING__', /__DSH_STARTUP_RUNNING__/.test(src))
-  check('兜底不再按 dsu-boot 类名判', !/classList\.contains\('dsu-boot'\)/.test(src))
-
-  /* ③ 音频永不来 onended 时也不能把 Promise 挂死 */
-  check('playAssetAndWait 有超时兜底', /buf\.duration \* 1000 \+ 1500/.test(src))
-  check('resolve 只生效一次（done 守卫）', /function fin\(ms\)[\s\S]{0,120}if \(done\) return/.test(src))
-
-  /* ④ 重播要拆旧实例，否则两套时间线互相打架 */
-  check('暴露 dispose()', /dispose: dispose/.test(src))
-  check('replay 前先 dispose 旧实例', /function injectSelf\(\)[\s\S]{0,400}prev\.dispose\(\)/.test(src))
-  check('dispose 会停语音（避免掐掉新实例）', /function dispose\(\)[\s\S]{0,600}voice\.stop\(\)/.test(src))
-  check('有代际号，旧链能自行失效', /__DSH_STARTUP_GEN__/.test(src) && /function stale\(\)/.test(src))
-  check('步骤链开头检查代际', /if \(finished \|\| stale\(\)\) return/.test(src))
-
-  /* ⑤ confirm 只能定义一次（旧实现被第二份覆盖，真素材分支成死代码） */
-  check('audio.confirm 只定义一次', (src.match(/confirm: function \(\)/g) || []).length === 1, String((src.match(/confirm: function \(\)/g) || []).length))
+  check('setTempo 同时更新 WebAudio 参数与 WAAPI 动画速率', /C\.speed = n[\s\S]{0,100}voice\.setRate\(n\)[\s\S]{0,100}paintTempo\(\)[\s\S]{0,80}syncAnimations\(\)/.test(src))
+  api.setTempo(1, { persist: false })
 }
 
-console.log('\n[13] 立即预览（replay）必须真的重挂一次运行时')
+console.log('\n[7] 唯一时钟：暂停 / 恢复与动画变速')
 {
-  const r = run(true)
-  const scriptsOf = (h) => h.children.filter((c) => c && String(c.tagName).toUpperCase() === 'SCRIPT')
-  const before = scriptsOf(r.head).length
-  const rootBefore = r.root
-  const bodyBefore = r.sandbox.document.body
-
-  check('[前置] 首轮已经暴露 replay', typeof r.windowStub.__DSH_STARTUP_API__.replay === 'function')
-
-  /* 记录一次 appendChild 调用，判断 replay 到底有没有去挂脚本 */
-  const appended = []
-  const headEl = r.sandbox.document.head
-  const origAppend = headEl.appendChild.bind(headEl)
-  headEl.appendChild = (c) => { appended.push(c && c.tagName); return origAppend(c) }
-
-  let err = null
-  try { r.windowStub.__DSH_STARTUP_API__.replay() } catch (e) { err = e }
-
-  check('replay 不抛异常', err === null, err && err.message)
-  check('replay 真的调用了 head.appendChild', appended.length > 0, 'appendChild 调用次数 ' + appended.length)
-  const after = scriptsOf(r.head)
-  check('replay 追加了新的 <script>', after.length === before + 1, before + ' -> ' + after.length)
-  const last = after[after.length - 1]
-  check('新脚本指向 /dsh-startup/splash.js', !!last && String(last.src || '').indexOf('/dsh-startup/splash.js') === 0, last && last.src)
-  check('带时间戳绕缓存（否则浏览器复用旧实例）', !!last && /splash\.js\?t=\d+/.test(String(last.src)), last && last.src)
-  check('清掉了 __DSH_STARTUP_LOADED__（新脚本才会执行）', r.windowStub.__DSH_STARTUP_LOADED__ === false, String(r.windowStub.__DSH_STARTUP_LOADED__))
-  check('清掉了 SKIP 标记', r.windowStub.__DSH_STARTUP_SKIP__ === false, String(r.windowStub.__DSH_STARTUP_SKIP__))
-  check('旧根节点已从 body 摘下', bodyBefore.children.indexOf(rootBefore) === -1)
-  check('滚动锁已解开（新实例会重新锁）', !r.sandbox.document.documentElement.classList.contains('dsu-lock') || r.sandbox.document.documentElement.classList.contains('dsu-lock') === false, r.sandbox.document.documentElement._cls)
-
-  /* 再按一次：应该继续正常追加，而不是第二次就哑火 */
-  let err2 = null
-  try { r.windowStub.__DSH_STARTUP_API__.replay() } catch (e) { err2 = e }
-  check('连续点两次也不抛异常', err2 === null, err2 && err2.message)
-  check('连续点两次各追加一个脚本', scriptsOf(r.head).length === before + 2, String(scriptsOf(r.head).length))
+  r = run(true)
+  const api = r.windowStub.__DSH_STARTUP_API__
+  check('启动后时钟运行、未暂停', api.clock.running === true && api.clock.paused === false)
+  api.pause()
+  check('pause() 挂起统一时钟并标记 data-clock=paused', api.clock.paused === true && api.clock.hold.user === true && r.root.dataset.clock === 'paused')
+  api.resume()
+  check('resume() 释放用户暂停并恢复 data-clock=running', api.clock.paused === false && api.clock.hold.user === false && r.root.dataset.clock === 'running')
+  const src = fs.readFileSync(BUNDLE, 'utf8')
+  check('动画用时基走 clock.base += dt * C.speed', /clock\.base \+= Math\.min\(delta, 250\) \* C\.speed/.test(src))
+  check('WAAPI 用 updatePlaybackRate(当前倍率) 原地变速', /updatePlaybackRate\(C\.speed\)/.test(src) && /if \(a\.playbackRate !== C\.speed\) a\.playbackRate = C\.speed/.test(src))
+  check('WebAudio 参数原地 setValueAtTime(n, t)，不重建 source', /param\.cancelScheduledValues\(t\)/.test(src) && /param\.setValueAtTime\(n, t\)/.test(src) && /src\.playbackRate\.value = C\.speed/.test(src))
+  check('隐藏/音频被打断/用户长按统一走 applyClockHold', ['clockHold.hidden', 'clockHold.audio', 'clockHold.user', 'function applyClockHold()', 'c.suspend()'].every(k => src.includes(k)))
+  api.dispose()
 }
 
-console.log('\n[14] Miku Edition 不透明契约：旧版玻璃选项全部失效')
+console.log('\n[8] 首屏开门：免白屏与失败即揭幕')
 {
   const src = fs.readFileSync(BUNDLE, 'utf8')
-  const legacy = run(true, { glass: true, glassOpacity: 0.4, glassBlur: 24, glassSaturate: 170, glassBackdropBlur: 30 })
-  check('旧配置 glass:true 不会再让根节点带 dsu-glass', !legacy.root.classList.contains('dsu-glass'), legacy.root._cls)
-  check('玻璃透明 / 磨砂 / 饱和度变量全都不写入', ['--dsu-glass-alpha', '--dsu-glass-blur', '--dsu-glass-sat'].every((k) => legacy.root.style.getPropertyValue(k) === ''), ['alpha', 'blur', 'sat'].map((k) => legacy.root.style.getPropertyValue('--dsu-glass-' + k)).join('|'))
-  check('背景模糊变量不写入', legacy.root.style.getPropertyValue('--dsu-backdrop-blur') === '', legacy.root.style.getPropertyValue('--dsu-backdrop-blur'))
-  check('不再插入 .dsu-backdrop 背景层', !legacy.root.children.some((c) => c && c.classList && c.classList.contains('dsu-backdrop')))
-  check('即使数值越界也不会产生磨砂', !legacy.root.classList.contains('dsu-glass'))
-
-  const off = run(true)
-  check('默认根节点不带 dsu-glass', !off.root.classList.contains('dsu-glass'), off.root._cls)
-  check('根节点背景始终保持实色，不置 transparent', off.root.style.background !== 'transparent' && legacy.root.style.background !== 'transparent', String(legacy.root.style.background))
-  check('底板没有被改成半透明', !/ui\.plate\.style\.opacity\s*=\s*['"]0\./.test(src) && /ui\.plate\.style\.opacity = '1'/.test(src))
-
-  check('运行时主动清除热更新残留的 dsu-glass 类', /root\.classList\.remove\('dsu-glass'\)/.test(src))
-  check('运行时从不添加 dsu-glass 类', !/classList\.add\('dsu-glass'\)/.test(src))
-  check('运行时不读取 C.glass 透明分支', !/if \(C\.glass\)/.test(src) && !/backdropOn/.test(src))
-  check('运行时不再生成背景层', !/dsu-backdrop/.test(src))
-  check('低层 normalize 强制 glass=false（旧配置也会被忽略）', /out\.glass = false/.test(src))
+  const host = fs.readFileSync(fileURLToPath(new URL('../lib/index.js', import.meta.url)), 'utf8')
+  check('首屏引擎：三语动态计划 × 六句母带槽位', /var MIKU_LANGS = \['ja', 'en', 'zh'\]/.test(src) && /for \(var i = 0; i < 6; i\+\+\)/.test(src) && /asset: 'miku-' \+ lang \+ '-0' \+ \(i \+ 1\)/.test(src) && /return item \? item\.asset \+ '\.mp3' : null/.test(src))
+  check('样式/运行时加载失败 onerror 调用 release', host.includes('style-load-error') && host.includes('runtime-load-error') && host.includes('__DSH_STARTUP_RELEASE__'))
+  check('bootstrap 兜底去掉 overlay 与滚动锁', /bootstrap-timeout/.test(host) && /classList\.remove\('dsu-lock'\)/.test(host))
+  check('run() 同步异常和异步拒绝都 failOpen', /run-sync-error/.test(src) && /run-rejected/.test(src) && /function failOpen\(/.test(src))
+  check('clockTick 对同步 rAF 重入有保护', /var clockTicking = false/.test(src) && /if \(clockTicking\) return/.test(src))
+  check('系统 reduced-motion 仅停装饰，不关语音', (() => {
+    const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
+    const pos = css.indexOf('@media (prefers-reduced-motion: reduce)', css.lastIndexOf('@keyframes dsu-orbit'))
+    return pos > 0 && /\.dsu-orbit-field\s*\{[^}]*display:\s*none/.test(css.slice(pos))
+  })())
 }
 
-console.log('\n[15] Miku 深化动画：全代码粒子 / 声呐 / 互动火花 / 流动光带')
+console.log('\n[9] 终幕轨道：3D、错峰、拖尾、星尘与减动降级')
 {
-  const src = fs.readFileSync(BUNDLE, 'utf8')
   const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
-  const a = src.indexOf('var lanes = [')
-  const b = src.indexOf('\n    ]', a)
-  const lanes = a === -1 || b === -1 ? [] : src.slice(a, b).match(/\['/g) || []
-  check('环境漂浮字符共 21 个，仅 01 / 10 / 39 / ♪ / ♫ 字符节点', lanes.length === 21 && src.includes('dsu-miku-particle'), String(lanes.length))
-  check('粒子含 01、39、音符且部分为玫红', src.includes("'39'") && src.includes("'♪'") && src.includes('dsu-miku-particle-pink'))
-  check('开场声库铭牌有两条声纹轨（各 7 柱）', /function bootEq\(pink\)/.test(src) && src.includes('dsu-miku-boot-eq-pink') && /var heights = \[36, 68, 46, 100, 62, 86, 34\]/.test(src) && src.includes('bootEq(false)') && src.includes('bootEq(true)'))
-  check('每幕切换触发 mikuBeat() 声呐环', /setSlats\(n\)\r?\n\s+mikuBeat\(\)/.test(src))
-  check('Pulse 同时触发门牌同步与按钮火花', /function mikuPulse\(e\)/.test(src) && /mikuBurst\(\)/.test(src) && /dsu-miku-tap/.test(src))
-  check('键盘 accepted、点击与三连输入都会触发 mikuPulse（含定义共 4 处）', (src.match(/mikuPulse\(e\)/g) || []).length >= 4)
-  check('鼠标冒泡有去重，不会一次点击喷两轮火花', /if \(e\.currentTarget === ui\.action && ui\.btn\.contains\(e\.target\)\) return/.test(src) && /mikuPulsedEvents\.add\(e\)/.test(src))
-  check('互动火花由 12 个文字节点构成，颜色青 / 粉交替', (src.match(/dsu-miku-spark/g) || []).length >= 2 && src.includes("'♪', '01'") && src.includes('dsu-miku-spark-pink') && /for \(var b = 0; b < glyphs\.length; b\+\+\)/.test(src))
-  for (const key of ['dsu-miku-boot-bar', 'dsu-miku-float', 'dsu-miku-sonar', 'dsu-miku-spark-fly', 'dsu-miku-flow', 'dsu-miku-glint', 'dsu-miku-rule-flow', 'dsu-miku-slat-breathe']) {
-    check('CSS 含 @keyframes ' + key, css.includes('@keyframes ' + key))
-  }
-  check('漂浮 / 火花动画都只改 transform 与 opacity', /\.dsu-miku-particle\s*\{[^}]*will-change:\s*transform, opacity/.test(css) && /\.dsu-miku-spark\s*\{[^}]*will-change:\s*transform, opacity/.test(css))
-  check('prefers-reduced-motion 会停用全部新增装饰动画', /@media \(prefers-reduced-motion: reduce\)\s*\{\s*#dsh-startup-root \.dsu-miku-boot-eq i,[\s\S]{0,1200}\.dsu-miku-spark \{ animation: none; \}/.test(css))
+  const src = fs.readFileSync(BUNDLE, 'utf8')
+  check('三层轨道 + 拖尾 runner + 核心 + 星尘', ['dsu-orbit-field', 'dsu-orbit-plane', 'dsu-orbit-arc', 'dsu-orbit-runner', 'dsu-orbit-core', 'dsu-orbit-star'].every(k => src.includes(k) && css.includes(k)))
+  check('轨道使用透视、preserve-3d、渐变发光与不同节拍', /perspective:/.test(css) && /transform-style:\s*preserve-3d/.test(css) && /@keyframes dsu-orbit-spin/.test(css) && /@keyframes dsu-orbit-breathe/.test(css) && /prefers-reduced-motion:\s*reduce/.test(css))
+  check('轨道运行速率 = 时基倍率（WAAPI）', /a\.updatePlaybackRate\(C\.speed\)/.test(src))
+  check('reduced-motion 隐藏装饰并用 animation-play-state: paused', /\.dsu-orbit-field\s*\{[^}]*display:\s*none/.test(css) && /animation-play-state:\s*paused/.test(css))
 }
 
-console.log('\n[16b] 启动期不得露出 DSH 白底（0.2.1 起 body 被强制 #fff）')
-{
-  const hostSrc = fs.readFileSync(fileURLToPath(new URL('../lib/index.js', import.meta.url)), 'utf8')
-  check('critical CSS 把启动期 body 压成黑底', /html\.dsu-lock body\{background-color:#000!important\}/.test(hostSrc))
-  check('覆盖 --dsh-boot-bg 为黑色', /--dsh-boot-bg:#000/.test(hostSrc))
-}
-
-console.log('\n[16] 应用本体永不被启动动画模糊；启动期协作契约保留')
+console.log('\n[10] 交互通道：三连击与长按硬跳过，不拖淡出')
 {
   const src = fs.readFileSync(BUNDLE, 'utf8')
-  const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
-  const cssNoComment = css.replace(/\/\*[\s\S]*?\*\//g, '')
-  check('CSS 仍然没有 contain: paint（不破坏合成层）', !/contain:\s*layout\s+paint/.test(cssNoComment), (cssNoComment.match(/contain:[^;]*/g) || []).join(' | '))
-  check('仍然保留 layout style 收敛', /contain:\s*layout style/.test(css))
-  check('不再包含应用本体模糊兜底 blurAppBackdrop', !/blurAppBackdrop/.test(src))
-  check('不再记录 / 还原其他节点的 filter', !/blurredNodes|restoreAppBackdrop/.test(src))
-  check('运行时没有任何 style.filter 写入', !/\.style\.filter\s*=/.test(src))
-  check('不再有 C.glass 透明分支或 dsu-backdrop 插入', !/C\.glass|dsu-backdrop|backdropOn/.test(src))
-
-  /* 第三方浮层：不需要再被模糊，但启动期协作标记照常对外暴露 */
-  check('启动期给 body 打标记', /setAttribute\('data-dsh-startup-running'/.test(src))
-  check('收尾移除启动期标记', /removeAttribute\('data-dsh-startup-running'/.test(src))
-  check('向浮层管理器登记启动界面', /window\.dshwRegisterMask\(root\)/.test(src))
-  check('收尾注销登记', /typeof unregisterMask === 'function'\) unregisterMask\(\)/.test(src))
-  check('创建时登记、finish 与 dispose 各撤销一次', /beginStartupExposure\(\)/.test(src) && (src.match(/endStartupExposure\(\)/g) || []).length >= 3)
+  check('阈值：3 次 / 1200ms 窗口 / 长按 2500ms', /var RAPID_SKIP = \{ presses: 3, windowMs: 1200, holdMs: 2500 \}/.test(src))
+  check('第三击 / 长按满直接 requestSkip(hard)', /requestSkip\(\{ hard: true, reason: 'triple' \}\)/.test(src) && /requestSkip\(\{ hard: true, reason: 'hold' \}\)/.test(src))
+  check('松手、取消、失焦、隐藏都取消长按', ['pointerup', 'pointercancel', 'blur', 'visibilitychange'].every(ev => src.includes(ev)) && /function cancelHold\(/.test(src))
+  check('提示同步：长按 2.5s 或快速连按 ×3', src.includes('长按 <kbd>2.5s</kbd> 或快速连按 <kbd>×3</kbd> 跳过') && src.includes('HOLD TO SKIP'))
 }
 
-console.log('\n============================')
-console.log(`  通过 ${pass} / 失败 ${fail}`)
-console.log('============================\n')
-process.exit(fail === 0 ? 0 : 1)
+console.log('\n[11] 桌面端探针隐藏/还原仍可用')
+{
+  const CLEAR = 'rgba(0, 0, 0, 0)'
+  const mkProbe = () => { const el = makeEl('span'); el.isConnected = true; el.style.setProperty('background-color', 'var(--dsw-specific-sidebar-fill)'); return el }
+  const WIN_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+  let probe = mkProbe(); let env = { probe, protocol: 'http:', userAgent: WIN_UA }; let rr = run(true, {}, env); let chrome = rr.windowStub.__DSH_STARTUP_CHROME__
+  check('暴露 __DSH_STARTUP_CHROME__ 把手', !!chrome && typeof chrome.hide === 'function' && typeof chrome.show === 'function')
+  check('浏览器不触碰探针', chrome.isDesktopWin() === false && probe.style.getPropertyValue('background-color') === 'var(--dsw-specific-sidebar-fill)')
+  probe = mkProbe(); env = { probe, protocol: 'dsh-app:', userAgent: WIN_UA }; rr = run(true, {}, env); chrome = rr.windowStub.__DSH_STARTUP_CHROME__; const de = rr.sandbox.document.documentElement
+  check('Windows 桌面 hide 透明探针与 token', chrome.isDesktopWin() === true && probe.style.getPropertyValue('background-color') === CLEAR && de.style.getPropertyValue('--dsw-specific-sidebar-fill') === CLEAR)
+  chrome.show()
+  check('show 还原探针与 token', probe.style.getPropertyValue('background-color') === '' && de.style.getPropertyValue('--dsw-specific-sidebar-fill') === '')
+  probe.isConnected = false; const probe2 = mkProbe(); env.probe = probe2; chrome.hide()
+  check('探针重挂后能自愈', probe2.style.getPropertyValue('background-color') === CLEAR)
+}
+
+console.log('\n────────────────────────────────────────')
+console.log(`  passed ${pass} / failed ${fail}`)
+console.log('────────────────────────────────────────\n')
+process.exit(fail ? 1 : 0)

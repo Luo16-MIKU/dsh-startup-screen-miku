@@ -229,7 +229,11 @@ console.log('\n[1] Host 没注入（桌面端 file:// + IPC 形态）→ 自举'
   link.emit && link.emit('load')
   script.emit && script.emit('load')
   await settle()
-  check('样式与脚本都 load 后才回填已播标记', s.win.sessionStorage.getItem('dsh-startup-screen:shown') === '1')
+  check('只有资源 load、未收到运行时 RUNNING 回执时不抢先写标记', s.win.sessionStorage.getItem('dsh-startup-screen:shown') === null)
+  s.win.__DSH_STARTUP_RUNNING__ = true
+  script.emit('load')
+  await settle()
+  check('运行时挂载成功握手后才回填已播标记', s.win.sessionStorage.getItem('dsh-startup-screen:shown') === '1')
   check('挂了 9 秒自愈定时器', s.timers.some((t) => t.ms === 9000), s.timers.map((t) => t.ms).join(','))
 }
 
@@ -294,7 +298,11 @@ console.log('\n[3] 不播的几种情况')
   dLink.emit && dLink.emit('load')
   dScript.emit && dScript.emit('load')
   await settle()
-  check('daily 加载成功后记下今天的日期', s.win.localStorage.getItem('dsh-startup-screen:day') === today, s.win.localStorage.getItem('dsh-startup-screen:day'))
+  check('daily 未收到 RUNNING 回执不写日期', s.win.localStorage.getItem('dsh-startup-screen:day') === null)
+  s.win.__DSH_STARTUP_RUNNING__ = true
+  dScript.emit('load')
+  await settle()
+  check('daily 运行时挂载成功后记下今天的日期', s.win.localStorage.getItem('dsh-startup-screen:day') === today, s.win.localStorage.getItem('dsh-startup-screen:day'))
   check('daily 模式不写 session 标记', s.win.sessionStorage.getItem('dsh-startup-screen:shown') === null)
 }
 

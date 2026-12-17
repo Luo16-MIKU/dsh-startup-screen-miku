@@ -1,96 +1,145 @@
 # dsh-startup-screen · Miku Edition
 
-> 给 DeepSeek Harness 的开机六幕，加一层初音未来的数字舞台。  
-> **只做开头可交互的几段**：保留上游纯代码暖白档案底板、鲸鱼标识、排版与节奏；不引入视频、壁纸、PNG/SVG 人物图或外部字体。  
-> Fork 维护：[Luo16-MIKU/dsh-startup-screen](https://github.com/Luo16-MIKU/dsh-startup-screen) · 感谢原作者 [沈宏宏 / LeeRolling](https://github.com/6shenhonghong9) 的 [上游源码](https://github.com/6shenhonghong9/dsh-startup-screen)。
+> 给 DeepSeek Harness 的六幕开机流程，加入初音未来的数字舞台。
+> **只做开头可交互的几段**：保留上游暖白/暗夜档案底板、鲸鱼线稿、排版与仪式感；不使用视频、人物贴图或壁纸。
+> Fork：[Luo16-MIKU/dsh-startup-screen](https://github.com/Luo16-MIKU/dsh-startup-screen) · 上游：[沈宏宏 / LeeRolling · dsh-startup-screen](https://github.com/6shenhonghong9/dsh-startup-screen)。
 
-![Miku Edition 终幕：霓虹声纹与欢迎画面](docs/screenshots/dark-welcome.png)
+![v7 实时预览调参台：界面显形即播放 Miku 首句](docs/screenshots/preview-dark-console.jpg)
 
-## 看得到的变化：更炫，但底板仍是原版
+**当前版本 `1.7.0-miku.1`**
 
-- **初音青 × 电子玫红**：默认调色从上游档案橙换成初音青 `#39c5bb`、玫红 `#ff4fa3`、天青 `#00a6c4`；旧版出厂橙色会一次性迁移，自己选过的自定义颜色保留。
-- **Miku 只作为视觉层加入**：左上角 `01 / HATSUNE MIKU / VOCAL LINK` 声纹铭牌、进度条流光、标题下细线、身份卡描边、按钮 `01` 光标与三色扫光。原版暖白或暗夜底板、海报式大字、鲸鱼线稿都保留，没有新增人物底图。
-- **让开场动起来**：纯 DOM/CSS 制作的开场声纹柱、`01 / ♪ / 39` 漂浮音符字符、每幕一圈圈扩散的声呐、重绘的初音青/玫红准星、点击火花、扫光按钮，以及终幕 `HATSUNE MIKU 初音ミク` 波形签名。全部由代码实时绘制。
-- **交互没有变成装饰**：第 1 幕「需要访问许可」和第 2 幕「身份资料确认」可点按钮或按 `Enter` / `Space`；确认后自动走完接收、读取、核验、欢迎四幕。底部声纹柱随开始说话、结束、点击或取消实时起落。
-- **快速跳过**：在可交互的两幕内，`Enter` 或 `Space` 于 1.2 秒滑动窗口内快速连按 **3 次**即淡出并跳过开场，不等后面几句播完。普通单击仍只推进一步；长按 repeat、输入法组合、带修饰键的按键、鼠标点击不计入三连；`allowSkip: false` 时三连也尊重禁用。提前离开会停掉正在加载/播放的母带、清除看门狗与按键监听。
-- **保留 reduced-motion 与原生界面音效**：系统偏好减少动效时停掉装饰性循环；`sfx-tick.mp3`、`sfx-ticks-run.mp3` 仍是原版界面音效，没有混入 Miku 声库。
+- **语音只来自 Miku**：18 条随包的 `mikuTTS` RVC 推理母带（日 / 英 / 中各六句）是唯一人类语音。不包含浏览器 TTS、电影旁白或其他回退人声。原版 `sfx-tick.mp3`、`sfx-ticks-run.mp3` 与 Web Audio 合成器只负责**非语音**的按键、确认、读数、转场和终幕氛围音效。
+- **实时同步变速**：开场左下角 `SYNC TEMPO` 支持 `0.50×–3.00×`，默认 `1.00×`；可拖滑块或点 `0.5× / 1× / 1.5× / 2× / 3×`。正在播放的语音只改 `AudioSource.playbackRate` / `AudioParam`，不重建、不重启。字幕、进度、CSS/SVG、声呐与终幕轨道共享同一倍率；终幕轨道只在语音运行期间转动。
+- **首屏即开口**：界面开始显形就调用首句播放。受浏览器自动播放策略限制时，第一次按键/点击会解锁语音；已在播放的句子不会被普通单击抢断，确认计数等它自然收句后推进。此前的第一幕黑色过场已删除，不再先等一整段动画。
+- **更强的结尾**：保留原版准星，外圈升级为三条不同倾角、虚实与速度的 3D 发光轨道，带彗尾拖尾、轨道节点、八颗共振粒子和呼吸核心。`prefers-reduced-motion` 下隐藏装饰轨道与粒子，保留静态主准星。
+- **交互与氛围**：普通 `Enter` / `Space` / 点击确认；可长按主按钮或 `Enter` / `Space` 约 **2.5 秒**（真实时间）或快速三连硬跳过并停止当前语音。按键有轻点声，确认有声码，读数节点有连续采样音，转场有气流与上扬，终幕有和弦。语音音量和界面音效音量互相独立。
 
-| 浅色 · 身份核验与声呐 | 深色 · 悬停按钮的 `01` 扫光 |
+| 实时同步变速 · 终幕轨道 | 暖白档案 · 同一运行时钟 |
 |---|---|
-| ![浅色开场](docs/screenshots/light-identity.png) | ![深色悬停](docs/screenshots/dark-hover.jpg) |
+| ![深色调参台与终幕](docs/screenshots/preview-dark-console.jpg) | ![暖白调参台](docs/screenshots/preview-light-console.jpg) |
 
-## 听得到的升级：真实 RVC 机械音，不是自写 DSP 模拟
+## 实时预览工作台（v7 重构）
 
-内置 **18 条日 / 英 / 中三语各六句的真实 RVC 推理母带**，合计 1,843,200 字节。使用公开社区 Space `John6666/mikuTTS` 的 `Hatsune Miku V2 - VOCALOID (RVC) 250 Epoch` 模型，以 `tune: 10`、`rmvpe`、高索引补偿保留电子歌姬的明亮机械音色。日语 Nanami / 英语 Aria / 中文 Xiaoxiao 只作读音与旋律的源声线，最终都经过 Miku RVC 转换。随后由本地编码器转成 48 kHz 单声道 192 kbps MP3，**没有加增益、EQ 或混响**。
-> 这是非官方、社区模型的 Miku 风格近似声库，不是官方声优、官方声库或角色演唱录音，也不声称官方授权。完整模型、文本、源声线、哈希、生成与验证见 [docs/VOICE.md](docs/VOICE.md) 与 [docs/voice-manifest.json](docs/voice-manifest.json)。旧版自写的模拟试听及旧 `line-*.mp3` 已移除。
+```powershell
+npm run preview          # 零依赖本地服务器，仅在 127.0.0.1 监听并自动打开浏览器
+```
 
-**本次执行策略**：优先远程。18 条全部远程生成，本机没有下载任何模型权重，只取回输出音频；因此不触发本地拉取判据。若将来要降级到本地推理，规则是权重与缺失依赖合计 `< 2GB` 才可以拉取，`>= 2GB` 不拉取并说明原因。
-### 全部可自定义的声音选项
+右侧「实时预览 · 调参台」与设置面板镜像同一份草稿。v6 预览中部分设置无效的根因是旧预览内联脚本与新运行时的字段/控制流脱节；本版将预览重写为独立的 `preview.js`、`preview.css`，并由测试守护：
 
-设置 → 启动动画 → Miku 声库面板中调整（保存到 `~/.dsh/dsh-startup.json`）：
+- **每个设置真的可调**：预览草稿覆盖全部 25 个运行时字段；可编辑项包括主题（暗夜霓虹/暖白档案）、同步倍率、界面语言、身份名称/编号/权限等级、Miku 语音开关/音量/编排/随机池、**界面音效开关/音量/实现**、颜色与强调色、允许跳过等。
+- **即时通道**：拖动倍率、语音音量、界面音效音量直接调用运行中的 `setTempo` / `setVoiceVolume` / `setSfxVolume`，正在播放的语音不会重播；其他参数改的是草稿，点击「重新播放」或「保存并预览」按当前草稿应用并重播。
+- **双面板镜像**：右侧调参台和「设置面板预览」弹窗共享同一草稿；未保存草稿会在重播之间保留；取消弹窗只回滚弹窗内未保存的修改；「恢复默认」重置并重播。
+- **首屏可见**：预览容器直接嵌入生产 `lib/splash.js`、`lib/splash.css` 与原版素材，不再维护一套过期动画副本；预览服务器的配置写入只返回 `preview:true,persisted:false`，绝不落盘真实 DSH 设置。
+- **不遮挡舞台**：宽桌面下右侧停靠让出 400px，标题、轨道、日志在剩余舞台中居中且不被裁切；窄屏回落底部滚动面板；收起/纯净欣赏恢复全宽。
 
-| 选项 | 用户可选手项 | 说明 |
+![预览内嵌设置面板](docs/screenshots/preview-settings.jpg)
+
+## 声音设计：人声与界面音效分层
+
+| 层 | 内容 | 开关 / 音量 | 说明 |
+|---|---|---|---|
+| Miku 语音 | `lib/assets/miku-{ja,en,zh}-{01..06}.mp3` | 设置中的「启用 Miku 语音」/ `voice`、`voiceVolume` | 唯一人声；首次显形即播，关掉即全程静音，没有其他 TTS 回退 |
+| 界面提示与氛围 | 原版 `sfx-tick.mp3`、`sfx-ticks-run.mp3` + 运行时 Web Audio 合成 | 设置中独立的「界面音效」/ `sound`、`soundVolume`、`sfx` | 非语音；`audio` 模式优先原版采样，缺少文件或失败时由合成器兜底；`synth` 模式仅合成 |
+
+提示音是刻意保留的第二层氛围，不与 Miku 台词混为一个开关。旧配置的 `sound` / `soundVolume` / `sfx` 重新生效；旧的系统 TTS 与 `voiceSource` 字段仍不会恢复。详细来源和许可见 [docs/VOICE.md](docs/VOICE.md)。
+
+## 全部可自定义选项
+
+设置 → 启动动画：
+
+| 分组 | 选项 | 行为 |
 |---|---|---|
-| 语音来源 | **Miku RVC 机械声库（内置 · 推荐）** / 系统 TTS（备用 · 非 Miku） | 默认 `asset` 播放真实 RVC 母带；读取失败才自动回落系统朗读。`tts` 是显式选择的备用，不是 Miku 机械音 |
-| 语音播报 | 开 / 关 | 关人声不影响开场视觉与界面音效 |
-| 动画显示语言 | 简体中文 · 原版排版 / English · Terminal English / 日本語 · 電子歌姫 | 只控制画面文字与列表呈现；**独立于配音语种**，可中文界面配日语机械音 || 配音编排 · 单一语言 | `ja` 日本語 / `en` English / `zh` 中文 | 六句全部播同一语种的六条 Miku 母带；默认日语 Miku + 中文界面 |
-| 配音编排 · 自定义六句 | 六个槽位分别选 `ja` / `en` / `zh` | 每句固定一种语言，例如 01 日语、03 英语、06 中文欢迎；每条对应独立母带 |
-| 配音编排 · 随机池 + 固定槽位 | 池可多选 `ja` / `en` / `zh`；每槽可锁定某语种或选 `?` 随机 | 每个 `?` 槽在开局抽取，允许重复；池只选一种时整段即该语种。混合固定槽位可做固定开场 + 随机中段 || 试听 RVC 母带 | 日本語 / English / 中文 | 通过插件自己的 Host 素材接口即时试听对应语种第 01 句，与开场共用互斥音频，取消会停播 |
-| 音量 / 备用 TTS 语速、音高、音色 | 滑块 / 下拉 | 音量作用于母带；音色、语速、音高用于备用 TTS（母带是固定录音，不被变调） |
-| 身份与主题 | 身份名称、编号、权限等级、浅色暖白/深色、初音青/玫红/天青 | 欢迎语随身份与显示语言换行文；改色不引入图片，切回默认恢复初音配色 |
+| 播放 | 启用、播放时机、速度倍率 | `session / daily / always`；初始速度 `0.5–3.0×`，开场后可在 `SYNC TEMPO` 实时调整 |
+| Miku 语音 | 启用语音、试听、音量、编排 | 18 条母带、3 种语种；单一语言、自定义六句或随机池 + 固定槽位；试听只播 Miku 首句 |
+| 界面音效（非语音） | 启用提示与氛围音效、音量、实现 | 独立于语音；`audio`=原版采样优先 + WebAudio 补充；`synth`=纯 Web Audio |
+| 动画显示语言 | `zh` / `en` / `ja` | 只改画面文案，与配音语种独立 |
+| 身份与界面 | 名称、编号、权限等级、主题、自定义色 | 浅色暖白 / 深色暗夜；初音青、绯红、天青可改 |
+| 交互 | 要求按钮确认、允许跳过 | 跳过开关同时管控 Esc/Skip、三连、长按；启动底板始终不透明，旧玻璃开关被强制关闭 |
 
-面板提供语音来源、语音开关、三种编排和逐句选择，以及三个试听按钮；开场启动时会把本次实际播放的六槽语言序列写入浏览器 `localStorage`，设置页「上次实际配音序列」可回看（随机模式下即真实抽签结果，每次重播覆盖）。随机池的空选或非法值在 Host 侧会安全归一化，不信任客户端传入的任意文件名或脚本。运行时不联网 TTS，也不在本地加载模型；发音来自随包静态母带。
-## 安装与预览
+## 安装、更新与开发
 
-环境：DeepSeek Harness，Node.js ≥ 20。本 fork 是本地插件源码，**没有以同名发布新的 npm 包**；请用仓库链接或路径安装。
+要求 Node.js ≥ 20。本 fork 未发布独立 npm 包，使用 git 链接安装：
 
 ```powershell
 git clone https://github.com/Luo16-MIKU/dsh-startup-screen.git
-# 若 dsh 不在 PATH，先用 DeepSeek Harness 安装目录中的 dsh，并建议完全退出桌面端
+# 若 dsh 不在 PATH，请用 DeepSeek Harness 自带 CLI；桌面端建议先完全退出
 dsh plugin --profile desktop add link:<仓库绝对路径>\dsh-startup-screen
-# 重新打开 DeepSeek Harness；在设置 → 启动动画中调整选项
-git pull   # 以后更新
+# 更新已有链接安装：拉取后重启 DeepSeek Harness → 设置 → 启动动画
+git pull
 ```
 
-也可以直接打开 [preview/index.html](preview/index.html) 看纯代码开场演示；预览不带插件 Host 的 RVC 素材接口时，可看视觉但不能代替 DSH 内试听。命令行热装与诊断脚本沿用上游 `安装.cmd`、`tools/install.ps1`、`tools/doctor.ps1`。不要同时启用上游同名插件，以免两套客户端争抢同一冷启动入口。
-## 配置字段速查
+不要与上游同名插件同时启用。更新本地插件后请**完全退出再启动桌面端**，只刷新页面不能清除旧客户端模块。诊断见 [INSTALL.md](INSTALL.md)、[DESKTOP.md](DESKTOP.md)；预览亦可直接 `npm run preview`（或上游兼容的 `打开预览.cmd`）。
+
+## 配置示例
 
 ```jsonc
 {
   "enabled": true,
-  "voice": true,
-  "theme": "light",                     // 原版暖白默认；可切 dark
-  "accent": "#39c5bb",                  // 初音青；可自定义
-  "glitchA": "#ff4fa3", "glitchB": "#00a6c4",
-  "displayLang": "zh",                  // zh | en | ja（动画显示语言）
-  "voiceSource": "asset",               // asset=Miku RVC 母带 | tts=系统备用
-  "voicePlayback": "single",            // single | sequence | random
-  "voiceLanguage": "ja",                // single 使用：ja | en | zh
+  "mode": "session",
+  "theme": "dark",
+  "speed": 1.0,                    // 0.5–3.0，开场实时调后可用预览/设置保存
+  "requireInteraction": true,
+  "allowSkip": true,
+  "voice": true,                   // 唯一人声：随包 Miku RVC 母带
+  "voiceVolume": 0.9,
+  "voicePlayback": "single",       // single | sequence | random
+  "voiceLanguage": "ja",           // single 使用
   "voiceSequence": ["ja", "zh", "en", "ja", "zh", "en"],
   "voiceRandomSlots": ["ja", "zh", "en", "?", "?", "?"],
   "voicePool": ["ja", "en", "zh"],
-  "allowSkip": true,                    // 三连跳过仍受此开关约束
-  "requireInteraction": true,
-  "glass": false
+  "sound": true,                   // 非语音界面提示音与终幕氛围
+  "soundVolume": 0.6,              // 独立于 voiceVolume
+  "sfx": "audio",                  // audio=原版采样优先+合成兜底 | synth=纯合成
+  "displayLang": "zh",             // zh | en | ja，只影响画面文字
+  "identity": "JOYCE MOORE",
+  "identityId": "0087",
+  "accessLevel": "3",
+  "accent": "#39c5bb",
+  "glitchA": "#ff4fa3",
+  "glitchB": "#00a6c4"
 }
 ```
-`voiceSequence` 的六个槽位对应 `sequence` 的固定编排；在 `single` 下只看 `voiceLanguage`，在 `random` 下固定槽位忽略池并采用指定语言、`?` 从 `voicePool` 抽取。界面切换写回配置，随机模式实际抽中的序列按次记录，不把一次随机结果固化成以后每次的选择。原版身份、编号、权限等级、显示速度、语速、音高、音色、主题等设置继续兼容。
 
-## 源码地图、边界与测试
+配置存于 `~/.dsh/dsh-startup.json`（或 `$DSH_HOME/dsh-startup.json`）。Host 对枚举、数组长度、语种、颜色和数值区间做白名单归一化；语音素材路由只放行 18 个 Miku 固定名及 2 个原版界面音效名。字段细节见 [AUDIO-FIELDS.md](AUDIO-FIELDS.md)。
 
-- `lib/splash.js`：六幕状态机、三语 L10N、实时 DOM/SVG 准星、纯代码粒子/声呐/火花、三连跳过、RVC 播放与计划选择；无外部媒体库，无 `<video>`，无额外人物图。
-- `lib/splash.css`：原版暖白底板与鲸鱼、初音配色、8 组新增关键帧、按钮/文字/声波/无障碍 reduced-motion。
-- `lib/client.js`：设置界面与三语试听、Miku 声库选项与旧控件清理。
-- `lib/index.js`：Host 默认值、旧配色迁移、安全白名单、素材路由（读取 `lib/assets`）。
-- `lib/assets/`：恰好 18 条 `miku-ja-01.mp3` … `miku-zh-06.mp3` + 2 条原版界面音效；无视频、GIF、PNG 背景。
-- `docs/`：白皮书、机器可读清单、渲染截图；`test/`：回归与安全测试。
+## 架构与同步时钟
+
+| 文件 | 职责 |
+|---|---|
+| `lib/index.js` | Host 默认值、白名单校验、18+2 音频素材路由、HTTP 配置/完成接口 |
+| `lib/client.js` | DSH 设置页、Miku 语音编排预览、独立音效分组、试听 |
+| `lib/splash.js` | 六幕运行时：共享时钟、Web Audio、实时变速、界面音效合成/采样、首屏播放、长按/三连、终幕轨道、fail-open |
+| `lib/splash.css` | 初音青×绯红双主题、轨道与拖尾、响应式、reduced motion |
+| `lib/assets/` | 18 条 Miku RVC 母带 + 2 条原版界面提示采样；无视频素材 |
+| `preview/` | 零依赖本地服务器、调参台、设置面板镜像、钉扎素材加载真实运行时 |
+
+统一时基位于 `lib/splash.js` 的 `clock`：倍率修改后，时钟相位与当前语音位置对齐，后续预测使用同一倍率；终幕 `mikuBeat()` 只在 `clock.running` 时请求动画帧，暂停/硬跳/揭幕均停止，不会出现语音已停但圆环还空转，或语音在播而轨道停止。
+
+## 白屏修复说明
+
+旧流程中可能出现脚本未就绪即展示、样式表加载失败、初始化异常或后台节流久等。v7 的双侧护栏：
+
+1. Host 在样式 `onerror` 时不展示；运行时检查关键节点/方法存在后才启动。
+2. 初始化同步异常、Promise 拒绝、首段播放或推进超时统一 fail-open：停止音频/RAF、移除 `#dsh-startup-root`、解锁 `html/body`、派发 `dsh-startup:done`。
+3. 心跳看门狗可识别推进停滞；音频解码失败只影响该声源，不回退其他 TTS，也不阻断揭幕。
+4. 完成路径清理监听、定时器、AudioContext 与覆盖层。预览有独立错误状态；失败不会写真实设置。
+
+## 自测
+
 ```powershell
-npm test                 # 仅本地、离线、不改真实用户配置
-node test/smoke-miku.mjs # Miku 视觉/三连/声库/选项专项
+npm test                    # Host / 运行时 / 设置面板 / 预览服务器 / 桌面自举 / Miku 专项
+npm run preview             # 人工验收调参台；终端会打印 127.0.0.1 地址
+git status --short
 ```
 
-开发时另用真实 Chromium 对 18 条母带做 `decodeAudioData`、自然播完与逐幕端到端检查，对中文/英语/日语 UI、单语/自定义/随机模式、三连跳过与配置迁移做了回归。开发用的生成、编码与 QA 临时脚本不进入仓库或运行时。
+`npm test` 完全离线，不改真实 `~/.dsh` 配置，不访问 TTS。人工验收：
 
-## Credits & License
+1. 打开预览：右侧调参台应显示主题、倍率、界面语言、身份、Miku 语音、界面音效全部可编辑；切换主题/身份/界面语言后点「重新播放」应生效。
+2. 在语音播放时拖倍率、语音音量、界面音效音量：读数即时变化，不重启当前句；语音时长随倍率缩短/延长，轨道与字幕同步。
+3. 打开「设置面板预览」改倍率/主题/关闭 Miku 语音，保存并预览应立即重播；再取消应回滚未保存值；「恢复默认」应即时复位并重播。
+4. 在预览底部收起/纯净欣赏再展开：舞台恢复全宽；关闭静音按钮后语音静音；关闭界面音效后按键与终幕无声但 Miku 仍正常播报。
+5. 听按键轻点、确认双音、读数采样及终幕和弦；把界面音效切为 `synth` 后重播，提示与氛围仍由合成器提供。
+6. 第一幕界面显形即应开始首句；普通确认不抢断当前句，三连与长按约 2.5 秒可立即揭幕并止声。
+7. 系统开启减少动态效果后重开：装饰轨道与粒子隐藏，文字与语音仍可用。
 
-原始 dsh-startup-screen 的代码、版式与鲸鱼角色由原作者贡献，遵循仓库 MIT 许可；Miku Edition 的视觉、交互、语音选项及 RVC 母带由 fork 维护者添加。Hatsune Miku / 初音ミク及 RVC 社区模型涉及各自权利方；详见 [docs/VOICE.md](docs/VOICE.md)，如用于再分发请自行确认适用条款。
+工程回归包括真实 Chromium 无头 CDP、预览 HTTP 测试及静态契约；开发脚本不随插件运行。详细测试输出与提交记录见仓库历史。
