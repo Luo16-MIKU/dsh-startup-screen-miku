@@ -27,7 +27,7 @@ try {
   r = await get('/lib/splash.js');
   check('预览真实加载生产运行时即 lib/splash.js', r.status === 200 && r.body.includes('__DSH_STARTUP_API__') && r.body.includes('mikuTTS'));
   r = await get('/lib/splash.css');
-  check('预览真实加载生产样式即 lib/splash.css', r.status === 200 && r.body.includes('.dsu-orbit-field'));
+  check('预览真实加载生产样式即 lib/splash.css', r.status === 200 && r.body.includes('.dsu-reticle .dsu-ring-a'));
   r = await get('/dsh-startup/asset/sfx-tick.mp3');
   check('预览可读取原版按键提示采样 sfx-tick.mp3', r.status === 200 && r.type === 'audio/mpeg' && r.body.length > 1000);
   r = await get('/dsh-startup/asset/sfx-ticks-run.mp3');
@@ -57,7 +57,7 @@ try {
   check('窄屏兼容：停靠让位只在宽桌面启用，窄屏回落底部面板', css.includes('@media (min-width: 1180px)') && css.includes('@media (max-width: 900px)') && preview.includes("window.addEventListener('resize', syncDockLayout)"));
   check('收起/纯净欣赏/展开同步恢复舞台宽度', (preview.match(/syncDockLayout\(\);/g) || []).length >= 3 && preview.includes("addEventListener('resize', syncDockLayout)") && css.includes('.pv-console.pv-collapsed .pv-scroll'));
   check('预览不引用远程脚本或样式', !/https?:\/\//.test(preview + css + html) && !/<script[^>]+src="https?:/.test(html));
-  check('版本与预览测试已纳入 npm test', pkg.version === '1.7.0-miku.1' && pkg.scripts.test.includes('smoke-preview.mjs'));
+  check('版本与预览测试已纳入 npm test', pkg.version === '1.7.1-miku.1' && pkg.scripts.test.includes('smoke-preview.mjs'));
 } finally { await new Promise(resolve => server.close(resolve)); }
 console.log('\n============================\n  passed ' + pass + ' / failed ' + fail + '\n============================\n');
 process.exitCode = fail === 0 ? 0 : 1;

@@ -1918,138 +1918,13 @@
   .dsu-tempo { left: 32px; bottom: 118px; width: 204px; padding: 8px 10px 7px; }
 }
 
-/* 终幕圆环升级：原版两条弧保留；新加入 3D 透视错层轨道组、锥形渐隐拖尾、
-   相位交错的脉冲核与星点。仅 CSS transform/opacity/filter，不写 Canvas、不占 CPU rAF。 */
-.dsu-reticle { perspective: 900px; }
-.dsu-reticle > svg { position: relative; z-index: 3; }
-.dsu-ret-rot-a, .dsu-ret-rot-b { animation-play-state: paused; will-change: transform; }
-.dsu-reticle.dsu-in .dsu-ret-rot-a,
-.dsu-reticle.dsu-in .dsu-ret-rot-b { animation-play-state: running; }
-.dsu-ret-rot-a { animation-duration: 8.4s; animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
-.dsu-ret-rot-b { animation-duration: 5.2s; }
-
-.dsu-orbit-field {
-  position: absolute; inset: -12%; z-index: 1;
-  pointer-events: none; perspective: 900px; transform-style: preserve-3d;
-}
-.dsu-orbit-plane { position: absolute; border-radius: 50%; transform-style: preserve-3d; pointer-events: none; }
-/* 三层轨道各自倾斜；平面固定，弧和拖尾亮点绕平面法线旋转 */
-.dsu-orbit-a { inset: 5%; transform: rotateX(67deg) rotateY(-6deg) rotateZ(5deg); --orbit-dur: 10.6s; }
-.dsu-orbit-b { inset: 12%; transform: rotateX(63deg) rotateY(24deg) rotateZ(-20deg); --orbit-dur: 7.2s; }
-.dsu-orbit-c { inset: 1%; transform: rotateX(-60deg) rotateY(17deg) rotateZ(15deg); --orbit-dur: 15.8s; }
-.dsu-orbit-arc, .dsu-orbit-runner {
-  position: absolute; inset: 0; display: block; border-radius: 50%;
-  animation: dsu-orbit-spin var(--orbit-dur) linear infinite;
-  animation-play-state: paused; pointer-events: none;
-}
-.dsu-reticle.dsu-in .dsu-orbit-arc,
-.dsu-reticle.dsu-in .dsu-orbit-runner { animation-play-state: running; }
-.dsu-orbit-arc { will-change: transform; }
-.dsu-orbit-a .dsu-orbit-arc {
-  background: conic-gradient(from 0deg,
-    rgba(57, 197, 187, 0) 0deg, rgba(57, 197, 187, 0.05) 98deg,
-    rgba(57, 197, 187, 0.38) 228deg, rgba(57, 197, 187, 0.94) 316deg,
-    #9afff5 346deg, #f0fffd 357deg, rgba(255, 255, 255, 0) 360deg);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
-  filter: drop-shadow(0 0 6px rgba(57, 197, 187, 0.50));
-}
-.dsu-orbit-b .dsu-orbit-arc {
-  background: conic-gradient(from 0deg,
-    rgba(255, 79, 163, 0) 0deg, rgba(255, 79, 163, 0.07) 108deg,
-    rgba(255, 79, 163, 0.42) 230deg, rgba(255, 79, 163, 0.94) 322deg,
-    #ffa4d2 346deg, #fff0f8 357deg, rgba(255, 240, 248, 0) 360deg);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
-  filter: drop-shadow(0 0 6px rgba(255, 79, 163, 0.44));
-}
-.dsu-orbit-c .dsu-orbit-arc {
-  background: conic-gradient(from 0deg,
-    rgba(132, 124, 255, 0) 0deg, rgba(95, 225, 255, 0.06) 85deg,
-    rgba(80, 228, 235, 0.36) 195deg, rgba(154, 130, 255, 0.82) 290deg,
-    rgba(255, 139, 206, 0.96) 340deg, #fff2fb 357deg, rgba(255, 255, 255, 0) 360deg);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-  filter: drop-shadow(0 0 5px rgba(111, 221, 255, 0.42));
-}
-.dsu-orbit-b .dsu-orbit-arc, .dsu-orbit-b .dsu-orbit-runner { animation-direction: reverse; }
-.dsu-orbit-c .dsu-orbit-arc, .dsu-orbit-c .dsu-orbit-runner { animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
-.dsu-orbit-runner { will-change: transform; }
-.dsu-orbit-runner::before {
-  content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px;
-  margin: -4px 0 0 -4px; border-radius: 50%;
-}
-.dsu-orbit-a .dsu-orbit-runner::before {
-  background: #eefffd;
-  box-shadow: 0 0 4px #fff, 0 0 10px #6ffff1, 0 0 19px rgba(57, 197, 187, 0.8);
-}
-.dsu-orbit-b .dsu-orbit-runner::before {
-  width: 7px; height: 7px; margin-left: -3.5px; margin-top: -3.5px; background: #fff0f8;
-  box-shadow: 0 0 4px #fff, 0 0 10px #ff6eb5, 0 0 18px rgba(255, 79, 163, 0.8);
-}
-.dsu-orbit-c .dsu-orbit-runner::before {
-  width: 5px; height: 5px; margin-left: -2.5px; margin-top: -2.5px; background: #fff7fd;
-  box-shadow: 0 0 3px #fff, 0 0 9px #c9a2ff, 0 0 16px rgba(255, 139, 206, 0.72);
-}
-.dsu-dark .dsu-orbit-a .dsu-orbit-arc { filter: drop-shadow(0 0 8px rgba(57, 197, 187, 0.72)) drop-shadow(0 0 17px rgba(57, 197, 187, 0.22)); }
-.dsu-dark .dsu-orbit-b .dsu-orbit-arc { filter: drop-shadow(0 0 8px rgba(255, 79, 163, 0.68)) drop-shadow(0 0 16px rgba(255, 79, 163, 0.18)); }
-.dsu-dark .dsu-orbit-c .dsu-orbit-arc { filter: drop-shadow(0 0 8px rgba(130, 220, 255, 0.56)); }
-
-@keyframes dsu-orbit-spin {
-  0% { transform: rotateZ(0deg); }
-  100% { transform: rotateZ(360deg); }
-}
-.dsu-orbit-core {
-  position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1 / 1;
-  border-radius: 50%; pointer-events: none; will-change: transform, opacity;
-  background: radial-gradient(circle, rgba(var(--dsu-miku-rgb), 0.22) 0%, rgba(var(--dsu-miku-pink-rgb), 0.07) 39%, transparent 70%);
-  animation: dsu-orbit-breathe 2.8s ease-in-out infinite alternate;
-}
-.dsu-orbit-star {
-  position: absolute; display: block; width: 3px; height: 3px; border-radius: 50%;
-  background: #eafffc; pointer-events: none;
-  box-shadow: 0 0 5px rgba(var(--dsu-miku-rgb), 0.9), 0 0 11px rgba(var(--dsu-miku-rgb), 0.45);
-  animation: dsu-orbit-twinkle 2.6s ease-in-out infinite alternate;
-}
-.dsu-orbit-star:nth-of-type(1) { left: 16%; top: 35%; }
-.dsu-orbit-star:nth-of-type(2) { right: 14%; top: 24%; width: 4px; height: 4px; background: #ffe2f2; box-shadow: 0 0 6px rgba(255, 79, 163, 0.88), 0 0 13px rgba(255, 79, 163, 0.42); animation-duration: 3.2s; animation-delay: -1.2s; }
-.dsu-orbit-star:nth-of-type(3) { right: 21%; bottom: 15%; animation-delay: -0.8s; }
-.dsu-orbit-star:nth-of-type(4) { left: 17%; bottom: 20%; width: 4px; height: 4px; background: #f3e6ff; box-shadow: 0 0 6px rgba(182, 137, 255, 0.9); animation-duration: 3.7s; animation-delay: -2.1s; }
-.dsu-orbit-star:nth-of-type(5) { left: 6%; top: 57%; animation-duration: 2.1s; animation-delay: -0.5s; }
-.dsu-orbit-star:nth-of-type(6) { right: 5%; top: 57%; width: 4px; height: 4px; background: #ffe2f2; animation-duration: 2.9s; animation-delay: -1.7s; }
-.dsu-orbit-star:nth-of-type(7) { left: 42%; top: 8%; animation-duration: 3.4s; animation-delay: -1s; }
-.dsu-orbit-star:nth-of-type(8) { right: 34%; bottom: 5%; width: 4px; height: 4px; background: #eafffc; animation-duration: 2.4s; animation-delay: -0.2s; }
-/* 装饰层只在终幕 dsu-in 后转动；隐藏/前面的幕零动画开销。 */
-.dsu-orbit-core, .dsu-orbit-star { animation-play-state: paused; }
-.dsu-reticle.dsu-in .dsu-orbit-core, .dsu-reticle.dsu-in .dsu-orbit-star { animation-play-state: running; }
-@keyframes dsu-orbit-twinkle {
-  0% { opacity: 0.18; transform: scale(0.65); }
-  45% { opacity: 0.95; transform: scale(1.25); }
-  100% { opacity: 0.34; transform: scale(0.85); }
-}
-@keyframes dsu-orbit-breathe {
-  0% { transform: translate(-50%, -50%) scale(0.84); opacity: 0.50; }
-  100% { transform: translate(-50%, -50%) scale(1.18); opacity: 0.95; }
-}
-
-/* 减少动态效果：保留原版静态双弧配色，新 3D 轨道组不参与绘制、不占合成资源。 */
+/* 终幕准星只保留原版双弧：无外层 3D 轨道、无越界拖尾、无遮挡 HUD 的粒子。
+   外环 9s、内环 5.4s 反向，细线发光沿用 Miku 配色；语音与动画倍率由 WAAPI 同步。 */
 @media (prefers-reduced-motion: reduce) {
-  #dsh-startup-root .dsu-orbit-field { display: none; }
-  #dsh-startup-root .dsu-orbit-arc,
-  #dsh-startup-root .dsu-orbit-runner,
-  #dsh-startup-root .dsu-orbit-star,
-  #dsh-startup-root .dsu-orbit-core,
-  #dsh-startup-root .dsu-ret-rot-a,
-  #dsh-startup-root .dsu-ret-rot-b { animation: none !important; }
-  #dsh-startup-root .dsu-orbit-arc,
-  #dsh-startup-root .dsu-orbit-runner,
-  #dsh-startup-root .dsu-orbit-star,
-  #dsh-startup-root .dsu-orbit-core { will-change: auto; }
   #dsh-startup-root .dsu-voice.dsu-on i { animation: none; height: 100%; }
   #dsh-startup-root .dsu-tempo,
   #dsh-startup-root .dsu-tempo * { transition: none; }
 }
-
 
 /* ── Hold-to-skip：仅在按住时出现的充能条。2.5s 为墙钟，由 JS rAF 驱动。── */
 .dsu-btn.dsu-hold-ready { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -2110,7 +1985,6 @@
 }
 .dsu-dark .dsu-hold-fill { background: linear-gradient(90deg, #00a99d 0%, #2dd9cf 26%, #78fff3 56%, #ff72ba 100%); box-shadow: 0 0 12px rgba(57, 197, 187, 0.9), 0 0 20px rgba(255, 79, 163, 0.35); }
 .dsu-hold.dsu-done .dsu-hold-fill { background: #eafffd; box-shadow: 0 0 18px #b5fff8, 0 0 30px #ff6db8; }
-.dsu-reticle.dsu-orbit-demo .dsu-orbit-a { --orbit-speed-demo: 1; }
 @media (max-width: 900px), (max-height: 700px) {
   .dsu-hold { width: min(280px, 58vw); }
 }

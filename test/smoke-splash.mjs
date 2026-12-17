@@ -354,19 +354,19 @@ console.log('\n[8] 首屏开门：免白屏与失败即揭幕')
   check('clockTick 对同步 rAF 重入有保护', /var clockTicking = false/.test(src) && /if \(clockTicking\) return/.test(src))
   check('系统 reduced-motion 仅停装饰，不关语音', (() => {
     const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
-    const pos = css.indexOf('@media (prefers-reduced-motion: reduce)', css.lastIndexOf('@keyframes dsu-orbit'))
-    return pos > 0 && /\.dsu-orbit-field\s*\{[^}]*display:\s*none/.test(css.slice(pos))
+    const pos = css.indexOf('#dsh-startup-root .dsu-ret-rot-a')
+    return pos > 0 && /\.dsu-ret-rot-b\s*\{\s*animation:\s*none;/.test(css.slice(pos, pos + 180)) && /\.dsu-voice\.dsu-on i\s*\{\s*animation:\s*none;\s*height:\s*100%;/.test(css)
   })())
 }
 
-console.log('\n[9] 终幕轨道：3D、错峰、拖尾、星尘与减动降级')
+console.log('\n[9] 终幕双弧：克制、可读、同步与减动降级')
 {
   const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
   const src = fs.readFileSync(BUNDLE, 'utf8')
-  check('三层轨道 + 拖尾 runner + 核心 + 星尘', ['dsu-orbit-field', 'dsu-orbit-plane', 'dsu-orbit-arc', 'dsu-orbit-runner', 'dsu-orbit-core', 'dsu-orbit-star'].every(k => src.includes(k) && css.includes(k)))
-  check('轨道使用透视、preserve-3d、渐变发光与不同节拍', /perspective:/.test(css) && /transform-style:\s*preserve-3d/.test(css) && /@keyframes dsu-orbit-spin/.test(css) && /@keyframes dsu-orbit-breathe/.test(css) && /prefers-reduced-motion:\s*reduce/.test(css))
-  check('轨道运行速率 = 时基倍率（WAAPI）', /a\.updatePlaybackRate\(C\.speed\)/.test(src))
-  check('reduced-motion 隐藏装饰并用 animation-play-state: paused', /\.dsu-orbit-field\s*\{[^}]*display:\s*none/.test(css) && /animation-play-state:\s*paused/.test(css))
+  check('3D 外挂轨道/拖尾/星尘已删除，运行时不创建装饰 field', !src.includes('dsu-orbit') && !css.includes('dsu-orbit') && ['dsu-ret-rot-a', 'dsu-ret-rot-b', 'dsu-ring-a', 'dsu-ring-b', 'dsu-dot-a', 'dsu-dot-b'].every(k => src.includes(k) || css.includes(k)))
+  check('原版双弧保持线性反向错速与细线渐变柔光，无透视扩张越界', /animation: dsu-spin 9s linear infinite/.test(css) && /animation: dsu-spin 5\.4s linear infinite reverse/.test(css) && /stroke: var\(--dsu-miku-ring\)/.test(css) && /stroke: var\(--dsu-miku-pink\)/.test(css) && css.includes('drop-shadow') && !css.includes('perspective:'))
+  check('终幕旋转速率仍等于统一时基倍率（WAAPI）', /a\.updatePlaybackRate\(C\.speed\)/.test(src))
+  check('reduced-motion 停止双弧并保留静态准星；声纹和倍率控件也不做装饰动画', /\.dsu-ret-rot-b\s*\{\s*animation:\s*none;/.test(css) && /\.dsu-voice\.dsu-on i \{ animation: none; height: 100%; \}/.test(css) && /\.dsu-tempo[\s\S]{0,80}\.dsu-tempo \* \{ transition: none; \}/.test(css))
 }
 
 console.log('\n[10] 交互通道：三连击与长按硬跳过，不拖淡出')

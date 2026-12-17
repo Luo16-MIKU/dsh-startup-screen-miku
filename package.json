@@ -1,6 +1,6 @@
 {
   "name": "dsh-startup-screen",
-  "version": "1.7.0-miku.1",
+  "version": "1.7.1-miku.1",
   "description": "dsh-startup-screen Miku Edition：六幕可交互开机动画，初音未来青绿×绯红界面、声纹与终幕多层3D轨道。语音仅播放内置18条 mikuTTS 三语 RVC 母带；另有独立的原版界面提示音与引擎氛围合成音效。支持 0.5×–3.0× 实时同步变速、首屏即开口、长按/三连跳过，以及可实时调参的本地预览工作台。",
   "keywords": [
     "dsh",
