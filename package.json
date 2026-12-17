@@ -58,12 +58,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Luo16-MIKU/dsh-startup-screen.git"
+    "url": "git+https://github.com/Luo16-MIKU/dsh-startup-screen-miku.git"
   },
   "bugs": {
-    "url": "https://github.com/Luo16-MIKU/dsh-startup-screen/issues"
+    "url": "https://github.com/Luo16-MIKU/dsh-startup-screen-miku/issues"
   },
-  "homepage": "https://github.com/Luo16-MIKU/dsh-startup-screen#readme",
+  "homepage": "https://github.com/Luo16-MIKU/dsh-startup-screen-miku#readme",
   "engines": {
     "node": ">=20"
   },

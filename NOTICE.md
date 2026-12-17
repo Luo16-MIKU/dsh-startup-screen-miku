@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 上游 | [dsh-startup-screen](https://github.com/6shenhonghong9/dsh-startup-screen) | 沈宏宏（LeeRolling） | 六幕开机流程与交互结构、暖白 / 暗夜档案底板、鲸鱼线稿与准星排版、设置页与 Host 路由骨架、fail-open 防护思路 |
 | Fork 阶段 | [Luo16-MIKU/dsh-startup-screen](https://github.com/Luo16-MIKU/dsh-startup-screen) | 三九感冒绫（Luo16-MIKU） | 自上游提交 `872ae01` 起加入初音未来主题、Miku RVC 语音、同步变速、独立界面音效、全息黑胶终幕与预览工作台，演进至 `1.9.0-miku.1` |
-| 本插件 | **dsh-startup-screen-miku** | 三九感冒绫（Luo16-MIKU） | 在 Miku Edition 基础上整理为独立插件：独立包名 / 插件 id / 路由 / 配置 / 运行时命名空间，首个独立版本 `1.0.0` |
+| 本插件 | **[dsh-startup-screen-miku](https://github.com/Luo16-MIKU/dsh-startup-screen-miku)** | 三九感冒绫（Luo16-MIKU） | 在 Miku Edition 基础上整理为独立插件：独立包名 / 插件 id / 路由 / 配置 / 运行时命名空间，首个独立版本 `1.0.0` |
 
 git 历史完整保留上游与 fork 阶段提交。
 
@@ -35,4 +35,4 @@ Miku Edition 重写 / 扩展部分：初音青 × 绯红双主题（`#39c5bb` / 
 - 界面采样 `sfx-tick.mp3`、`sfx-ticks-run.mp3` 来自上游项目；其余界面音效与终幕旋律由运行时 Web Audio 合成，不落盘。
 - `docs/screenshots/` 截图仅用于展示本插件界面。
 
-问题请反馈到本插件维护者（Luo16-MIKU）的仓库，而非上游 `dsh-startup-screen` issue 区。
+问题请反馈到本插件维护者（Luo16-MIKU）的 [独立仓库 issue 区](https://github.com/Luo16-MIKU/dsh-startup-screen-miku/issues)，而非上游 `dsh-startup-screen` issue 区。

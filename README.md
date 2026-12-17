@@ -27,7 +27,7 @@
 要求 Node.js ≥ 20（用于测试与预览；运行时由 DSH 提供环境）。插件未发布 npm 包，使用本地链接安装：
 
 ```powershell
-git clone https://github.com/Luo16-MIKU/dsh-startup-screen.git dsh-startup-screen-miku
+git clone https://github.com/Luo16-MIKU/dsh-startup-screen-miku.git dsh-startup-screen-miku
 # dsh 不在 PATH 时改用 DeepSeek Harness 自带 CLI；桌面端建议先完全退出
 dsh plugin --profile desktop add link:<仓库绝对路径>\dsh-startup-screen-miku
 # web profile 把 desktop 换成 web
