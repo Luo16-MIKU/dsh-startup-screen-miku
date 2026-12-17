@@ -2140,62 +2140,162 @@
   from { filter: drop-shadow(0 0 2px rgba(var(--dsu-miku-rgb), 0.12)); }
   to { filter: drop-shadow(0 0 8px rgba(var(--dsu-miku-rgb), 0.52)) drop-shadow(0 0 19px rgba(var(--dsu-miku-pink-rgb), 0.19)); }
 }
-/* ⑦ 终幕准星：仍是同一套外青内粉双弧，只在 r62–r172 的准星真空里加仪表层。
-   · r122 双马尾光迹：两条圆头短弧反向巡游，永不越出外环半径。
-   · r136 数据梳环 / r158 刻度盘：刻度与细弧反向旋转，形成设备在工作的读感。
-   · r91 微分环 / r76 呼吸环：位于弧心后方，细如发丝，不遮标题。
-   · 环内上 / 下弦直接写 01 / 39 / VOCAL SYNTH，全部是纯 SVG 文字。 */
+/* ⑦ 终幕全息黑胶
+   最后几圈不再是空的旋转弧线，而是一张由 SVG / CSS 现场绘制的唱片：
+   · 密纹沟槽 r67–r146：每 2.55 单位一道真实同心纹，三种线宽交替；
+   · 径向染色的黑胶盘面：左上角光源渐变、边缘压暗、半透明糖青质感；
+   · 会转的唱标 r64：渐变纸标、青色 / 莓粉彩色弧、细孔环与中心轴孔；
+   · 全息掠光：固定高光叠在旋转的纹路上，呈现黑胶才有的反光流动感；
+   · 保留原版外青内粉双弧、准星、四色锚点与上方 HUD；不加入任何越界碎屑。 */
+.dsu-reticle {
+  --dsu-vinyl-disc-s0: #ffffff;
+  --dsu-vinyl-disc-s1: #e0f7f0;
+  --dsu-vinyl-disc-s2: #c4ebe4;
+  --dsu-vinyl-disc-s3: #a5d9d2;
+  --dsu-vinyl-disc-s4: #71bcb6;
+  --dsu-vinyl-label-s0: #fffcf4;
+  --dsu-vinyl-label-s1: #fff2f1;
+  --dsu-vinyl-label-s2: #e5f6ef;
+  --dsu-vinyl-label-s3: #c5eae3;
+  --dsu-vinyl-edge: rgba(0, 103, 100, 0.42);
+  --dsu-vinyl-rim: rgba(0, 115, 111, 0.56);
+  --dsu-vinyl-label-edge: rgba(0, 108, 105, 0.56);
+  --dsu-vinyl-groove: #075c5d;
+  --dsu-vinyl-code: rgba(5, 102, 104, 0.42);
+  --dsu-vinyl-spindle: #075b5d;
+  --dsu-vinyl-spindle-ring: rgba(255, 255, 255, 0.74);
+  --dsu-vinyl-gloss-opacity: 0.50;
+  --dsu-vinyl-glow-opacity: 0.15;
+  --dsu-vinyl-arc-a: #00a89d;
+  --dsu-vinyl-arc-b: #ee3a91;
+}
+.dsu-dark .dsu-reticle {
+  --dsu-vinyl-disc-s0: #1b4648;
+  --dsu-vinyl-disc-s1: #0e2e31;
+  --dsu-vinyl-disc-s2: #091c1f;
+  --dsu-vinyl-disc-s3: #050e11;
+  --dsu-vinyl-disc-s4: #0c2427;
+  --dsu-vinyl-label-s0: #0b2529;
+  --dsu-vinyl-label-s1: #0d3538;
+  --dsu-vinyl-label-s2: #10494a;
+  --dsu-vinyl-label-s3: #1a6261;
+  --dsu-vinyl-edge: rgba(117, 240, 228, 0.54);
+  --dsu-vinyl-rim: rgba(143, 250, 238, 0.50);
+  --dsu-vinyl-label-edge: rgba(119, 240, 227, 0.62);
+  --dsu-vinyl-groove: #a9fff4;
+  --dsu-vinyl-code: rgba(132, 243, 227, 0.62);
+  --dsu-vinyl-spindle: #020a0c;
+  --dsu-vinyl-spindle-ring: rgba(207, 255, 248, 0.86);
+  --dsu-vinyl-gloss-opacity: 0.66;
+  --dsu-vinyl-glow-opacity: 0.22;
+  --dsu-vinyl-arc-a: #39f2df;
+  --dsu-vinyl-arc-b: #ff5eae;
+}
+.dsu-vinyl-disc-s0 { stop-color: var(--dsu-vinyl-disc-s0); }
+.dsu-vinyl-disc-s1 { stop-color: var(--dsu-vinyl-disc-s1); }
+.dsu-vinyl-disc-s2 { stop-color: var(--dsu-vinyl-disc-s2); }
+.dsu-vinyl-disc-s3 { stop-color: var(--dsu-vinyl-disc-s3); }
+.dsu-vinyl-disc-s4 { stop-color: var(--dsu-vinyl-disc-s4); }
+.dsu-vinyl-label-s0 { stop-color: var(--dsu-vinyl-label-s0); }
+.dsu-vinyl-label-s1 { stop-color: var(--dsu-vinyl-label-s1); }
+.dsu-vinyl-label-s2 { stop-color: var(--dsu-vinyl-label-s2); }
+.dsu-vinyl-label-s3 { stop-color: var(--dsu-vinyl-label-s3); }
+
+/* 唱片整体绕轴孔正转。8.4 秒一圈：既有黑胶的稳，又能看清彩标在走。 */
+.dsu-tech-vinyl {
+  transform-origin: 50% 50%;
+  animation: dsu-tech-spin 8.4s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(var(--dsu-miku-rgb), var(--dsu-vinyl-glow-opacity)));
+  will-change: transform;
+}
+.dsu-vinyl-disc { fill: url(#dsu-vinyl-disc-grad); stroke: var(--dsu-vinyl-edge); stroke-width: 1.05; }
+.dsu-vinyl-groove { fill: none; stroke: var(--dsu-vinyl-groove); stroke-width: 0.46; opacity: 0.34; }
+.dsu-vinyl-groove-hi { stroke-width: 0.74; opacity: 0.64; }
+.dsu-vinyl-groove-soft { stroke-width: 0.36; opacity: 0.20; }
+.dsu-dark .dsu-vinyl-groove { opacity: 0.20; }
+.dsu-dark .dsu-vinyl-groove-hi { opacity: 0.44; }
+.dsu-dark .dsu-vinyl-groove-soft { opacity: 0.11; }
+.dsu-vinyl-label { fill: url(#dsu-vinyl-label-grad); stroke: var(--dsu-vinyl-label-edge); stroke-width: 1.35; }
+.dsu-vinyl-label-rim { fill: none; stroke: var(--dsu-vinyl-label-edge); stroke-width: 0.72; stroke-dasharray: 1.1 3.25; opacity: 0.72; }
+.dsu-vinyl-label-arc { fill: none; stroke-width: 2.35; stroke-linecap: round; }
+.dsu-vinyl-label-arc-a { stroke: var(--dsu-vinyl-arc-a); stroke-dasharray: 88 257.58; stroke-dashoffset: -14; }
+.dsu-vinyl-label-arc-b { stroke: var(--dsu-vinyl-arc-b); stroke-dasharray: 57 288.58; stroke-dashoffset: -184; }
+.dsu-dark .dsu-vinyl-label-arc-a { filter: drop-shadow(0 0 1.8px rgba(var(--dsu-miku-rgb), 0.78)); }
+.dsu-dark .dsu-vinyl-label-arc-b { filter: drop-shadow(0 0 1.8px rgba(var(--dsu-miku-pink-rgb), 0.76)); }
+.dsu-vinyl-label-fine { fill: none; stroke: var(--dsu-vinyl-code); stroke-width: 0.55; stroke-dasharray: 0.1 4.2; stroke-linecap: round; opacity: 0.72; }
+.dsu-vinyl-label-code { fill: none; stroke: var(--dsu-vinyl-code); stroke-width: 0.78; stroke-dasharray: 18 4 3 4 31 5 2 4; opacity: 0.66; }
+.dsu-dark .dsu-vinyl-label-code { stroke: var(--dsu-vinyl-arc-a); opacity: 0.44; }
+.dsu-vinyl-spindle-ring { fill: none; stroke: var(--dsu-vinyl-spindle-ring); stroke-width: 1.45; opacity: 0.88; }
+.dsu-vinyl-spindle { fill: var(--dsu-vinyl-spindle); stroke: var(--dsu-vinyl-label-edge); stroke-width: 0.9; }
+.dsu-dark .dsu-vinyl-spindle { filter: drop-shadow(0 0 1.8px rgba(var(--dsu-miku-rgb), 0.62)); }
+
+/* 固定高光 + 柔光罩：掠光不必转，底下的密纹在转，反光就会沿唱片滑过。
+   mask 收在盘面半径内，中心留给标题与准星，绝不压字。 */
 .dsu-reticle::before {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 2;
   border-radius: 50%;
   pointer-events: none;
-  background: conic-gradient(from 0deg,
-    rgba(var(--dsu-miku-rgb), 0) 0deg,
-    rgba(var(--dsu-miku-rgb), 0) 274deg,
-    rgba(var(--dsu-miku-rgb), 0.045) 306deg,
-    rgba(var(--dsu-miku-rgb), 0.23) 345deg,
-    rgba(var(--dsu-miku-pink-rgb), 0.17) 356deg,
-    rgba(var(--dsu-miku-pink-rgb), 0) 360deg);
-  -webkit-mask-image: radial-gradient(closest-side, transparent 0 47.4%, #000 49.2% 73.4%, transparent 75.2%);
-  mask-image: radial-gradient(closest-side, transparent 0 47.4%, #000 49.2% 73.4%, transparent 75.2%);
-  animation: dsu-tech-spin 4.8s linear infinite;
-  will-change: transform;
+  background:
+    conic-gradient(from 214deg at 50% 50%,
+      rgba(255, 255, 255, 0) 0deg,
+      rgba(255, 255, 255, 0) 19deg,
+      rgba(var(--dsu-miku-rgb), 0.10) 32deg,
+      rgba(255, 255, 255, 0.52) 47deg,
+      rgba(var(--dsu-miku-pink-rgb), 0.16) 59deg,
+      rgba(var(--dsu-miku-rgb), 0.03) 73deg,
+      rgba(255, 255, 255, 0) 86deg,
+      rgba(255, 255, 255, 0) 141deg,
+      rgba(var(--dsu-miku-rgb), 0.05) 160deg,
+      rgba(255, 255, 255, 0.28) 178deg,
+      rgba(var(--dsu-miku-pink-rgb), 0.10) 192deg,
+      rgba(var(--dsu-miku-rgb), 0.03) 204deg,
+      rgba(255, 255, 255, 0) 218deg,
+      rgba(255, 255, 255, 0) 360deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 0 31.5%, rgba(0, 0, 0, 0.32) 36%, #000 43% 70.8%, transparent 73.5%);
+  mask-image: radial-gradient(closest-side, transparent 0 31.5%, rgba(0, 0, 0, 0.32) 36%, #000 43% 70.8%, transparent 73.5%);
+  opacity: var(--dsu-vinyl-gloss-opacity);
+  animation: dsu-vinyl-gloss 5.6s ease-in-out infinite alternate;
+  will-change: opacity;
 }
-.dsu-dark .dsu-reticle::before { opacity: 0.92; }
-.dsu-tech-ticks { color: var(--dsu-miku-ring); opacity: 0.52; transform-origin: 50% 50%; animation: dsu-tech-spin 56s linear infinite; }
-.dsu-dark .dsu-tech-ticks { color: var(--dsu-miku); opacity: 0.64; }
-.dsu-tech-tick { stroke: currentColor; stroke-width: 0.72; opacity: 0.54; }
-.dsu-tech-major { stroke-width: 1.25; opacity: 0.96; }
-.dsu-tech-halo { fill: none; stroke: var(--dsu-miku-ring); stroke-width: 0.85; stroke-dasharray: 0.8 4.8; opacity: 0.62; transform-origin: 50% 50%; animation: dsu-tech-spin 76s linear infinite reverse; }
-.dsu-dark .dsu-tech-halo { stroke: var(--dsu-miku); opacity: 0.50; }
-.dsu-tech-data { fill: none; stroke: var(--dsu-miku-hot); stroke-width: 1.15; stroke-dasharray: 1.4 5 12 5; stroke-linecap: round; opacity: 0.56; transform-origin: 50% 50%; animation: dsu-tech-spin 24s linear infinite reverse; }
-.dsu-dark .dsu-tech-data { stroke: var(--dsu-miku-pink); opacity: 0.58; }.dsu-tech-tail { fill: none; stroke-linecap: round; transform-origin: 50% 50%; }
-.dsu-tech-tail-a { stroke: var(--dsu-miku-ring); stroke-width: 2.7; opacity: 0.72; stroke-dasharray: 62 704.55; animation: dsu-tech-tail-cw 9.8s linear infinite; filter: drop-shadow(0 0 1.5px rgba(var(--dsu-miku-rgb), 0.36)); }
-.dsu-tech-tail-b { stroke: var(--dsu-miku-hot); stroke-width: 2.05; opacity: 0.62; stroke-dasharray: 49 717.55; animation: dsu-tech-tail-ccw 12.4s linear infinite; filter: drop-shadow(0 0 1.4px rgba(var(--dsu-miku-pink-rgb), 0.34)); }
-.dsu-dark .dsu-tech-tail-a { stroke: var(--dsu-miku); opacity: 0.94; filter: drop-shadow(0 0 2.8px rgba(var(--dsu-miku-rgb), 0.78)); }
-.dsu-dark .dsu-tech-tail-b { stroke: var(--dsu-miku-pink); opacity: 0.88; filter: drop-shadow(0 0 2.5px rgba(var(--dsu-miku-pink-rgb), 0.68)); }
-@keyframes dsu-tech-tail-cw { from { transform: rotate(-36deg); } to { transform: rotate(324deg); } }
-@keyframes dsu-tech-tail-ccw { from { transform: rotate(146deg); } to { transform: rotate(-214deg); } }
+@keyframes dsu-vinyl-gloss {
+  from { opacity: calc(var(--dsu-vinyl-gloss-opacity) * 0.72); }
+  to { opacity: var(--dsu-vinyl-gloss-opacity); }
+}
 
-/* 藏在弧心后的两枚细环：一动一静，只做深度的注脚。 */
-.dsu-tech-micro { fill: none; stroke: var(--dsu-miku-ring); stroke-width: 0.8; stroke-dasharray: 1.2 4.6; opacity: 0.48; transform-origin: 50% 50%; animation: dsu-tech-spin 19s linear infinite; }
+/* 外圈 HUD 留在盘缘：刻度、轻量数据梳与上下弦文字均沿用代码生成的 SVG。 */
+.dsu-tech-ticks { color: var(--dsu-miku-ring); opacity: 0.56; transform-origin: 50% 50%; animation: dsu-tech-spin 56s linear infinite; }
+.dsu-dark .dsu-tech-ticks { color: var(--dsu-miku); opacity: 0.72; }
+.dsu-tech-tick { stroke: currentColor; stroke-width: 0.82; opacity: 0.60; }
+.dsu-tech-major { stroke-width: 1.36; opacity: 0.98; }
+.dsu-tech-halo { fill: none; stroke: var(--dsu-miku-ring); stroke-width: 0.85; stroke-dasharray: 0.8 4.8; opacity: 0.62; transform-origin: 50% 50%; animation: dsu-tech-spin 76s linear infinite reverse; }
+.dsu-dark .dsu-tech-halo { stroke: var(--dsu-miku); opacity: 0.52; }
+.dsu-tech-data { fill: none; stroke: var(--dsu-miku-hot); stroke-width: 1.15; stroke-dasharray: 1.4 5 12 5; stroke-linecap: round; opacity: 0.56; transform-origin: 50% 50%; animation: dsu-tech-spin 24s linear infinite reverse; }
+.dsu-dark .dsu-tech-data { stroke: var(--dsu-miku-pink); opacity: 0.60; }
+
+/* r122 的两条彩色唱纹和 r91 的微孔环，印刷在盘面上与唱片同角速度旋转。 */
+.dsu-tech-tail { fill: none; stroke-linecap: round; transform-origin: 50% 50%; animation: dsu-tech-spin 8.4s linear infinite; }
+.dsu-tech-tail-a { stroke: var(--dsu-vinyl-arc-a); stroke-width: 2.3; opacity: 0.68; stroke-dasharray: 82 684.55; stroke-dashoffset: -19; filter: drop-shadow(0 0 1px rgba(var(--dsu-miku-rgb), 0.34)); }
+.dsu-tech-tail-b { stroke: var(--dsu-vinyl-arc-b); stroke-width: 1.9; opacity: 0.61; stroke-dasharray: 51 715.55; stroke-dashoffset: -213; filter: drop-shadow(0 0 1px rgba(var(--dsu-miku-pink-rgb), 0.30)); }
+.dsu-dark .dsu-tech-tail-a { filter: drop-shadow(0 0 1.5px rgba(var(--dsu-miku-rgb), 0.60)); }
+.dsu-dark .dsu-tech-tail-b { filter: drop-shadow(0 0 1.4px rgba(var(--dsu-miku-pink-rgb), 0.50)); }
+.dsu-tech-micro { fill: none; stroke: var(--dsu-miku-ring); stroke-width: 0.72; stroke-dasharray: 1.2 4.6; opacity: 0.46; transform-origin: 50% 50%; animation: dsu-tech-spin 8.4s linear infinite; }
 .dsu-tech-pulse { fill: none; stroke: var(--dsu-miku-hot); stroke-width: 0.72; opacity: 0.19; transform-origin: 50% 50%; animation: dsu-tech-breathe 2.8s ease-in-out infinite alternate; }
-.dsu-dark .dsu-tech-micro { stroke: var(--dsu-miku); opacity: 0.58; }
-.dsu-dark .dsu-tech-pulse { stroke: var(--dsu-miku-pink); opacity: 0.30; }
+.dsu-dark .dsu-tech-micro { stroke: var(--dsu-miku); opacity: 0.52; }
+.dsu-dark .dsu-tech-pulse { stroke: var(--dsu-miku-pink); opacity: 0.28; }
 @keyframes dsu-tech-breathe {
   from { opacity: 0.12; transform: scale(0.94); }
   to { opacity: 0.44; transform: scale(1.055); }
 }
 @keyframes dsu-tech-spin { to { transform: rotate(360deg); } }
-.dsu-tech-label { fill: var(--dsu-miku-ring); font: 500 6.2px/1 "Consolas", "SFMono-Regular", monospace; letter-spacing: 1.35px; opacity: 0.62; }
-.dsu-tech-label-pink { fill: var(--dsu-miku-hot); opacity: 0.64; }
-.dsu-dark .dsu-tech-label { fill: #a8f7ee; opacity: 0.68; }
-.dsu-dark .dsu-tech-label-pink { fill: #ff9dd0; opacity: 0.66; }
+.dsu-tech-label { fill: var(--dsu-miku-ring); font: 600 6.2px/1 "Consolas", "SFMono-Regular", monospace; letter-spacing: 1.35px; opacity: 0.68; }
+.dsu-tech-label-pink { fill: var(--dsu-miku-hot); opacity: 0.68; }
+.dsu-dark .dsu-tech-label { fill: #a8f7ee; opacity: 0.78; }
+.dsu-dark .dsu-tech-label-pink { fill: #ff9dd0; opacity: 0.78; }
 
-/* ⑧ 减少动态：所有新增装饰静止为一张低对比 HUD 图。保留静态双弧、准星与色相，
-   不保留任何持续位移、旋转、扫光、呼吸或闪烁。 */
+/* ⑧ 减少动态：唱片保留静态沟槽、染标与柔光的一帧，不旋转、不扫光、不呼吸。 */
 @media (prefers-reduced-motion: reduce) {
   .dsu-plate::before { animation: none; opacity: 0.30; }
   .dsu-black-inner::before { animation: none; opacity: 0.32; }
@@ -2204,9 +2304,10 @@
   .dsu-dark.dsu-miku-live .dsu-status-zh { text-shadow: none; }
   .dsu-welcome.dsu-in .dsu-w2 { animation: none; }
   .dsu-welcome.dsu-in .dsu-w3 svg { animation: none; filter: none; }
-  .dsu-reticle::before { animation: none !important; opacity: 0 !important; }
-  .dsu-tech-ticks, .dsu-tech-halo, .dsu-tech-data, .dsu-tech-tail,
+  .dsu-reticle::before { animation: none !important; opacity: 0.42 !important; }
+  .dsu-tech-vinyl, .dsu-tech-ticks, .dsu-tech-halo, .dsu-tech-data, .dsu-tech-tail,
   .dsu-tech-micro, .dsu-tech-pulse { animation: none !important; }
+  .dsu-tech-vinyl { filter: none; }
   .dsu-tech-pulse { opacity: 0.16 !important; transform: none !important; }
   .dsu-tech-ticks, .dsu-tech-halo, .dsu-tech-data { opacity: 0.30; }
   .dsu-tech-tail-a, .dsu-tech-tail-b { opacity: 0.38; filter: none; }
