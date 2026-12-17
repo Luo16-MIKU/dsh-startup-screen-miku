@@ -1,6 +1,6 @@
 # Miku TTS 语音与界面音效白皮书
 
-适用版本：`1.7.1-miku.1`
+适用版本：`1.8.0-miku.1`
 
 ## 1. 语音唯一来源：Miku；界面氛围单独成层
 
@@ -66,7 +66,7 @@ Get-ChildItem lib/assets/miku-*.mp3 | ForEach-Object {
 - **唯一入口**：运行时只由 `voice.line(lang,cue)` 加载 `/dsh-startup/asset/miku-${lang}-0${cue}.mp3`，固定名与白名单有源码对照测试。设置页试听共用互斥播放器，切歌不会叠音。
 - **首屏起播**：开场根节点显形后，`run()` 不等用户确认就先触发第一句；`AudioContext` 创建时请求 `interactive` 延迟，首次合法手势会自动 `resume`。预加载未结束则解码完成立即播。等待用户期间第一句可以先播完；普通确认遇到仍在播的当前句，会等它自然收尾后再进入下一幕，不重启这一句。
 - **同倍率不断音**：`speed` 范围 `0.5–3.0`，默认 `1.0`。滑块 `input` 实时更新并保存；档位按钮为 `0.5× / 1× / 1.5× / 2× / 3×`。播放器写同一个 `AudioBufferSourceNode.playbackRate` 的 `AudioParam`，不重建节点；原生重采样会使音高随速度变化，不做独立变调或时间拉伸，也不引入第二种声音。
-- **时钟**：开场状态机、CSS 扫光/声呐/声纹/进度条与终幕双弧的播放速率、暂停状态都由 `C.speed` 换算；终幕沿用原版外圈 9s、内圈 5.4s 反向旋转的 SVG 双弧，通过 Web Animations `updatePlaybackRate()` 与语音倍率同步，不再使用额外的 rAF 轨道或粒子层。浏览器输出缓冲固有延迟无法由脚本消除，验收目标是无明显音画漂移。
+- **时钟**：开场状态机、CSS 扫光/声呐/声纹/进度条与全息准星的播放速率、暂停状态都由 `C.speed` 换算；终幕保留外圈 9s、内圈 5.4s 反向旋转的主弧，并在半径内叠加刻度盘、数据梳环、双色相位光迹与呼吸微环，通过 Web Animations `updatePlaybackRate()` 与语音倍率同步。新仪表层是声明式 SVG / CSS，不使用 Canvas、WebGL 或额外 rAF。浏览器输出缓冲固有延迟无法由脚本消除，验收目标是无明显音画漂移。
 
 - **结束**：自动幕等待台词播完且达到最短停留再继续；普通确认不打断当前台词，只推进到下一幕并等它自然收句。硬跳过立即 `stop()` 并拒绝后续调度。`allowSkip:false` 同时禁用三连、长按与右上角跳过。
 - **快捷键**：可确认的两幕中，`Enter` / `Space` 在 1.2 秒内连按 3 次硬跳过；按住 `Enter` / `Space` / 主按钮约 2.5 秒也硬跳过，`HOLD TO SKIP` 进度用未缩放的真实时间。普通单击只确认当前步。
@@ -80,7 +80,7 @@ Get-ChildItem lib/assets/miku-*.mp3 | ForEach-Object {
 | 确认 / 按键提交 | `sfx-tick.mp3` 更亮触发（约 0.86），采样缺失时双音兜底 | 1046.5 Hz + 1568 Hz 三角双音 |
 | 读数节点 / 自动推进读数 | `sfx-ticks-run.mp3` 连续读数采样（约 0.5） | 五连方波短脉冲 |
 | 步骤转场 | `sfx-tick.mp3` 低增益触发 | 880 Hz + 1320 Hz 正弦双音 |
-| 转场气流、上升、终幕和弦 | 原版采样或缺失时 Web Audio 混合 | 纯 Web Audio 合成 |
+| 转场气流、上升、终幕原创「初音・破晓」合成旋律 | 原版采样或缺失时 Web Audio 混合 | 纯 Web Audio 合成 |
 
 - 启用条件：`sound:true` 且对应音量非零、AudioContext 可运行；与 `voice` 独立。关闭语音不会关闭音效，反之亦然。
 - 音量：`voiceVolume` 默认 0.9，`soundVolume` 默认 0.6；设置页与预览调参台均独立可调。已运行中的 `setSfxVolume` 只调整界面音效增益，不改语音。
@@ -89,4 +89,4 @@ Get-ChildItem lib/assets/miku-*.mp3 | ForEach-Object {
 
 ## 6. 白屏与诊断
 
-运行时启动前检查样式是否就绪；同步异常、初始化 Promise 被拒、推进超时等走统一 fail-open：停止音频与 RAF、移除启动根节点、解锁滚动恢复宿主界面并派发 `dsh-startup:done`。Host 在启动脚本错误时立即清理并恢复页面。可在浏览器控制台筛选 `[dsh-startup]` 诊断；若无启动层，先确认插件版本 `1.7.1-miku.1`、仅启用本 fork 并无旧同名插件冲突。
+运行时启动前检查样式是否就绪；同步异常、初始化 Promise 被拒、推进超时等走统一 fail-open：停止音频与 RAF、移除启动根节点、解锁滚动恢复宿主界面并派发 `dsh-startup:done`。Host 在启动脚本错误时立即清理并恢复页面。可在浏览器控制台筛选 `[dsh-startup]` 诊断；若无启动层，先确认插件版本 `1.8.0-miku.1`、仅启用本 fork 并无旧同名插件冲突。

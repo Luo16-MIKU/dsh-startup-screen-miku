@@ -1,6 +1,6 @@
 # 音频 / 速度 / 预览字段参考
 
-适用版本：`1.7.1-miku.1`。实时预览调参台、设置面板镜像、Host 白名单与运行时消费字段对齐；`npm test` 中的 `smoke-preview` 守护预览草稿覆盖全部 25 个运行时字段。
+适用版本：`1.8.0-miku.1`。实时预览调参台、设置面板镜像、Host 白名单与运行时消费字段对齐；`npm test` 中的 `smoke-preview` 守护预览草稿覆盖全部 25 个运行时字段。
 
 ## 语音与界面音效（独立）
 
@@ -17,7 +17,7 @@
 | `soundVolume` | `0.0–1.0` | `0.6` | 界面音效独立增益；运行时可调，不影响语音音量 |
 | `sfx` | `"audio"` / `"synth"` | `"audio"` | `audio`=原版 `sfx-tick`/`sfx-ticks-run` 采样优先、Web Audio 补充并兜底；`synth`=纯 Web Audio 合成；预览草稿之外的值由 Host 归一为 `audio` |
 
-界面音效为原版电子采样 + 合成短音、滤波噪声、扫频、终幕和弦；不包含可识别的人声。语音只有 18 条随包 Miku RVC 母带。请求名仅允许 `miku-{ja,en,zh}-{01..06}.mp3`、`sfx-tick.mp3`、`sfx-ticks-run.mp3`。来源见 `docs/VOICE.md`。
+界面音效为原版电子采样 + 合成短音、滤波噪声、扫频、终幕原创「初音・破晓」合成和弦旋律（Am(add9) → Fmaj7 → C(add9)）；不包含可识别的人声。语音只有 18 条随包 Miku RVC 母带。请求名仅允许 `miku-{ja,en,zh}-{01..06}.mp3`、`sfx-tick.mp3`、`sfx-ticks-run.mp3`。来源见 `docs/VOICE.md`。
 
 ## 节奏与播放
 

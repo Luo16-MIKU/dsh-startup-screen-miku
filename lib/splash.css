@@ -1993,3 +1993,221 @@
   #dsh-startup-root .dsu-hold * { transition: none; }
   #dsh-startup-root .dsu-btn.dsu-holding { transform: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * MIKU EDITION · HOLOGRAPHIC CONSOLE  v1.8
+ * 全流程科技感来自可读的仪表：微电路网格、逐幕扫描光栅、声纹数据准星、
+ * 相位入场环与晨光乐句。所有形状都是 CSS / SVG，不引入图片、字体、视频。
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ① 底板：极淡的微电路点阵。向四周衰减，中央文字区几乎透明。 */
+.dsu-plate::before {
+  content: "";
+  position: absolute;
+  inset: -60px;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(var(--dsu-miku-rgb), 0.30) 0 1.05px, transparent 1.45px),
+    linear-gradient(rgba(var(--dsu-miku-rgb), 0.070) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--dsu-miku-rgb), 0.070) 1px, transparent 1px);
+  background-size: 52px 52px;
+  opacity: 0.58;
+  -webkit-mask-image: radial-gradient(ellipse 76% 78% at 50% 48%, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.44) 54%, #000 100%);
+  mask-image: radial-gradient(ellipse 76% 78% at 50% 48%, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.44) 54%, #000 100%);
+  animation: dsu-tech-grid-drift 28s linear infinite;
+  will-change: transform;
+}
+.dsu-dark .dsu-plate::before { opacity: 0.76; }
+@keyframes dsu-tech-grid-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(52px, 52px, 0); }
+}
+
+/* ② 序章：鲸鱼身后的双色相位环。青与玫各占半圈，匀速时隐时现。 */
+.dsu-black-inner { position: relative; isolation: isolate; }
+.dsu-black-inner::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 52px;
+  width: 272px;
+  height: 272px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg,
+    rgba(var(--dsu-miku-rgb), 0) 0deg,
+    rgba(var(--dsu-miku-rgb), 0.62) 38deg,
+    rgba(var(--dsu-miku-rgb), 0.08) 96deg,
+    rgba(var(--dsu-miku-rgb), 0) 128deg,
+    rgba(var(--dsu-miku-pink-rgb), 0) 174deg,
+    rgba(var(--dsu-miku-pink-rgb), 0.56) 228deg,
+    rgba(var(--dsu-miku-pink-rgb), 0.08) 278deg,
+    rgba(var(--dsu-miku-pink-rgb), 0) 304deg,
+    rgba(210, 255, 249, 0.38) 332deg,
+    rgba(var(--dsu-miku-rgb), 0) 360deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 0 94.2%, #000 94.8% 98.4%, transparent 99%);
+  mask-image: radial-gradient(closest-side, transparent 0 94.2%, #000 94.8% 98.4%, transparent 99%);
+  animation: dsu-tech-phase-ring 5.8s linear infinite;
+  opacity: 0.72;
+}
+@keyframes dsu-tech-phase-ring {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+/* ③ HUD 扫描光栅：每次 BOOT / 01…06 / WELCOME 切换沿屏幕纵向巡一次。
+   位于主标题与调参台之下，只会掠过网格和准星，不盖字。 */
+.dsu-frame::after {
+  content: "";
+  position: absolute;
+  left: 3.5%;
+  right: 3.5%;
+  top: 13%;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(var(--dsu-miku-rgb), 0.36) 16%,
+    var(--dsu-miku-ink) 42%,
+    var(--dsu-miku-ink) 58%,
+    rgba(var(--dsu-miku-pink-rgb), 0.46) 84%,
+    transparent 100%);
+  box-shadow: 0 0 12px rgba(var(--dsu-miku-rgb), 0.2);
+  will-change: top, opacity, transform;
+}
+.dsu-dark .dsu-frame::after {
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(var(--dsu-miku-rgb), 0.50) 16%,
+    rgba(168, 255, 246, 0.88) 42%,
+    rgba(234, 255, 251, 0.96) 50%,
+    rgba(var(--dsu-miku-pink-rgb), 0.72) 76%,
+    rgba(var(--dsu-miku-pink-rgb), 0.30) 90%,
+    transparent 100%);
+  box-shadow: 0 0 14px rgba(var(--dsu-miku-rgb), 0.42), 0 0 28px rgba(var(--dsu-miku-pink-rgb), 0.14);
+  mix-blend-mode: screen;
+}
+.dsu-frame.dsu-sig::after { animation: dsu-tech-stage-gate 960ms cubic-bezier(0.2, 0.72, 0.2, 1) both; }
+@keyframes dsu-tech-stage-gate {
+  0% { top: 13%; opacity: 0; transform: scaleX(0.16); }
+  12% { opacity: 0.82; transform: scaleX(1); }
+  68% { opacity: 0.46; }
+  100% { top: 86%; opacity: 0; transform: scaleX(0.95); }
+}
+
+/* ④ 标题：暗夜中给白色字芯一薄层青粉灯边，不改变字重、字距或可读性。 */
+.dsu-dark.dsu-miku-live .dsu-status-zh {
+  text-shadow: 0 0 20px rgba(var(--dsu-miku-rgb), 0.26), 1px 0 0 rgba(var(--dsu-miku-pink-rgb), 0.17);
+}
+/* ⑤ 分隔线的数据包：沿着横线持续运行的一粒光，不扩宽版式。 */
+.dsu-rule { position: relative; }
+.dsu-rule::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 42px;
+  height: 3px;
+  border-radius: 3px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, var(--dsu-miku-ring) 35%, var(--dsu-miku-ink) 100%);
+  box-shadow: 0 0 8px rgba(var(--dsu-miku-rgb), 0.22);
+  will-change: left, opacity;
+}
+.dsu-dark .dsu-rule::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(var(--dsu-miku-rgb), 0.42) 24%, #eafffb 100%);
+  box-shadow: 0 0 9px rgba(var(--dsu-miku-rgb), 0.56), 0 0 17px rgba(var(--dsu-miku-rgb), 0.22);
+}
+.dsu-rule.dsu-in::after { animation: dsu-tech-rule-packet 2.25s cubic-bezier(0.35, 0, 0.2, 1) infinite; }
+@keyframes dsu-tech-rule-packet {
+  0% { left: -10%; opacity: 0; }
+  14% { opacity: 0.95; }
+  78% { opacity: 0.72; }
+  100% { left: 102%; opacity: 0; }
+}
+
+/* ⑥ 终幕欢迎：光盒缓缓吸气，小鲸徽标有克制的全息呼吸。 */
+.dsu-welcome.dsu-in .dsu-w2 { animation: dsu-tech-welcome-glow 3.2s ease-in-out infinite alternate; }
+@keyframes dsu-tech-welcome-glow {
+  from { box-shadow: 0 0 0 rgba(var(--dsu-miku-rgb), 0), 0 0 0 rgba(var(--dsu-miku-pink-rgb), 0); }
+  to { box-shadow: 0 0 0 1px rgba(var(--dsu-miku-rgb), 0.36), 0 0 22px rgba(var(--dsu-miku-rgb), 0.19), 0 0 36px rgba(var(--dsu-miku-pink-rgb), 0.09); }
+}
+.dsu-welcome.dsu-in .dsu-w3 svg { animation: dsu-tech-badge-breathe 2.9s ease-in-out infinite alternate; }
+@keyframes dsu-tech-badge-breathe {
+  from { filter: drop-shadow(0 0 2px rgba(var(--dsu-miku-rgb), 0.12)); }
+  to { filter: drop-shadow(0 0 8px rgba(var(--dsu-miku-rgb), 0.52)) drop-shadow(0 0 19px rgba(var(--dsu-miku-pink-rgb), 0.19)); }
+}
+/* ⑦ 终幕准星：仍是同一套外青内粉双弧，只在 r62–r172 的准星真空里加仪表层。
+   · r122 双马尾光迹：两条圆头短弧反向巡游，永不越出外环半径。
+   · r136 数据梳环 / r158 刻度盘：刻度与细弧反向旋转，形成设备在工作的读感。
+   · r91 微分环 / r76 呼吸环：位于弧心后方，细如发丝，不遮标题。
+   · 环内上 / 下弦直接写 01 / 39 / VOCAL SYNTH，全部是纯 SVG 文字。 */
+.dsu-reticle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 0deg,
+    rgba(var(--dsu-miku-rgb), 0) 0deg,
+    rgba(var(--dsu-miku-rgb), 0) 274deg,
+    rgba(var(--dsu-miku-rgb), 0.045) 306deg,
+    rgba(var(--dsu-miku-rgb), 0.23) 345deg,
+    rgba(var(--dsu-miku-pink-rgb), 0.17) 356deg,
+    rgba(var(--dsu-miku-pink-rgb), 0) 360deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 0 47.4%, #000 49.2% 73.4%, transparent 75.2%);
+  mask-image: radial-gradient(closest-side, transparent 0 47.4%, #000 49.2% 73.4%, transparent 75.2%);
+  animation: dsu-tech-spin 4.8s linear infinite;
+  will-change: transform;
+}
+.dsu-dark .dsu-reticle::before { opacity: 0.92; }
+.dsu-tech-ticks { color: var(--dsu-miku-ring); opacity: 0.52; transform-origin: 50% 50%; animation: dsu-tech-spin 56s linear infinite; }
+.dsu-dark .dsu-tech-ticks { color: var(--dsu-miku); opacity: 0.64; }
+.dsu-tech-tick { stroke: currentColor; stroke-width: 0.72; opacity: 0.54; }
+.dsu-tech-major { stroke-width: 1.25; opacity: 0.96; }
+.dsu-tech-halo { fill: none; stroke: var(--dsu-miku-ring); stroke-width: 0.85; stroke-dasharray: 0.8 4.8; opacity: 0.62; transform-origin: 50% 50%; animation: dsu-tech-spin 76s linear infinite reverse; }
+.dsu-dark .dsu-tech-halo { stroke: var(--dsu-miku); opacity: 0.50; }
+.dsu-tech-data { fill: none; stroke: var(--dsu-miku-hot); stroke-width: 1.15; stroke-dasharray: 1.4 5 12 5; stroke-linecap: round; opacity: 0.56; transform-origin: 50% 50%; animation: dsu-tech-spin 24s linear infinite reverse; }
+.dsu-dark .dsu-tech-data { stroke: var(--dsu-miku-pink); opacity: 0.58; }.dsu-tech-tail { fill: none; stroke-linecap: round; transform-origin: 50% 50%; }
+.dsu-tech-tail-a { stroke: var(--dsu-miku-ring); stroke-width: 2.7; opacity: 0.72; stroke-dasharray: 62 704.55; animation: dsu-tech-tail-cw 9.8s linear infinite; filter: drop-shadow(0 0 1.5px rgba(var(--dsu-miku-rgb), 0.36)); }
+.dsu-tech-tail-b { stroke: var(--dsu-miku-hot); stroke-width: 2.05; opacity: 0.62; stroke-dasharray: 49 717.55; animation: dsu-tech-tail-ccw 12.4s linear infinite; filter: drop-shadow(0 0 1.4px rgba(var(--dsu-miku-pink-rgb), 0.34)); }
+.dsu-dark .dsu-tech-tail-a { stroke: var(--dsu-miku); opacity: 0.94; filter: drop-shadow(0 0 2.8px rgba(var(--dsu-miku-rgb), 0.78)); }
+.dsu-dark .dsu-tech-tail-b { stroke: var(--dsu-miku-pink); opacity: 0.88; filter: drop-shadow(0 0 2.5px rgba(var(--dsu-miku-pink-rgb), 0.68)); }
+@keyframes dsu-tech-tail-cw { from { transform: rotate(-36deg); } to { transform: rotate(324deg); } }
+@keyframes dsu-tech-tail-ccw { from { transform: rotate(146deg); } to { transform: rotate(-214deg); } }
+
+/* 藏在弧心后的两枚细环：一动一静，只做深度的注脚。 */
+.dsu-tech-micro { fill: none; stroke: var(--dsu-miku-ring); stroke-width: 0.8; stroke-dasharray: 1.2 4.6; opacity: 0.48; transform-origin: 50% 50%; animation: dsu-tech-spin 19s linear infinite; }
+.dsu-tech-pulse { fill: none; stroke: var(--dsu-miku-hot); stroke-width: 0.72; opacity: 0.19; transform-origin: 50% 50%; animation: dsu-tech-breathe 2.8s ease-in-out infinite alternate; }
+.dsu-dark .dsu-tech-micro { stroke: var(--dsu-miku); opacity: 0.58; }
+.dsu-dark .dsu-tech-pulse { stroke: var(--dsu-miku-pink); opacity: 0.30; }
+@keyframes dsu-tech-breathe {
+  from { opacity: 0.12; transform: scale(0.94); }
+  to { opacity: 0.44; transform: scale(1.055); }
+}
+@keyframes dsu-tech-spin { to { transform: rotate(360deg); } }
+.dsu-tech-label { fill: var(--dsu-miku-ring); font: 500 6.2px/1 "Consolas", "SFMono-Regular", monospace; letter-spacing: 1.35px; opacity: 0.62; }
+.dsu-tech-label-pink { fill: var(--dsu-miku-hot); opacity: 0.64; }
+.dsu-dark .dsu-tech-label { fill: #a8f7ee; opacity: 0.68; }
+.dsu-dark .dsu-tech-label-pink { fill: #ff9dd0; opacity: 0.66; }
+
+/* ⑧ 减少动态：所有新增装饰静止为一张低对比 HUD 图。保留静态双弧、准星与色相，
+   不保留任何持续位移、旋转、扫光、呼吸或闪烁。 */
+@media (prefers-reduced-motion: reduce) {
+  .dsu-plate::before { animation: none; opacity: 0.30; }
+  .dsu-black-inner::before { animation: none; opacity: 0.32; }
+  .dsu-frame::after { animation: none !important; opacity: 0 !important; }
+  .dsu-rule::after { animation: none !important; opacity: 0 !important; }
+  .dsu-dark.dsu-miku-live .dsu-status-zh { text-shadow: none; }
+  .dsu-welcome.dsu-in .dsu-w2 { animation: none; }
+  .dsu-welcome.dsu-in .dsu-w3 svg { animation: none; filter: none; }
+  .dsu-reticle::before { animation: none !important; opacity: 0 !important; }
+  .dsu-tech-ticks, .dsu-tech-halo, .dsu-tech-data, .dsu-tech-tail,
+  .dsu-tech-micro, .dsu-tech-pulse { animation: none !important; }
+  .dsu-tech-pulse { opacity: 0.16 !important; transform: none !important; }
+  .dsu-tech-ticks, .dsu-tech-halo, .dsu-tech-data { opacity: 0.30; }
+  .dsu-tech-tail-a, .dsu-tech-tail-b { opacity: 0.38; filter: none; }
+}

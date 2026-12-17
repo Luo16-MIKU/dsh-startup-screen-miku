@@ -31,7 +31,7 @@ try {
   const langs = ['ja', 'en', 'zh'], rvcNames = langs.flatMap(lang => Array.from({ length: 6 }, (_, i) => `miku-${lang}-0${i + 1}.mp3`))
   const files = []; (function walk(dir) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { if (e.name === '.git' || e.name === 'node_modules') continue; const p = path.join(dir, e.name); e.isDirectory() ? walk(p) : files.push(path.relative(ROOT, p)) } })(ROOT)
   console.log('\n[1] 身份 / 纯前端动画 / 唯一声源边界')
-  check('版本号 1.7.1-miku.1', pkg.version === '1.7.1-miku.1', pkg.version)
+  check('版本号 1.8.0-miku.1', pkg.version === '1.8.0-miku.1', pkg.version)
   check('personal fork 与原作者署名保留', pkg.repository.url === 'git+https://github.com/Luo16-MIKU/dsh-startup-screen.git' && pkg.author === '沈宏宏' && pkg.contributors.includes('Luo16-MIKU'))
   check('原版暖白底板 / 鲸鱼 / 准星 / 欢迎结构保留', ['.dsu-plate', '.dsu-logo', '.dsu-reticle', '.dsu-welcome', '.dsu-miku-id'].every(s => css.includes(s)))
   check('无视频 / GIF 资源，运行时不加载图片或视频', files.every(f => !/\.(mp4|m4v|webm|mov|mkv|avi|flv|wmv|gif)$/i.test(f)) && !/<video\b|createElement\(['"]video|\.(mp4|webm|mov|png|jpe?g|webp|gif|svg)['"`)]/i.test(js + '\n' + css + '\n' + client))
