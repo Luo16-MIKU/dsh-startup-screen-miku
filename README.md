@@ -24,14 +24,24 @@
 
 ## 安装 / 更新 / 迁移
 
-要求 Node.js ≥ 20（用于测试与预览；运行时由 DSH 提供环境）。插件未发布 npm 包，使用本地链接安装：
+要求 Node.js ≥ 20（用于测试与预览；运行时由 DSH 提供环境）。插件未发布 npm 包，可直接从 GitHub 源码安装：
+
+```powershell
+# web profile（桌面端把 web 换成 desktop）
+dsh plugin --profile web add github:Luo16-MIKU/dsh-startup-screen-miku
+# dsh 不在 PATH 时改用 DeepSeek Harness 自带 CLI
+```
+
+也可以克隆到本地后用链接安装：
 
 ```powershell
 git clone https://github.com/Luo16-MIKU/dsh-startup-screen-miku.git dsh-startup-screen-miku
-# dsh 不在 PATH 时改用 DeepSeek Harness 自带 CLI；桌面端建议先完全退出
+# 桌面端建议先完全退出
 dsh plugin --profile desktop add link:<仓库绝对路径>\dsh-startup-screen-miku
 # web profile 把 desktop 换成 web
 ```
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
 
 - **更新**：`git pull` 后**完全退出并重新启动** DeepSeek Harness；仅刷新页面可能仍加载旧客户端 bundle。
 - **从旧包名迁移**：先 `dsh plugin --profile desktop remove dsh-startup-screen`，再按上面命令安装。首次读取会自动沿用旧配置 `~/.dsh/dsh-startup.json`，保存后写入新路径 `~/.dsh/dsh-startup-miku.json`。
