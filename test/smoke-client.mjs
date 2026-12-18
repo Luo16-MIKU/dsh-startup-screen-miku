@@ -284,9 +284,9 @@ console.log('\n[10] 设置页分类目录（点击平滑滚动）')
   check('有目录容器 .__dssm_toc', /__dssm_toc/.test(code))
   check('目录项是按钮并可点击', /__dssm_tocItem/.test(code) && /onClick: function \(\) \{ jumpTo\(/.test(code))
   check('滚动用 scrollIntoView + smooth', /scrollIntoView\(\{ block: 'start', behavior: 'smooth' \}\)/.test(code))
-  const groups = ['play', 'identity', 'interact', 'voice', 'sfx', 'visual', 'vinyl', 'text']
-  check('八个分类都有锚点分组名（含独立 sfx / vinyl）', groups.every((g) => code.indexOf("'" + g + "'") !== -1), groups.join(','))
-  check('分组节点都挂了 id 锚点', (code.match(/id: '__dssm_group_/g) || []).length === 8, String((code.match(/id: '__dssm_group_/g) || []).length))
+  const groups = ['play', 'identity', 'interact', 'voice', 'sfx', 'visual', 'fx', 'vinyl', 'text']
+  check('九个分类都有锚点分组名（含独立 sfx / fx / vinyl）', groups.every((g) => code.indexOf("'" + g + "'") !== -1), groups.join(','))
+  check('分组节点都挂了 id 锚点', (code.match(/id: '__dssm_group_/g) || []).length === 9, String((code.match(/id: '__dssm_group_/g) || []).length))
 
   const t2 = renderPanel()
   const ids = []
@@ -298,7 +298,7 @@ console.log('\n[10] 设置页分类目录（点击平滑滚动）')
     else if (kids && typeof kids === 'object') walkId(kids)
   }
   walkId(t2)
-  check('渲染出的面板里真的有八个锚点 id', groups.every((g) => ids.indexOf('__dssm_group_' + g) !== -1), ids.join(','))
+  check('渲染出的面板里真的有九个锚点 id', groups.every((g) => ids.indexOf('__dssm_group_' + g) !== -1), ids.join(','))
 
   /* 底部操作条固定在视口内：滚到哪都能点到「保存」 */
   check('操作条用了 sticky 固定', /__dssm_actionsSticky/.test(code) && /position:sticky/.test(code))
@@ -346,6 +346,30 @@ console.log('\n[11] 唱片特效设置（终幕全息黑胶）')
   check('目录新增「唱片特效」入口', code.includes("['vinyl', '唱片特效']"))
 }
 
+console.log('\n[11b] 界面特效设置（漂浮字符 / 色散 / 扫描线 / 背景纹理 / 终幕铭牌）')
+{
+  const t = renderPanel()
+  const labels = []
+  const collect = (n) => {
+    if (!n || typeof n !== 'object') return
+    if (n.props && typeof n.props.label === 'string') labels.push(n.props.label)
+    if (n.props && typeof n.props.children === 'string') labels.push(n.props.children)
+    const kids = n.props && n.props.children
+    if (Array.isArray(kids)) kids.forEach(collect)
+    else if (kids && typeof kids === 'object') collect(kids)
+  }
+  collect(t)
+  check('有独立「界面特效」分组与目录入口', labels.includes('界面特效') && code.includes("['fx', '界面特效']"))
+  check('五个特效控件齐全：环境字符开关与强度 / 故障色散 / 扫描线 / 背景纹理 / 终幕铭牌',
+    labels.some((l) => l.indexOf('环境漂浮字符（01 / ♪ / ♫ / 39）') !== -1) && labels.includes('环境字符强度') &&
+    labels.includes('故障色散强度') && labels.includes('扫描线强度') && labels.includes('背景纹理强度') &&
+    labels.includes('终幕 MIKU 声音铭牌'),
+    labels.filter((l) => /环境|故障色散|扫描线|背景纹理|MIKU 声音铭牌/.test(l)).join('|'))
+  check('FALLBACK 含 6 个新特效字段且默认值正确', ['ambient: true', 'ambientIntensity: 1', 'glitchStrength: 1', 'scanlineStrength: 1', 'backdropStrength: 1', 'welcomeSign: true'].every((k) => code.includes(k)))
+  check('面板草稿绑定 6 个字段并写入 set()', ["set('ambient'", "set('ambientIntensity'", "set('glitchStrength'", "set('scanlineStrength'", "set('backdropStrength'", "set('welcomeSign'"].every((k) => code.includes(k)))
+  check('导入白名单新增四组区间（0–2 / 0–2 / 0–1 / 0–1）', /ambientIntensity: \[0, 2\]/.test(code) && /glitchStrength: \[0, 2\]/.test(code) && /scanlineStrength: \[0, 1\]/.test(code) && /backdropStrength: \[0, 1\]/.test(code))
+}
+
 console.log('\n[12] 一键导出 / 导入参数（设置面板）')
 {
   let t = renderPanel()
@@ -371,6 +395,8 @@ console.log('\n[12] 一键导出 / 导入参数（设置面板）')
       config: {
         identity: 'IMPORTED', identityId: 'X'.repeat(99), speed: 99, vinylSize: -3,
         theme: 'bogus', accent: 'not-color', allowSkip: false,
+        ambient: false, ambientIntensity: 99, glitchStrength: -2, scanlineStrength: 0.4,
+        backdropStrength: 0.4, welcomeSign: false,
         voicePool: ['zh', 'bad', 'zh'], voiceRandomSlots: ['ja', '?', 'en', '?', '?', 'zh']
       }
     }))
@@ -392,6 +418,10 @@ console.log('\n[12] 一键导出 / 导入参数（设置面板）')
     JSON.stringify(imported.voiceRandomSlots) === '["ja","?","en","?","?","zh"]' &&
     imported.glass === false && imported.paletteRevision === 2,
     JSON.stringify({ speed: imported.speed, size: imported.vinylSize, theme: imported.theme, accent: imported.accent, idLen: imported.identityId.length, pool: imported.voicePool }))
+  check('导入校验：界面特效区间夹取 / 开关布尔校验',
+    imported.ambient === false && imported.ambientIntensity === 2 && imported.glitchStrength === 0 &&
+    imported.scanlineStrength === 0.4 && imported.backdropStrength === 0.4 && imported.welcomeSign === false,
+    JSON.stringify({ ambient: imported.ambient, ai: imported.ambientIntensity, gs: imported.glitchStrength, ss: imported.scanlineStrength, bs: imported.backdropStrength, ws: imported.welcomeSign }))
 
   const importBtn2 = find(t, (n) => n.type === 'button' && n.props.children === '导入参数')
   importBtn2.props.onClick()

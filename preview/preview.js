@@ -62,6 +62,14 @@
       { key: 'glitchA', label: '电子玫红 · 故障色', type: 'color' },
       { key: 'glitchB', label: '天青 · 辅助色', type: 'color' }
     ] },
+    { id: 'fx', title: '界面特效', tag: 'FX', open: false, fields: [
+      { key: 'ambient', label: '环境漂浮字符（01 / ♪ / ♫ / 39）', type: 'checkbox', hint: '留白处缓慢漂浮的 Miku 字符层；关闭后只保留主体画面。' },
+      { key: 'ambientIntensity', label: '环境字符强度', type: 'range', min: 0, max: 2, step: 0.05, hint: '0% 隐藏，100% 默认，200% 最浓。' },
+      { key: 'glitchStrength', label: '故障色散强度', type: 'range', min: 0, max: 2, step: 0.05, hint: '文字红蓝色散副本的位移与显影强度；0% 关闭。' },
+      { key: 'scanlineStrength', label: '扫描线强度', type: 'range', min: 0, max: 1, step: 0.05, hint: '底板切换与核验时自上而下扫过的单次扫描线；0% 隐藏。' },
+      { key: 'backdropStrength', label: '背景纹理强度', type: 'range', min: 0, max: 1, step: 0.05, hint: '档案水印块、细颗粒噪点与暗角的整体强度；0% 为纯色底板。' },
+      { key: 'welcomeSign', label: '终幕 MIKU 声音铭牌', type: 'checkbox', hint: '欢迎语下方「HATSUNE MIKU 初音ミク · 声纹 · 01 // LINKED」装饰铭牌。' }
+    ] },
     { id: 'vinyl', title: '终幕全息黑胶', tag: 'VINYL', open: false, fields: [
       { key: 'vinylOpacity', label: '唱片透明度', type: 'range', min: 0, max: 1, step: 0.05, hint: '0% 隐藏黑胶盘面、唱纹与掠光；外圈主弧与刻度另由「线条透明度」控制。' },
       { key: 'vinylSize', label: '唱片尺寸', type: 'range', min: 0, max: 2, step: 0.01, editable: true, inputMin: 0, inputMax: 200, inputStep: 1, inputScale: 100, unit: '%', hint: '终幕全息黑胶组件整体缩放：0%–200%，100% 为默认；可在右侧数字框直接输入百分比。' },
@@ -74,6 +82,17 @@
       { key: 'vinylGloss', label: '全息掠光', type: 'range', min: 0, max: 2, step: 0.05, hint: '盘面高光扫掠强弱；0% 关闭。' },
       { key: 'vinylGlow', label: '辉光强度', type: 'range', min: 0, max: 3, step: 0.05, hint: '唱片外发光与柔光罩强弱；0% 关闭。' }
     ] },
+    { id: 'text', title: '文案', tag: 'COPY', open: false, fields: [
+      { key: 'brand1', label: '左上 · 主标题', type: 'text', maxlength: 64, placeholder: 'DEEPSEEK' },
+      { key: 'brand2', label: '左上 · 副标题', type: 'text', maxlength: 64, placeholder: 'SYNTHESIZE INTELLIGENCE' },
+      { key: 'brand3a', label: '左上 · 产品行（前段）', type: 'text', maxlength: 64, placeholder: 'HARNESS' },
+      { key: 'brand3b', label: '左上 · 产品行（后段）', type: 'text', maxlength: 64, placeholder: 'OS' },
+      { key: 'orgZh', label: '黑幕 · 中文', type: 'text', maxlength: 64, placeholder: '深度求索' },
+      { key: 'orgEn', label: '黑幕 · 英文', type: 'text', maxlength: 64, placeholder: 'DEEPSEEK' },
+      { key: 'orgSub', label: '黑幕 · 小字', type: 'text', maxlength: 64, placeholder: 'DEEPSEEK HARNESS' },
+      { key: 'welcomeBox', label: '终幕 · 黑框', type: 'text', maxlength: 64, placeholder: 'DEEPSEEK HARNESS' },
+      { key: 'footer', label: '右下 · 页脚', type: 'text', maxlength: 64, placeholder: 'POWERED BY DEEPSEEK' }
+    ] },
     { id: 'policy', title: '启动策略', tag: 'HOST', open: false, fields: [
       { key: 'enabled', label: '启用启动动画', type: 'checkbox', hint: '预览中关闭会显示待机页；重新勾选并重播即可恢复。' },
       { key: 'mode', label: '正式启动出现时机', type: 'select', wide: true, options: [['session', '每个会话首次 · session'], ['daily', '每天首次 · daily'], ['always', '每次启动 · always']], hint: 'mode 由正式 DSH Host 判定；预览始终允许手动重播，只原样传给运行时，不更改安装配置。' }
@@ -85,7 +104,7 @@
   function formatValue(key, value) {
     if (key === 'speed') return Number(value).toFixed(1) + '×';
     if (key === 'vinylSpin') return Number(value) > 0 ? Number(value).toFixed(2) + '×' : '静止';
-    if (key === 'voiceVolume' || key === 'soundVolume' || key === 'vinylOpacity' || key === 'vinylSize' || key === 'vinylLineOpacity' || key === 'vinylGroove' || key === 'vinylGloss' || key === 'vinylGlow') return Math.round(Number(value) * 100) + '%';
+    if (key === 'voiceVolume' || key === 'soundVolume' || key === 'vinylOpacity' || key === 'vinylSize' || key === 'vinylLineOpacity' || key === 'vinylGroove' || key === 'vinylGloss' || key === 'vinylGlow' || key === 'ambientIntensity' || key === 'glitchStrength' || key === 'scanlineStrength' || key === 'backdropStrength') return Math.round(Number(value) * 100) + '%';
     if (key === 'vinylX' || key === 'vinylY') return Math.round(Number(value)) + '%';
     if (key === 'vinylZ') return Math.round(Number(value)) + 'px';
     return String(value);

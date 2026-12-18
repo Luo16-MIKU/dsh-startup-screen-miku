@@ -433,6 +433,53 @@ console.log('\n[12] 终幕唱片特效：CSS 变量、转速与边界夹取')
   check('转速 0 的静止类暂停唱片/唱纹/微孔环动画', css.includes('.dsm-vinyl-static .dsm-tech-vinyl,') && !css.includes('dsm-tech-tail') && css.includes('.dsm-vinyl-static .dsm-tech-micro { animation-play-state: paused; }'))
 }
 
+console.log('\n[12b] 界面特效：环境字符 / 色散 / 扫描线 / 背景纹理 / 终幕铭牌')
+{
+  const v = (rr, k) => rr.root.style.getPropertyValue(k)
+  const def = run(true)
+  const defCfg = def.windowStub.__DSH_STARTUP_MIKU_API__.config
+  check('默认：四个新 CSS 变量为 1，环境字符开启，无隐藏铭牌类',
+    v(def, '--dsm-ambient-strength') === '1' && v(def, '--dsm-glitch-strength') === '1' && v(def, '--dsm-scanline-strength') === '1' && v(def, '--dsm-backdrop-strength') === '1' &&
+    defCfg.ambient === true && defCfg.welcomeSign === true && !def.root.classList.contains('dsm-hide-miku-sign'),
+    ['--dsm-ambient-strength', '--dsm-glitch-strength', '--dsm-scanline-strength', '--dsm-backdrop-strength'].map(k => v(def, k)).join(' '))
+
+  const custom = run(true, { ambientIntensity: 1.5, glitchStrength: 0.4, scanlineStrength: 0.7, backdropStrength: 0.25, welcomeSign: false })
+  check('自定义强度原样写入 CSS 变量，关闭铭牌时挂 dsm-hide-miku-sign',
+    v(custom, '--dsm-ambient-strength') === '1.5' && v(custom, '--dsm-glitch-strength') === '0.4' && v(custom, '--dsm-scanline-strength') === '0.7' && v(custom, '--dsm-backdrop-strength') === '0.25' && custom.root.classList.contains('dsm-hide-miku-sign'))
+
+  const ambientOff = run(true, { ambient: false, ambientIntensity: 1.8 })
+  check('关闭环境漂浮字符时强度变量强制为 0', v(ambientOff, '--dsm-ambient-strength') === '0' && ambientOff.windowStub.__DSH_STARTUP_MIKU_API__.config.ambient === false)
+
+  const clamped = run(true, { ambientIntensity: 9, glitchStrength: -2, scanlineStrength: 9, backdropStrength: 'bad', ambient: 'false', welcomeSign: '0' })
+  check('越界夹取与非法回落：环境 2 / 色散 0 / 扫描线 1 / 背景纹理 1，字符串布尔解析',
+    v(clamped, '--dsm-ambient-strength') === '0' && clamped.windowStub.__DSH_STARTUP_MIKU_API__.config.ambient === false &&
+    v(clamped, '--dsm-glitch-strength') === '0' && v(clamped, '--dsm-scanline-strength') === '1' && v(clamped, '--dsm-backdrop-strength') === '1' &&
+    clamped.root.classList.contains('dsm-hide-miku-sign'),
+    ['--dsm-ambient-strength', '--dsm-glitch-strength', '--dsm-scanline-strength', '--dsm-backdrop-strength'].map(k => v(clamped, k)).join(' '))
+  const clamped2 = run(true, { ambientIntensity: 9, ambient: true, glitchStrength: 0.5, scanlineStrength: 0.5, backdropStrength: 0.5 })
+  check('环境字符开启时高值夹到 2', v(clamped2, '--dsm-ambient-strength') === '2' && v(clamped2, '--dsm-glitch-strength') === '0.5', v(clamped2, '--dsm-ambient-strength'))
+
+  const rr = run(true)
+  const api = rr.windowStub.__DSH_STARTUP_MIKU_API__
+  api.updateConfig({ ambient: false, ambientIntensity: 1.6, glitchStrength: 0.3, scanlineStrength: 0.45, backdropStrength: 0.6, welcomeSign: false })
+  check('实时更新：特效字段即时写入 CSS 变量与铭牌类',
+    v(rr, '--dsm-ambient-strength') === '0' && v(rr, '--dsm-glitch-strength') === '0.3' && v(rr, '--dsm-scanline-strength') === '0.45' && v(rr, '--dsm-backdrop-strength') === '0.6' && rr.root.classList.contains('dsm-hide-miku-sign'))
+  api.updateConfig({ ambient: true, ambientIntensity: 1.6, welcomeSign: true })
+  check('实时恢复：环境字符与铭牌重新出现', v(rr, '--dsm-ambient-strength') === '1.6' && !rr.root.classList.contains('dsm-hide-miku-sign'))
+  api.dispose()
+
+  const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
+  check('CSS 新变量接入档案水印 / 颗粒 / 暗角 / 色散 / 扫描线 / 环境字符 / 铭牌',
+    css.includes('opacity: var(--dsm-backdrop-strength, 1);') &&
+    css.includes('opacity: calc(0.05 * var(--dsm-backdrop-strength, 1));') &&
+    css.includes('opacity: calc(0.11 * var(--dsm-backdrop-strength, 1));') &&
+    css.includes('.dsm-vignette.dsm-in { opacity: var(--dsm-backdrop-strength, 1); }') &&
+    css.includes('calc(-3px * var(--dsm-glitch-strength, 1))') &&
+    css.includes('opacity: var(--dsm-scanline-strength, 1);') &&
+    css.includes('#dsh-startup-miku-root.dsm-miku-live .dsm-miku-particles { opacity: var(--dsm-ambient-strength, 1); }') &&
+    css.includes('#dsh-startup-miku-root.dsm-hide-miku-sign .dsm-miku-sign { display: none; }'))
+}
+
 console.log('\n[13] 实时调试：updateConfig 增量应用，不重播')
 {
   const rr = run(true)
