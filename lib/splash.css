@@ -2282,9 +2282,6 @@
 .dsm-vinyl-label-fine { fill: none; stroke: var(--dsm-vinyl-code); stroke-width: 0.55; stroke-dasharray: 0.1 4.2; stroke-linecap: round; opacity: calc(0.72 * var(--dsm-vinyl-line-opacity, 1)); }
 .dsm-vinyl-label-code { fill: none; stroke: var(--dsm-vinyl-code); stroke-width: 0.78; stroke-dasharray: 18 4 3 4 31 5 2 4; opacity: calc(0.66 * var(--dsm-vinyl-line-opacity, 1)); }
 .dsm-dark .dsm-vinyl-label-code { stroke: var(--dsm-vinyl-arc-a); opacity: calc(0.44 * var(--dsm-vinyl-line-opacity, 1)); }
-/* 盘面左右两侧的半透明红色机械风 0 / 1：固定朝向，不与黑胶一起旋转。 */
-.dsm-vinyl-miku-mark { fill: var(--dsm-vinyl-mark, #ff3b5c); fill-rule: evenodd; stroke: none; opacity: calc(0.34 * var(--dsm-vinyl-line-opacity, 1) * var(--dsm-vinyl-opacity, 1)); }
-.dsm-dark .dsm-vinyl-miku-mark { --dsm-vinyl-mark: #ff4664; opacity: calc(0.40 * var(--dsm-vinyl-line-opacity, 1) * var(--dsm-vinyl-opacity, 1)); }
 .dsm-vinyl-spindle-ring { fill: none; stroke: var(--dsm-vinyl-spindle-ring); stroke-width: 1.45; opacity: 0.88; }
 .dsm-vinyl-spindle { fill: var(--dsm-vinyl-spindle); stroke: var(--dsm-vinyl-label-edge); stroke-width: 0.9; }
 .dsm-dark .dsm-vinyl-spindle { filter: drop-shadow(0 0 1.8px rgba(var(--dsm-miku-rgb), 0.62)); }
