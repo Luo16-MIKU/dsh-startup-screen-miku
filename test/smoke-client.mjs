@@ -40,10 +40,28 @@ function resetHooks() { hookIndex = 0 }
 
 /* ── window / document stub ──────────────────────────────────────────────── */
 const styleTags = []
+const createdInputs = []
+const downloads = []
+const blobs = []
+class FakeBlob { constructor(parts, opts) { this.parts = parts || []; this.type = (opts && opts.type) || ''; blobs.push(this) } }
+const fakeURL = { createObjectURL(blob) { return 'blob:stub/' + blobs.indexOf(blob) }, revokeObjectURL() {} }
 const documentStub = {
   querySelector: () => null,
-  createElement: (tag) => ({ tag, dataset: {}, set textContent(v) { this._t = v }, get textContent() { return this._t } }),
+  createElement: (tag) => {
+    const el = {
+      tag, dataset: {}, style: {},
+      set textContent(v) { this._t = v }, get textContent() { return this._t },
+      addEventListener(type, fn) { (this._listeners || (this._listeners = {}))[type] = fn },
+      remove() { this._removed = true },
+      click() {
+        if (tag === 'input') createdInputs.push(this)
+        else if (tag === 'a') downloads.push({ download: this.download, href: this.href, anchor: this })
+      },
+    }
+    return el
+  },
   head: { appendChild: (el) => styleTags.push(el) },
+  body: { appendChild() {}, removeChild() {} },
 }
 
 let loaded = null
@@ -87,7 +105,7 @@ const code = fs.readFileSync(CLIENT_BUNDLE, 'utf8')
 const sandbox = {
   window: windowStub, document: documentStub, fetch: fetchStub,
   console, Promise, Object, Array, JSON, String, Number, Math, Date, Error,
-  setTimeout, clearTimeout, Symbol,
+  setTimeout, clearTimeout, Symbol, Blob: FakeBlob, URL: fakeURL,
 }
 sandbox.globalThis = sandbox
 vm.createContext(sandbox)
@@ -306,9 +324,9 @@ console.log('\n[11] 唱片特效设置（终幕全息黑胶）')
   }
   collect(t)
   check('有独立「唱片特效（终幕全息黑胶）」分组', labels.some((l) => l.indexOf('唱片特效（终幕全息黑胶）') !== -1))
-  check('六个唱片控件齐全：透明度 / 线条透明度 / 转速 / 唱纹 / 掠光 / 辉光', ['唱片透明度', '线条透明度', '唱片转速', '唱纹强度', '全息掠光', '辉光强度'].every((k) => labels.includes(k)), labels.filter((l) => l.indexOf('唱片') !== -1 || l.indexOf('线条') !== -1 || l.indexOf('唱纹') !== -1 || l.indexOf('掠光') !== -1 || l.indexOf('辉光') !== -1).join('|'))
-  check('FALLBACK 含 6 个唱片字段且默认 1', ['vinylOpacity: 1', 'vinylLineOpacity: 1', 'vinylSpin: 1', 'vinylGroove: 1', 'vinylGloss: 1', 'vinylGlow: 1'].every((k) => code.includes(k)))
-  check('面板草稿绑定 6 个字段并写入 set()', ['set(\'vinylOpacity\'', 'set(\'vinylLineOpacity\'', 'set(\'vinylSpin\'', 'set(\'vinylGroove\'', 'set(\'vinylGloss\'', 'set(\'vinylGlow\''].every((k) => code.includes(k)))
+  check('十个唱片控件齐全：透明度 / 尺寸 / X 偏移 / Y 偏移 / 景深 Z / 线条透明度 / 转速 / 唱纹 / 掠光 / 辉光', ['唱片透明度', '唱片尺寸', '唱片 X 偏移', '唱片 Y 偏移', '唱片景深 Z', '线条透明度', '唱片转速', '唱纹强度', '全息掠光', '辉光强度'].every((k) => labels.includes(k)), labels.filter((l) => l.indexOf('唱片') !== -1 || l.indexOf('线条') !== -1 || l.indexOf('唱纹') !== -1 || l.indexOf('掠光') !== -1 || l.indexOf('辉光') !== -1).join('|'))
+  check('FALLBACK 含 10 个唱片字段且默认值正确', ['vinylOpacity: 1', 'vinylSize: 1', 'vinylLineOpacity: 1', 'vinylSpin: 1', 'vinylGroove: 1', 'vinylGloss: 1', 'vinylGlow: 1', 'vinylX: 0', 'vinylY: 0', 'vinylZ: 0'].every((k) => code.includes(k)))
+  check('面板草稿绑定 10 个字段并写入 set()', ['set(\'vinylOpacity\'', 'set(\'vinylSize\'', 'set(\'vinylLineOpacity\'', 'set(\'vinylSpin\'', 'set(\'vinylGroove\'', 'set(\'vinylGloss\'', 'set(\'vinylGlow\'', 'set(\'vinylX\'', 'set(\'vinylY\'', 'set(\'vinylZ\''].every((k) => code.includes(k)))
   const ranges = []
   const findRange = (n) => {
     if (!n || typeof n !== 'object') return
@@ -318,12 +336,80 @@ console.log('\n[11] 唱片特效设置（终幕全息黑胶）')
     else if (kids && typeof kids === 'object') findRange(kids)
   }
   findRange(t)
-  check('透明度 0–1 / 转速 0–3 / 唱纹 0–2 / 掠光 0–2 / 辉光 0–3，步进 0.05',
+  check('透明度 0–1 / 尺寸 0–2（步进 0.01）/ 转速 0–3 / 唱纹 0–2 / 掠光 0–2 / 辉光 0–3',
     ranges.some((r) => r.min === 0 && r.max === 1 && r.step === 0.05 && r.value === 1) &&
+    ranges.some((r) => r.min === 0 && r.max === 2 && r.step === 0.01 && r.value === 1) &&
     ranges.filter((r) => r.min === 0 && r.max === 3 && r.step === 0.05 && r.value === 1).length >= 2 &&
     ranges.filter((r) => r.min === 0 && r.max === 2 && r.step === 0.05 && r.value === 1).length >= 2,
     ranges.map((r) => r.min + '–' + r.max + '@' + r.step + '=' + r.value).join('; '))
+  check('唱片 X/Y/Z 偏移范围 -100–100 / -100–100 / -400–400，尺寸与偏移支持手输数字', ranges.filter((r) => r.min === -100 && r.max === 100 && r.step === 1 && r.value === 0).length >= 2 && ranges.some((r) => r.min === -400 && r.max === 400 && r.step === 1 && r.value === 0) && code.includes("type: 'number'") && code.includes('editable: true') && code.includes('fromInput: (v) => Math.round(v) / 100') && code.includes('inputMax: 200'))
   check('目录新增「唱片特效」入口', code.includes("['vinyl', '唱片特效']"))
+}
+
+console.log('\n[12] 一键导出 / 导入参数（设置面板）')
+{
+  let t = renderPanel()
+  const exportBtn = find(t, (n) => n.type === 'button' && n.props.children === '导出参数')
+  const importBtn = find(t, (n) => n.type === 'button' && n.props.children === '导入参数')
+  check('底部操作条渲染出「导出参数」/「导入参数」按钮', !!exportBtn && !!importBtn)
+  exportBtn.props.onClick()
+  const dl = downloads[downloads.length - 1]
+  const blob = blobs[blobs.length - 1]
+  const payload = JSON.parse(blob.parts[0])
+  check('导出下载 JSON 信封（settings-config / schema 1）并移除临时链接触发', dl && dl.download === 'dsh-startup-screen-miku-config.json' && dl.href.indexOf('blob:') === 0 && dl.anchor._removed === true && blob.type === 'application/json' && payload.plugin === 'dsh-startup-screen-miku' && payload.kind === 'settings-config' && payload.schema === 1 && payload.exportedAt && payload.config && payload.config.identity === 'JOYCE MOORE', JSON.stringify(payload).slice(0, 160))
+  t = renderPanel()
+  check('导出后提示明确仍需保存', JSON.stringify(t).includes('已导出当前草稿参数'))
+
+  const inputsBefore = createdInputs.length
+  importBtn.props.onClick()
+  const input = createdInputs[createdInputs.length - 1]
+  check('导入按钮创建 .json 文件选择器并触发选择', createdInputs.length === inputsBefore + 1 && input.tag === 'input' && input.type === 'file' && String(input.accept).includes('.json'))
+  const postsBeforeImport = requests.filter((r) => r.init && r.init.method === 'POST').length
+  input.files = [{
+    text: () => Promise.resolve(JSON.stringify({
+      plugin: 'dsh-startup-screen-miku', kind: 'settings-config', schema: 1,
+      config: {
+        identity: 'IMPORTED', identityId: 'X'.repeat(99), speed: 99, vinylSize: -3,
+        theme: 'bogus', accent: 'not-color', allowSkip: false,
+        voicePool: ['zh', 'bad', 'zh'], voiceRandomSlots: ['ja', '?', 'en', '?', '?', 'zh']
+      }
+    }))
+  }]
+  input._listeners.change.call(input)
+  await flush(); await flush(); await flush()
+  t = renderPanel()
+  check('导入后回填草稿并标记未保存（不自动 POST 落盘）',
+    !!find(t, (n) => n.type === 'input' && n.props.type === 'text' && n.props.value === 'IMPORTED') &&
+    JSON.stringify(t).includes('未保存') && JSON.stringify(t).includes('已导入参数到草稿') &&
+    requests.filter((r) => r.init && r.init.method === 'POST').length === postsBeforeImport)
+  const exportBtn2 = find(t, (n) => n.type === 'button' && n.props.children === '导出参数')
+  exportBtn2.props.onClick()
+  const imported = JSON.parse(blobs[blobs.length - 1].parts[0]).config
+  check('导入校验：区间夹取 / 枚举与颜色回退 / 文本截断 64 / 随机池去重',
+    imported.identity === 'IMPORTED' && imported.speed === 3 && imported.vinylSize === 0 &&
+    imported.theme === 'light' && imported.accent === '#39c5bb' && imported.allowSkip === false &&
+    imported.identityId.length === 64 && JSON.stringify(imported.voicePool) === '["zh"]' &&
+    JSON.stringify(imported.voiceRandomSlots) === '["ja","?","en","?","?","zh"]' &&
+    imported.glass === false && imported.paletteRevision === 2,
+    JSON.stringify({ speed: imported.speed, size: imported.vinylSize, theme: imported.theme, accent: imported.accent, idLen: imported.identityId.length, pool: imported.voicePool }))
+
+  const importBtn2 = find(t, (n) => n.type === 'button' && n.props.children === '导入参数')
+  importBtn2.props.onClick()
+  const badInput = createdInputs[createdInputs.length - 1]
+  badInput.files = [{ text: () => Promise.resolve('{oops') }]
+  badInput._listeners.change.call(badInput)
+  await flush(); await flush()
+  t = renderPanel()
+  check('坏 JSON 给出错误提示且不破坏草稿', JSON.stringify(t).includes('导入失败：JSON 解析失败') && !!find(t, (n) => n.type === 'input' && n.props.type === 'text' && n.props.value === 'IMPORTED'))
+
+  const importBtn3 = find(t, (n) => n.type === 'button' && n.props.children === '导入参数')
+  importBtn3.props.onClick()
+  const wrongInput = createdInputs[createdInputs.length - 1]
+  wrongInput.files = [{ text: () => Promise.resolve(JSON.stringify({ plugin: 'other-plugin', config: { identity: 'NOPE' } })) }]
+  wrongInput._listeners.change.call(wrongInput)
+  await flush(); await flush()
+  t = renderPanel()
+  check('拒绝其他插件参数文件', JSON.stringify(t).includes('导入失败：不是本插件的参数文件') && !!find(t, (n) => n.type === 'input' && n.props.type === 'text' && n.props.value === 'IMPORTED'))
 }
 
 console.log('\n============================')

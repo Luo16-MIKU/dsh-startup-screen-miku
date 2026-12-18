@@ -53,6 +53,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .pv-range-wrap { display: flex; align-items: center; gap: 8px; grid-column: 1 / -1; }
 .pv-field input[type="range"] { flex: 1; min-width: 0; height: 20px; margin: 0; accent-color: #32c5b8; cursor: pointer; }
 .pv-range-value { flex: none; min-width: 52px; text-align: right; color: #6ff4e4; font: 600 12px/1 Consolas, monospace; font-variant-numeric: tabular-nums; }
+.pv-number-wrap { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.pv-field input[type="number"] { width: 64px; height: 25px; border: 1px solid rgba(118, 168, 194, .25); border-radius: 6px; background: #0a1522; color: #6ff4e4; padding: 0 6px; font: 600 12px/1 Consolas, monospace; text-align: right; font-variant-numeric: tabular-nums; }
+.pv-field input[type="number"]:hover, .pv-field input[type="number"]:focus { border-color: rgba(85, 225, 215, .55); }
+.pv-number-unit { min-width: 12px; color: #7fa0b5; font: 600 11px/1 Consolas, monospace; }
 .pv-field[data-key="speed"] .pv-range-value { color: #ff8fc5; font-size: 13px; }
 .pv-field[data-key="speed"] { margin: 2px -7px 3px; padding: 10px 7px 11px; border: 1px solid rgba(255, 111, 172, .2); border-radius: 10px; background: linear-gradient(100deg, rgba(57,197,187,.085), rgba(255,79,163,.065)); }
 .pv-field[data-key="speed"] + .pv-field { border-top: 0; }
@@ -74,8 +78,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 #btnPause[aria-pressed="true"] { border-color: rgba(255, 111, 172, .58); background: rgba(255, 79, 163, .16); color: #ffd0e8; box-shadow: inset 0 0 0 1px rgba(255, 79, 163, .2); }
 .pv-secondary { border: 1px solid rgba(126,198,219,.21); background: rgba(13,27,42,.78); color: #b8d4e3; }
 .pv-secondary:hover { border-color: rgba(126,220,230,.46); background: rgba(20,43,61,.88); color: #fff; }
-.pv-link-row { display: flex; gap: 7px; margin-top: 7px; }
-.pv-link-row button { flex: 1; height: 29px; border-radius: 8px; font-size: 11px; }
+.pv-progress { flex: none; margin: 9px 16px 0; padding: 8px 10px 7px; border: 1px solid rgba(126,198,219,.16); border-radius: 9px; background: rgba(5, 12, 22, .42); }
+.pv-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; color: #9fc2d2; font-size: 11px; font-weight: 650; letter-spacing: .04em; }
+.pv-progress-head output { color: #6ff4e4; font: 600 11px/1.2 Consolas, monospace; font-variant-numeric: tabular-nums; text-align: right; }
+.pv-progress input[type="range"] { display: block; width: 100%; height: 20px; margin: 0; accent-color: #ff5c8a; cursor: pointer; }
+.pv-progress-hint { margin-top: 1px; color: #69889c; font-size: 10px; line-height: 1.45; }
+.pv-link-row, .pv-io-row { display: flex; gap: 7px; margin-top: 7px; padding: 0 16px; }
+.pv-link-row button, .pv-io-row button { flex: 1; height: 29px; border-radius: 8px; font-size: 11px; }
 
 .pv-readout { margin: 10px 16px 0; padding: 9px 10px; border: 1px solid rgba(126,198,219,.12); border-radius: 9px; background: rgba(3, 9, 16, .48); color: #81a2b6; font: 10px/1.7 Consolas, "Microsoft YaHei UI", monospace; font-variant-numeric: tabular-nums; }
 .pv-readout div { display: flex; gap: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -243,6 +243,7 @@ function run(withSpeech, cfgOverride, env) {
 
   /* 配置覆盖必须在跑脚本之前生效 —— splash.js 只在加载时读一次配置 */
   Object.assign(windowStub.__DSH_STARTUP_MIKU__, cfgOverride || {})
+  if (E.seekMs != null) windowStub.__DSH_STARTUP_MIKU_SEEK_MS__ = E.seekMs
 
   vm.createContext(sandbox)
   const src = fs.readFileSync(BUNDLE, 'utf8')
@@ -375,6 +376,7 @@ console.log('\n[10] 交互通道：三连击与长按硬跳过，不拖淡出')
   check('阈值：3 次 / 1200ms 窗口 / 长按 2500ms', /var RAPID_SKIP = \{ presses: 3, windowMs: 1200, holdMs: 2500 \}/.test(src))
   check('第三击 / 长按满直接 requestSkip(hard)', /requestSkip\(\{ hard: true, reason: 'triple' \}\)/.test(src) && /requestSkip\(\{ hard: true, reason: 'hold' \}\)/.test(src))
   check('松手、取消、失焦、隐藏都取消长按', ['pointerup', 'pointercancel', 'blur', 'visibilitychange'].every(ev => src.includes(ev)) && /function cancelHold\(/.test(src))
+  check('空格 / 回车长按与指针共用进度条与硬跳过，松手不推进', ['function onMikuKeyUp(', "document.addEventListener('keyup', onMikuKeyUp, true)", 'function holdKeyOf(', 'beginHold(holdKeyOf(e), null, null)', 'function armSuppressKeyTap()', 'hold.suppressKeyTap', 'elapsed >= HOLD_TAP_MS'].every(s => src.includes(s)))
   check('提示同步：长按 2.5s 或快速连按 ×3', src.includes('长按 <kbd>2.5s</kbd> 或快速连按 <kbd>×3</kbd> 跳过') && src.includes('HOLD TO SKIP'))
 }
 
@@ -398,24 +400,25 @@ console.log('\n[12] 终幕唱片特效：CSS 变量、转速与边界夹取')
 {
   const def = run(true)
   const v = (rr, k) => rr.root.style.getPropertyValue(k)
-  check('默认：透明度/线条透明度/唱纹/掠光/辉光均为 1，转速 8.400s，非静止',
-    v(def, '--dsm-vinyl-opacity') === '1' && v(def, '--dsm-vinyl-line-opacity') === '1' && v(def, '--dsm-vinyl-groove-strength') === '1' &&
-    v(def, '--dsm-vinyl-gloss') === '1' && v(def, '--dsm-vinyl-glow') === '1' &&
+  check('默认：透明度/尺寸/线条透明度/唱纹/掠光/辉光均为 1，转速 8.400s，非静止，XYZ 偏移为 0',
+    v(def, '--dsm-vinyl-opacity') === '1' && v(def, '--dsm-vinyl-size') === '1' && v(def, '--dsm-vinyl-line-opacity') === '1' && v(def, '--dsm-vinyl-groove-strength') === '1' &&
+    v(def, '--dsm-vinyl-gloss') === '1' && v(def, '--dsm-vinyl-glow') === '1' && v(def, '--dsm-vinyl-x') === '0%' && v(def, '--dsm-vinyl-y') === '0%' && v(def, '--dsm-vinyl-z') === '0px' &&
     v(def, '--dsm-vinyl-spin-duration') === '8.400s' && !def.root.classList.contains('dsm-vinyl-static'),
-    ['--dsm-vinyl-opacity', '--dsm-vinyl-line-opacity', '--dsm-vinyl-groove-strength', '--dsm-vinyl-gloss', '--dsm-vinyl-glow', '--dsm-vinyl-spin-duration'].map(k => v(def, k)).join(' '))
-  check('默认配置对象包含 6 个唱片特效字段', ['vinylOpacity', 'vinylLineOpacity', 'vinylSpin', 'vinylGroove', 'vinylGloss', 'vinylGlow'].every(k => def.windowStub.__DSH_STARTUP_MIKU_API__.config[k] === 1))
+    ['--dsm-vinyl-opacity', '--dsm-vinyl-size', '--dsm-vinyl-x', '--dsm-vinyl-y', '--dsm-vinyl-z', '--dsm-vinyl-line-opacity', '--dsm-vinyl-groove-strength', '--dsm-vinyl-gloss', '--dsm-vinyl-glow', '--dsm-vinyl-spin-duration'].map(k => v(def, k)).join(' '))
+  check('默认配置对象包含 10 个唱片特效字段', ['vinylOpacity', 'vinylSize', 'vinylLineOpacity', 'vinylSpin', 'vinylGroove', 'vinylGloss', 'vinylGlow'].every(k => def.windowStub.__DSH_STARTUP_MIKU_API__.config[k] === 1) && ['vinylX', 'vinylY', 'vinylZ'].every(k => def.windowStub.__DSH_STARTUP_MIKU_API__.config[k] === 0))
 
-  const custom = run(true, { vinylOpacity: 0.4, vinylLineOpacity: 0.6, vinylSpin: 2, vinylGroove: 1.5, vinylGloss: 0.5, vinylGlow: 2 })
-  check('自定义值原样写入根节点 CSS 变量', v(custom, '--dsm-vinyl-opacity') === '0.4' && v(custom, '--dsm-vinyl-line-opacity') === '0.6' && v(custom, '--dsm-vinyl-groove-strength') === '1.5' && v(custom, '--dsm-vinyl-gloss') === '0.5' && v(custom, '--dsm-vinyl-glow') === '2')
+  const custom = run(true, { vinylOpacity: 0.4, vinylSize: 1.25, vinylLineOpacity: 0.6, vinylSpin: 2, vinylGroove: 1.5, vinylGloss: 0.5, vinylGlow: 2, vinylX: -25, vinylY: 18, vinylZ: 120 })
+  check('自定义值原样写入根节点 CSS 变量', v(custom, '--dsm-vinyl-opacity') === '0.4' && v(custom, '--dsm-vinyl-size') === '1.25' && v(custom, '--dsm-vinyl-line-opacity') === '0.6' && v(custom, '--dsm-vinyl-groove-strength') === '1.5' && v(custom, '--dsm-vinyl-gloss') === '0.5' && v(custom, '--dsm-vinyl-glow') === '2' && v(custom, '--dsm-vinyl-x') === '-25%' && v(custom, '--dsm-vinyl-y') === '18%' && v(custom, '--dsm-vinyl-z') === '120px')
   check('转速 2× → 每圈 4.200s', v(custom, '--dsm-vinyl-spin-duration') === '4.200s' && !custom.root.classList.contains('dsm-vinyl-static'), v(custom, '--dsm-vinyl-spin-duration'))
 
-  const clamped = run(true, { vinylOpacity: 9, vinylLineOpacity: 9, vinylSpin: -3, vinylGroove: 99, vinylGloss: 'bad', vinylGlow: -1 })
-  check('越界值被夹取：透明度 1 / 线条透明度 1 / 唱纹 2 / 掠光回落 1 / 辉光 0', v(clamped, '--dsm-vinyl-opacity') === '1' && v(clamped, '--dsm-vinyl-line-opacity') === '1' && v(clamped, '--dsm-vinyl-groove-strength') === '2' && v(clamped, '--dsm-vinyl-gloss') === '1' && v(clamped, '--dsm-vinyl-glow') === '0')
+  const clamped = run(true, { vinylOpacity: 9, vinylSize: 9, vinylLineOpacity: 9, vinylSpin: -3, vinylGroove: 99, vinylGloss: 'bad', vinylGlow: -1, vinylX: 999, vinylY: -999, vinylZ: 999 })
+  check('越界值被夹取：透明度 1 / 尺寸 2 / 线条透明度 1 / 唱纹 2 / 掠光回落 1 / 辉光 0 / X 100% / Y -100% / Z 400px', v(clamped, '--dsm-vinyl-opacity') === '1' && v(clamped, '--dsm-vinyl-size') === '2' && v(clamped, '--dsm-vinyl-line-opacity') === '1' && v(clamped, '--dsm-vinyl-groove-strength') === '2' && v(clamped, '--dsm-vinyl-gloss') === '1' && v(clamped, '--dsm-vinyl-glow') === '0' && v(clamped, '--dsm-vinyl-x') === '100%' && v(clamped, '--dsm-vinyl-y') === '-100%' && v(clamped, '--dsm-vinyl-z') === '400px')
   check('转速 ≤ 0 → 加 dsm-vinyl-static 静止类', v(clamped, '--dsm-vinyl-spin-duration') === '8.400s' && clamped.root.classList.contains('dsm-vinyl-static'), clamped.root._cls)
 
   const css = fs.readFileSync(fileURLToPath(new URL('../lib/splash.css', import.meta.url)), 'utf8')
-  check('CSS 使用唱片变量控制透明度、唱纹、掠光、辉光与转速',
+  check('CSS 使用唱片变量控制透明度、尺寸、唱纹、掠光、辉光与转速',
     css.includes('opacity: var(--dsm-vinyl-opacity, 1)') &&
+    css.includes('calc(min(56vw, 86vh, 1040px) * var(--dsm-vinyl-size, 1))') &&
     css.includes('opacity: calc(0.34 * var(--dsm-vinyl-groove-strength, 1))') &&
     css.includes('calc(0.50 * var(--dsm-vinyl-gloss, 1) * var(--dsm-vinyl-opacity, 1))') &&
     css.includes('calc(0.15 * var(--dsm-vinyl-glow, 1) * var(--dsm-vinyl-opacity, 1))') &&
@@ -426,8 +429,8 @@ console.log('\n[12] 终幕唱片特效：CSS 变量、转速与边界夹取')
     css.includes('.dsm-reticle .dsm-dot-a { fill: var(--dsm-miku-ring); opacity: var(--dsm-vinyl-line-opacity, 1); }') &&
     css.includes('.dsm-reticle .dsm-dot-b { fill: var(--dsm-miku-hot); opacity: var(--dsm-vinyl-line-opacity, 1); }') &&
     css.includes('opacity: calc(0.56 * var(--dsm-vinyl-line-opacity, 1))') &&
-    css.includes('opacity: calc(0.68 * var(--dsm-vinyl-opacity, 1) * var(--dsm-vinyl-line-opacity, 1))'))
-  check('转速 0 的静止类暂停唱片/唱纹/微孔环动画', css.includes('.dsm-vinyl-static .dsm-tech-vinyl,') && css.includes('.dsm-vinyl-static .dsm-tech-tail,') && css.includes('.dsm-vinyl-static .dsm-tech-micro { animation-play-state: paused; }'))
+    css.includes('opacity: calc(0.46 * var(--dsm-vinyl-opacity, 1) * var(--dsm-vinyl-line-opacity, 1))'))
+  check('转速 0 的静止类暂停唱片/唱纹/微孔环动画', css.includes('.dsm-vinyl-static .dsm-tech-vinyl,') && !css.includes('dsm-tech-tail') && css.includes('.dsm-vinyl-static .dsm-tech-micro { animation-play-state: paused; }'))
 }
 
 console.log('\n[13] 实时调试：updateConfig 增量应用，不重播')
@@ -436,11 +439,11 @@ console.log('\n[13] 实时调试：updateConfig 增量应用，不重播')
   const api = rr.windowStub.__DSH_STARTUP_MIKU_API__
   const v = k => rr.root.style.getPropertyValue(k)
   check('API 暴露 updateConfig', typeof api.updateConfig === 'function')
-  api.updateConfig({ theme: 'dark', accent: '#115566', vinylOpacity: 0.35, vinylLineOpacity: 0.55, vinylSpin: 2, vinylGroove: 1.6, vinylGloss: 0.4, vinylGlow: 2.5 })
+  api.updateConfig({ theme: 'dark', accent: '#115566', vinylOpacity: 0.35, vinylSize: 0.75, vinylLineOpacity: 0.55, vinylSpin: 2, vinylGroove: 1.6, vinylGloss: 0.4, vinylGlow: 2.5, vinylX: -12.5, vinylY: 8, vinylZ: -80 })
   check('主题 / 强调色 / 唱片特效实时写入 CSS 与配置',
     rr.root.classList.contains('dsm-dark') && api.config.theme === 'dark' && v('--dsm-accent') === '#115566' &&
-    v('--dsm-vinyl-opacity') === '0.35' && v('--dsm-vinyl-line-opacity') === '0.55' && v('--dsm-vinyl-groove-strength') === '1.6' &&
-    v('--dsm-vinyl-gloss') === '0.4' && v('--dsm-vinyl-glow') === '2.5' && v('--dsm-vinyl-spin-duration') === '4.200s',
+    v('--dsm-vinyl-opacity') === '0.35' && v('--dsm-vinyl-size') === '0.75' && v('--dsm-vinyl-line-opacity') === '0.55' && v('--dsm-vinyl-groove-strength') === '1.6' &&
+    v('--dsm-vinyl-gloss') === '0.4' && v('--dsm-vinyl-glow') === '2.5' && v('--dsm-vinyl-x') === '-12.5%' && v('--dsm-vinyl-y') === '8%' && v('--dsm-vinyl-z') === '-80px' && v('--dsm-vinyl-spin-duration') === '4.200s',
     [api.config.theme, v('--dsm-accent'), v('--dsm-vinyl-spin-duration')].join(' '))
   api.updateConfig({ vinylSpin: 0 })
   const frozen = rr.root.classList.contains('dsm-vinyl-static')
@@ -474,6 +477,41 @@ console.log('\n[14] 醒目文字：粗体高对比与 HUD 标签描边')
     /\.dsm-dark \.dsm-tech-label \{[^\n]*stroke-width: 0\.95px/.test(css))
   check('reduced-motion 保留静态深色描边而非移除文字阴影',
     /\.dsm-dark\.dsm-miku-live \.dsm-status-zh \{\s*text-shadow: 0 1px 2px rgba\(0, 0, 0, 0\.98\), 0 0 12px rgba\(0, 0, 0, 0\.9\);/.test(css))
+}
+
+console.log('\n[15] 预览进度虚拟定位：seek 请求 / 停帧 / 静音恢复')
+{
+  const rr = run(true, null, { seekMs: 5060 })
+  check('带 seek 请求初始化不抛异常', rr.thrown === null, rr.thrown && rr.thrown.message)
+  await new Promise((resolve) => setTimeout(resolve, 40))
+  const api = rr.windowStub.__DSH_STARTUP_MIKU_API__
+  check('seek 请求推进到目标帧并停帧',
+    !!api && api.clock.now === 5060 && api.clock.paused === true && api.clock.hold.user === true &&
+    rr.windowStub.__DSH_STARTUP_MIKU_SEEK_DONE__ === 5060 &&
+    rr.windowStub.__DSH_STARTUP_MIKU_SEEKING__ === false &&
+    rr.windowStub.__DSH_STARTUP_MIKU_SEEK_MS__ === undefined,
+    api && JSON.stringify({ clock: api.clock, done: rr.windowStub.__DSH_STARTUP_MIKU_SEEK_DONE__, seeking: rr.windowStub.__DSH_STARTUP_MIKU_SEEKING__, req: rr.windowStub.__DSH_STARTUP_MIKU_SEEK_MS__ }))
+  check('seek 完成后恢复语音/音效开关且未失败/未谢幕',
+    !!api && api.config.voice === true && api.config.sound === true &&
+    rr.windowStub.__DSH_STARTUP_MIKU_FAILED__ !== true && rr.windowStub.__DSH_STARTUP_MIKU_FINISHED__ !== true)
+  check('seek API 暴露且夹取 0–11980，重置 SEEK_DONE 请求下一次挂载',
+    !!api && typeof api.seek === 'function' &&
+    api.seek(99999) === 11980 && rr.windowStub.__DSH_STARTUP_MIKU_SEEK_MS__ === 11980 && rr.windowStub.__DSH_STARTUP_MIKU_SEEK_DONE__ === null &&
+    api.seek(-50) === 0 && rr.windowStub.__DSH_STARTUP_MIKU_SEEK_MS__ === 0,
+    rr.windowStub.__DSH_STARTUP_MIKU_SEEK_MS__ + ' / ' + rr.windowStub.__DSH_STARTUP_MIKU_SEEK_DONE__)
+
+  const late = run(true, null, { seekMs: 11980 })
+  await new Promise((resolve) => setTimeout(resolve, 60))
+  const lateApi = late.windowStub.__DSH_STARTUP_MIKU_API__
+  check('11980ms 定位停在终幕前，不提前谢幕且可继续',
+    late.thrown === null && !!lateApi && lateApi.clock.now === 11980 && lateApi.clock.paused === true &&
+    late.windowStub.__DSH_STARTUP_MIKU_SEEK_DONE__ === 11980 &&
+    late.windowStub.__DSH_STARTUP_MIKU_FINISHED__ !== true && !late.root.classList.contains('dsm-gone'),
+    lateApi && JSON.stringify({ clock: lateApi.clock, done: late.windowStub.__DSH_STARTUP_MIKU_SEEK_DONE__, finished: late.windowStub.__DSH_STARTUP_MIKU_FINISHED__ }))
+  if (lateApi) lateApi.resume()
+  check('定位后 resume 释放用户暂停标记', !!lateApi && lateApi.clock.hold.user === false && lateApi.clock.paused === false, lateApi && JSON.stringify(lateApi.clock))
+  if (api) api.dispose()
+  if (lateApi) lateApi.dispose()
 }
 
 console.log('\n────────────────────────────────────────')

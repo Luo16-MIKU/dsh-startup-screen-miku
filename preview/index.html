@@ -34,16 +34,26 @@
       <button type="button" id="btnPause" class="pv-secondary" aria-pressed="false" title="暂停启动动画与 Miku 语音，停帧观察当前画面">⏸ 暂停</button>
       <button type="button" id="btnReset" class="pv-secondary">恢复默认</button>
     </div>
+    <div class="pv-progress">
+      <div class="pv-progress-head"><span>预览进度</span><output id="pvProgressLabel" for="pvProgress">0.00 s · 开场黑幕</output></div>
+      <input type="range" id="pvProgress" min="0" max="11980" step="20" value="0" aria-label="预览进度" aria-valuetext="0.00 秒 · 开场黑幕">
+      <div class="pv-progress-hint">拖动可直达任意阶段并停帧；点「继续」从此处播放。</div>
+    </div>
     <div class="pv-link-row">
       <button type="button" id="btnSettings" class="pv-secondary">⚙ 设置面板预览</button>
       <button type="button" id="btnClean" class="pv-secondary" title="收起控制台查看完整终幕轨道，Esc 可跳过">◈ 纯净欣赏</button>
+    </div>
+    <div class="pv-io-row">
+      <button type="button" id="btnExport" class="pv-secondary" title="把当前预览参数导出为 JSON 文件">⇩ 导出参数</button>
+      <button type="button" id="btnImport" class="pv-secondary" title="从 JSON 参数文件导入并立即预览">⇧ 导入参数</button>
+      <input type="file" id="pvImportFile" accept=".json,application/json" hidden>
     </div>
     <div id="runtimeReadout" class="pv-readout" aria-label="运行时状态">
       <div><b>时钟</b><span id="roClock">等待启动…</span></div>
       <div><b>语音</b><span id="roVoice">—</span></div>
       <div><b>音效</b><span id="roSfx">—</span></div>
     </div>
-    <div class="pv-foot">实时调试 / 暂停继续 / 变速重播均不会写入 DSH 设置。建议使用最新版 Edge 或 Chrome。</div>
+    <div class="pv-foot">实时调试 / 暂停继续 / 变速重播 / 进度定位 / 参数导入导出均不会写入 DSH 设置。建议使用最新版 Edge 或 Chrome。</div>
   </aside>
 
   <dialog id="settingsDialog" class="pv-dialog" aria-labelledby="settingsTitle">
@@ -67,7 +77,8 @@
       sound: true, soundVolume: 0.6, sfx: 'audio',
       displayLang: 'zh', identity: 'JOYCE MOORE', identityId: '0087', accessLevel: '3',
       accent: '#39c5bb', glitchA: '#ff4fa3', glitchB: '#00a6c4', paletteRevision: 2, glass: false,
-      vinylOpacity: 1, vinylLineOpacity: 1, vinylSpin: 1, vinylGroove: 1, vinylGloss: 1, vinylGlow: 1
+      vinylOpacity: 1, vinylSize: 1, vinylLineOpacity: 1, vinylSpin: 1, vinylGroove: 1, vinylGloss: 1, vinylGlow: 1,
+      vinylX: 0, vinylY: 0, vinylZ: 0
     };
     window.__DSH_PREVIEW_MODE__ = true;
     window.__DSH_STARTUP_MIKU__ = JSON.parse(JSON.stringify(window.__PREVIEW_DEFAULTS__));

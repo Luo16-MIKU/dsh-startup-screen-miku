@@ -64,6 +64,10 @@
     ] },
     { id: 'vinyl', title: '终幕全息黑胶', tag: 'VINYL', open: false, fields: [
       { key: 'vinylOpacity', label: '唱片透明度', type: 'range', min: 0, max: 1, step: 0.05, hint: '0% 隐藏黑胶盘面、唱纹与掠光；外圈主弧与刻度另由「线条透明度」控制。' },
+      { key: 'vinylSize', label: '唱片尺寸', type: 'range', min: 0, max: 2, step: 0.01, editable: true, inputMin: 0, inputMax: 200, inputStep: 1, inputScale: 100, unit: '%', hint: '终幕全息黑胶组件整体缩放：0%–200%，100% 为默认；可在右侧数字框直接输入百分比。' },
+      { key: 'vinylX', label: '唱片 X 偏移', type: 'range', min: -100, max: 100, step: 1, editable: true, inputMin: -100, inputMax: 100, inputStep: 1, unit: '%', hint: '水平偏移，-100%～100%（相对唱片自身宽度）；0% 居中。' },
+      { key: 'vinylY', label: '唱片 Y 偏移', type: 'range', min: -100, max: 100, step: 1, editable: true, inputMin: -100, inputMax: 100, inputStep: 1, unit: '%', hint: '垂直偏移，-100%～100%（相对唱片自身高度）；0% 居中。' },
+      { key: 'vinylZ', label: '唱片景深 Z', type: 'range', min: -400, max: 400, step: 1, editable: true, inputMin: -400, inputMax: 400, inputStep: 1, unit: 'px', hint: '前后景深偏移，-400px～400px（配合透视）；正值靠近略放大，负值远离略缩小。' },
       { key: 'vinylLineOpacity', label: '线条透明度', type: 'range', min: 0, max: 1, step: 0.05, hint: '主弧、端点圆点、刻度与数据环等线条：0% 隐藏，100% 默认。' },
       { key: 'vinylSpin', label: '唱片转速', type: 'range', min: 0, max: 3, step: 0.05, hint: '基准每圈 8.4 秒；0 = 静止。与 SYNC TEMPO 全局倍率相乘。' },
       { key: 'vinylGroove', label: '唱纹强度', type: 'range', min: 0, max: 2, step: 0.05, hint: '同心唱纹显影强度：0% 隐藏，100% 默认，200% 最浓。' },
@@ -81,7 +85,9 @@
   function formatValue(key, value) {
     if (key === 'speed') return Number(value).toFixed(1) + '×';
     if (key === 'vinylSpin') return Number(value) > 0 ? Number(value).toFixed(2) + '×' : '静止';
-    if (key === 'voiceVolume' || key === 'soundVolume' || key === 'vinylOpacity' || key === 'vinylLineOpacity' || key === 'vinylGroove' || key === 'vinylGloss' || key === 'vinylGlow') return Math.round(Number(value) * 100) + '%';
+    if (key === 'voiceVolume' || key === 'soundVolume' || key === 'vinylOpacity' || key === 'vinylSize' || key === 'vinylLineOpacity' || key === 'vinylGroove' || key === 'vinylGloss' || key === 'vinylGlow') return Math.round(Number(value) * 100) + '%';
+    if (key === 'vinylX' || key === 'vinylY') return Math.round(Number(value)) + '%';
+    if (key === 'vinylZ') return Math.round(Number(value)) + 'px';
     return String(value);
   }
 
@@ -99,7 +105,23 @@
     } else if (type === 'range') {
       input = el('input'); input.type = 'range'; input.min = field.min; input.max = field.max; input.step = field.step;
       var box = el('span', 'pv-range-wrap'); box.appendChild(input);
-      var out = el('output', 'pv-range-value'); out.dataset.pvOutput = field.key; out.htmlFor = prefix + '-' + field.key; box.appendChild(out); wrap.appendChild(box);
+      if (field.editable) {
+        var numberWrap = el('span', 'pv-number-wrap');
+        var number = el('input'); number.type = 'number'; number.className = 'pv-number-input';
+        var scale = field.inputScale || 1;
+        number.min = field.inputMin != null ? field.inputMin : field.min * scale;
+        number.max = field.inputMax != null ? field.inputMax : field.max * scale;
+        number.step = field.inputStep != null ? field.inputStep : 1;
+        number.dataset.pvNumber = field.key;
+        number.id = prefix + '-' + field.key + '-number';
+        number.setAttribute('aria-label', field.label + '（直接输入）');
+        numberWrap.appendChild(number);
+        if (field.unit) numberWrap.appendChild(el('span', 'pv-number-unit', field.unit));
+        box.appendChild(numberWrap);
+      } else {
+        var out = el('output', 'pv-range-value'); out.dataset.pvOutput = field.key; out.htmlFor = prefix + '-' + field.key; box.appendChild(out);
+      }
+      wrap.appendChild(box);
     } else if (type === 'checkbox') {
       input = el('input'); input.type = 'checkbox'; input.className = 'pv-check';
     } else if (type === 'color') {
@@ -176,6 +198,13 @@
       else if (input.dataset.pvIndex !== undefined) { var next = String(value[Number(input.dataset.pvIndex)]); if (input.value !== next) input.value = next; }
       else if (input.type === 'checkbox') input.checked = value !== false;
       else { var text = String(value); if (input.value !== text) input.value = text; }
+    });
+    document.querySelectorAll('[data-pv-number]').forEach(function (input) {
+      if (input === document.activeElement) return;
+      var key = input.dataset.pvNumber, field = FIELDS[key] || {};
+      var scale = field.inputScale || 1;
+      var text = String(Math.round(Number(draft[key]) * scale * 100) / 100);
+      if (input.value !== text) input.value = text;
     });
     document.querySelectorAll('[data-pv-output]').forEach(function (out) { out.textContent = formatValue(out.dataset.pvOutput, draft[out.dataset.pvOutput]); out.value = out.textContent; });
     document.querySelectorAll('[data-pv-show-key]').forEach(function (wrap) { wrap.hidden = wrap.dataset.pvShowValues.split('|').indexOf(String(draft[wrap.dataset.pvShowKey])) < 0; });
@@ -255,9 +284,23 @@
   }
 
   function onFieldInput(event) {
-    var input = event.target; var key = input.dataset.pvKey;
+    var input = event.target; var key = input.dataset.pvKey || input.dataset.pvNumber;
     if (!key || !(key in draft)) return;
     var field = FIELDS[key] || { label: key };
+    if (input.dataset.pvNumber !== undefined) {
+      var raw = input.value;
+      if (raw === '' || raw === '-' || raw === '+' || raw === '.') return;
+      var numberValue = Number(raw);
+      if (!isFinite(numberValue)) return;
+      var lo = field.inputMin != null ? field.inputMin : field.min;
+      var hi = field.inputMax != null ? field.inputMax : field.max;
+      numberValue = clamp(numberValue, lo, hi) / (field.inputScale || 1);
+      draft[key] = numberValue;
+      syncControls();
+      if (liveApply(onePatch(key, numberValue), '实时应用：' + field.label + ' → ' + formatValue(key, numberValue) + '，当前画面已同步。')) return;
+      setNotice(formatNoticeForDraft(field), 'info');
+      return;
+    }
     if (input.dataset.pvValue) {
       var selected = Array.prototype.slice.call(document.querySelectorAll('[data-pv-key="' + key + '"][data-pv-value]')).filter(function (box) { return box.checked; }).map(function (box) { return box.dataset.pvValue; });
       if (!selected.length) { input.checked = true; setNotice('随机池至少保留一种语言。', 'warn'); return; }
@@ -299,9 +342,173 @@
     return '草稿已修改：' + field.label + '。当前未播放，点「重新播放」应用；也可打开「设置面板预览」查看完整表单。';
   }
 
+  /* ── 预览进度定位：0–11980ms（终幕揭幕前）────────────────────────────── */
+  var PROGRESS_MAX = 11980;
+  var PROGRESS_STAGES = [
+    [0, '开场黑幕'], [4420, '第一幕 · 访问许可'], [4740, '第二幕 · 身份确认'],
+    [5060, '第三幕 · 接收需求'], [6500, '第四幕 · 读取权限'], [7940, '第五幕 · 核验通过'],
+    [9780, '终幕 · 欢迎']
+  ];
+  var progressTimer = null;
+  var progressHoldUntil = 0;
+  var seekPending = null;
+  function progressStage(ms) {
+    var stage = PROGRESS_STAGES[0][1];
+    for (var i = 0; i < PROGRESS_STAGES.length; i++) if (ms >= PROGRESS_STAGES[i][0]) stage = PROGRESS_STAGES[i][1];
+    return stage;
+  }
+  function formatProgress(ms) { return (Math.max(0, Number(ms) || 0) / 1000).toFixed(2) + ' s'; }
+  function paintProgress(ms) {
+    var slider = $('#pvProgress'), label = $('#pvProgressLabel');
+    ms = clamp(ms, 0, PROGRESS_MAX);
+    var stage = progressStage(ms);
+    if (slider) {
+      slider.value = String(Math.round(ms / 20) * 20);
+      slider.setAttribute('aria-valuetext', formatProgress(ms) + ' · ' + stage);
+    }
+    if (label) label.textContent = formatProgress(ms) + ' · ' + stage;
+  }
+  function seekTo(ms) {
+    stopAudition();
+    if (!api) api = window.__DSH_STARTUP_MIKU_API__;
+    ms = clamp(Number(ms) || 0, 0, PROGRESS_MAX);
+    progressHoldUntil = Date.now() + 700;
+    paintProgress(ms);
+    var cfg = clone(draft); window.__DSH_PREVIEW_APPLIED__ = clone(cfg);
+    var disabled = $('#disabledView');
+    if (!cfg.enabled) {
+      try { if (api && api.dispose) api.dispose(); } catch (e) {}
+      disabled.hidden = false;
+      setNotice('已关闭「启用启动动画」，无法定位进度；重新勾选后会自动重播。', 'warn');
+      return false;
+    }
+    disabled.hidden = true;
+    if (!api || typeof api.seek !== 'function') {
+      setNotice('当前运行时不支持进度定位，请点「重新播放」重载后再试。', 'error');
+      return false;
+    }
+    setNotice('正在定位到 ' + formatProgress(ms) + '（' + progressStage(ms) + '）…', 'live');
+    try { api.seek(ms, cfg); } catch (e) {
+      setNotice('进度定位失败：' + (e && e.message ? e.message : String(e)), 'error');
+      return false;
+    }
+    seekPending = ms;
+    syncPauseButton();
+    return true;
+  }
+  function onProgressInput() {
+    var slider = $('#pvProgress');
+    if (!slider) return;
+    var ms = clamp(Number(slider.value) || 0, 0, PROGRESS_MAX);
+    progressHoldUntil = Date.now() + 700;
+    paintProgress(ms);
+    if (progressTimer) clearTimeout(progressTimer);
+    progressTimer = setTimeout(function () { progressTimer = null; seekTo(ms); }, 140);
+  }
+  function commitProgress() {
+    var slider = $('#pvProgress');
+    if (!slider) return;
+    if (progressTimer) { clearTimeout(progressTimer); progressTimer = null; }
+    var ms = clamp(Number(slider.value) || 0, 0, PROGRESS_MAX);
+    progressHoldUntil = Date.now() + 700;
+    paintProgress(ms);
+    seekTo(ms);
+  }
+
+  /* ── 参数导入导出：JSON 信封 + 按 schema 白名单校验 ───────────────────── */
+  function exportConfig() {
+    var data = {
+      plugin: 'dsh-startup-screen-miku', kind: 'preview-config', schema: 1, version: '1.0.0',
+      exportedAt: new Date().toISOString(), config: clone(draft)
+    };
+    try {
+      var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'dsh-startup-screen-miku-config.json'; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+      setNotice('已导出当前 ' + Object.keys(data.config).length + ' 项预览参数为 JSON 文件。', 'live');
+    } catch (e) { setNotice('导出失败：' + (e && e.message ? e.message : String(e)), 'error'); }
+    return data;
+  }
+  function sanitizeImportedConfig(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('导入文件不是有效的 JSON 参数对象');
+    if (raw.plugin !== undefined && raw.plugin !== 'dsh-startup-screen-miku') throw new Error('不是本插件的参数文件');
+    if (raw.schema !== undefined && Number(raw.schema) > 1) throw new Error('参数文件版本过新，请升级插件后再导入');
+    var source = raw.config !== undefined ? raw.config : raw;
+    if (!source || typeof source !== 'object' || Array.isArray(source)) throw new Error('config 字段不是有效的参数对象');
+    var next = clone(draft), used = 0;
+    Object.keys(FIELDS).forEach(function (key) {
+      if (!Object.prototype.hasOwnProperty.call(source, key)) return;
+      var field = FIELDS[key], value = source[key], nextValue;
+      if (field.type === 'checkbox') {
+        if (typeof value !== 'boolean') return;
+        nextValue = value;
+      } else if (field.type === 'range') {
+        var n = Number(value);
+        if (!isFinite(n)) return;
+        nextValue = clamp(n, field.min, field.max);
+      } else if (field.type === 'select') {
+        var allowed = field.options.map(function (option) { return option[0]; });
+        if (typeof value !== 'string' || allowed.indexOf(value) < 0) return;
+        nextValue = value;
+      } else if (field.type === 'color') {
+        if (typeof value !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(value)) return;
+        nextValue = value;
+      } else if (field.type === 'text') {
+        if (typeof value !== 'string') return;
+        nextValue = value.slice(0, field.maxlength || 64);
+      } else if (field.type === 'pool') {
+        if (!Array.isArray(value)) return;
+        nextValue = ['ja', 'en', 'zh'].filter(function (lang) { return value.indexOf(lang) >= 0; });
+        if (!nextValue.length) return;
+      } else if (field.type === 'slots') {
+        if (!Array.isArray(value) || value.length !== 6) return;
+        var slotAllowed = ['ja', 'en', 'zh'].concat(field.allowWildcard ? ['?'] : []);
+        if (!value.every(function (token) { return typeof token === 'string' && slotAllowed.indexOf(token) >= 0; })) return;
+        nextValue = value.slice();
+      } else return;
+      next[key] = nextValue; used++;
+    });
+    if (!used) throw new Error('文件中没有可识别的参数');
+    return next;
+  }
+  function importConfigText(text) {
+    var data;
+    try { data = JSON.parse(String(text)); } catch (e) { throw new Error('JSON 解析失败：' + (e && e.message ? e.message : e)); }
+    var next = sanitizeImportedConfig(data);
+    draft = clone(next); syncControls();
+    if (progressTimer) { clearTimeout(progressTimer); progressTimer = null; }
+    progressHoldUntil = 0; seekPending = null;
+    var ok = replay();
+    if (!ok && draft.enabled !== false) return next;
+    if (draft.enabled !== false) setNotice('已导入参数并立即按新配置重播。', 'live');
+    return next;
+  }
+  function readImportFile(file) {
+    if (!file) return;
+    function parse(text) {
+      try { importConfigText(text); } catch (e) { setNotice('导入失败：' + (e && e.message ? e.message : String(e)), 'error'); }
+      var input = $('#pvImportFile'); if (input) input.value = '';
+    }
+    if (typeof file.text === 'function') {
+      file.text().then(parse, function (e) { setNotice('读取参数文件失败：' + (e && e.message ? e.message : String(e)), 'error'); });
+      return;
+    }
+    try {
+      var reader = new FileReader();
+      reader.onload = function () { parse(String(reader.result || '')); };
+      reader.onerror = function () { setNotice('读取参数文件失败。', 'error'); };
+      reader.readAsText(file);
+    } catch (e) { setNotice('当前浏览器不支持读取参数文件。', 'error'); }
+  }
+
   function replay() {
     stopAudition();
     if (!api) api = window.__DSH_STARTUP_MIKU_API__;
+    if (progressTimer) { clearTimeout(progressTimer); progressTimer = null; }
+    progressHoldUntil = 0; seekPending = null;
     var cfg = clone(draft); window.__DSH_PREVIEW_APPLIED__ = clone(cfg);
     var disabled = $('#disabledView');
     if (!cfg.enabled) {
@@ -310,6 +517,7 @@
     }
     disabled.hidden = true;
     if (!api) { setNotice('运行时尚未就绪；请通过「打开预览.cmd」或 npm run preview 启动本地预览。', 'error'); return false; }
+    paintProgress(0);
     setNotice('正在按当前草稿重新启动：theme=' + cfg.theme + ' · speed=' + Number(cfg.speed).toFixed(1) + '× · ' + cfg.displayLang + '。', 'live');
     try { api.replay(cfg); } catch (e) { setNotice('重播失败：' + (e && e.message ? e.message : String(e)), 'error'); return false; }
     syncPauseButton();
@@ -347,13 +555,27 @@
     if (!clockEl) return;
     if (draft.enabled === false) { clockEl.textContent = '待机 · 启用启动动画后重播'; voiceEl.textContent = '—'; sfxEl.textContent = '—'; return; }
     if (!api) { clockEl.textContent = '运行时尚未就绪'; voiceEl.textContent = '—'; sfxEl.textContent = '—'; return; }
+    if (seekPending != null && window.__DSH_STARTUP_MIKU_SEEKING__ !== true && typeof window.__DSH_STARTUP_MIKU_SEEK_DONE__ === 'number') {
+      var doneMs = clamp(window.__DSH_STARTUP_MIKU_SEEK_DONE__, 0, PROGRESS_MAX);
+      seekPending = null; progressHoldUntil = Date.now() + 600;
+      paintProgress(doneMs);
+      setNotice('已定位到 ' + formatProgress(doneMs) + '（' + progressStage(doneMs) + '）：当前画面已停帧。点「继续」从此处播放，或继续拖动进度条。', 'live');
+      syncPauseButton();
+    }
+    if (seekPending != null && window.__DSH_STARTUP_MIKU_SEEKING__ === true) {
+      clockEl.textContent = '定位中 · ' + formatProgress(seekPending) + ' · ' + progressStage(seekPending);
+      voiceEl.textContent = '定位期间静音'; sfxEl.textContent = '定位期间静音';
+      syncPauseButton();
+      return;
+    }
     var clock = null, audio = null, sfxState = null;
     try { clock = api.clock; audio = api.audio; sfxState = api.sfx; } catch (e) {}
     if (window.__DSH_STARTUP_MIKU_FAILED__ === true) {
       clockEl.textContent = '兜底揭幕 · ' + (window.__DSH_STARTUP_MIKU_FAIL_REASON__ || 'runtime-error'); voiceEl.textContent = '已停止'; sfxEl.textContent = '已停止'; return;
     }
-    if (window.__DSH_STARTUP_MIKU_FINISHED__ === true) { clockEl.textContent = '已谢幕 · 可重新播放'; voiceEl.textContent = '已停止'; sfxEl.textContent = '已停止'; return; }
+    if (window.__DSH_STARTUP_MIKU_FINISHED__ === true) { clockEl.textContent = '已谢幕 · 可重新播放'; voiceEl.textContent = '已停止'; sfxEl.textContent = '已停止'; if (!progressTimer) paintProgress(PROGRESS_MAX); return; }
     if (clock) clockEl.textContent = (clock.running ? 't + ' : '待启动 · ') + (Math.max(0, Number(clock.now) || 0) / 1000).toFixed(2) + ' s · ' + Number(api.tempo || draft.speed).toFixed(1) + '×' + (clock.paused ? ' · 暂停' : '');
+    if (clock && !progressTimer && Date.now() >= progressHoldUntil) paintProgress(clamp(Number(clock.now) || 0, 0, PROGRESS_MAX));
     if (audio) {
       if (audio.muted) voiceEl.textContent = '已关闭（不影响界面音效）';
       else if (audio.state === 'playing' && audio.asset) voiceEl.textContent = audio.asset + ' · ' + Number(audio.rate).toFixed(1) + '× · ' + audio.context;
@@ -380,12 +602,20 @@
   window.addEventListener('resize', syncDockLayout);
   $('#consoleFields').addEventListener('input', onFieldInput);
   $('#modalFields').addEventListener('input', onFieldInput);
+  $('#consoleFields').addEventListener('change', function (event) { if (event.target.dataset.pvNumber !== undefined) setTimeout(syncControls, 0); });
+  $('#modalFields').addEventListener('change', function (event) { if (event.target.dataset.pvNumber !== undefined) setTimeout(syncControls, 0); });
   $('#consoleFields').addEventListener('click', function (event) { var button = event.target.closest('[data-pv-audition]'); if (button) audition(button.dataset.pvAudition); });
   $('#modalFields').addEventListener('click', function (event) { var button = event.target.closest('[data-pv-audition]'); if (button) audition(button.dataset.pvAudition); });
   $('#btnReplay').addEventListener('click', replay);
   $('#btnPause').addEventListener('click', togglePause);
   $('#btnReset').addEventListener('click', resetDefaults);
   $('#btnSettings').addEventListener('click', openSettings);
+  var progressEl = $('#pvProgress');
+  progressEl.addEventListener('input', onProgressInput);
+  progressEl.addEventListener('change', commitProgress);
+  $('#btnExport').addEventListener('click', exportConfig);
+  $('#btnImport').addEventListener('click', function () { var input = $('#pvImportFile'); if (!input) return; input.value = ''; input.click(); });
+  $('#pvImportFile').addEventListener('change', function () { readImportFile(this.files && this.files[0]); });
   $('#btnClean').addEventListener('click', function () { $('#previewConsole').classList.add('pv-collapsed'); $('#consoleCollapse').setAttribute('aria-expanded', 'false'); syncDockLayout(); });
   $('#consoleCollapse').addEventListener('click', function () { var collapsed = $('#previewConsole').classList.toggle('pv-collapsed'); this.setAttribute('aria-expanded', collapsed ? 'false' : 'true'); syncDockLayout(); });
   $('#dialogClose').addEventListener('click', function () { closeSettings(false); });
@@ -402,6 +632,8 @@
     getDraft: function () { return clone(draft); }, getDefaults: function () { return clone(DEFAULTS); }, schema: GROUPS,
     setDraft: function (patch) { Object.assign(draft, clone(patch || {})); syncControls(); }, replay: replay, reset: resetDefaults, audition: audition,
     isRunning: isRunning, pause: togglePause, togglePause: togglePause,
+    seek: seekTo, progressMax: PROGRESS_MAX, progressStage: progressStage,
+    exportConfig: exportConfig, importText: importConfigText, sanitizeImport: sanitizeImportedConfig,
     applyLive: function (patch) {
       Object.assign(draft, clone(patch || {})); syncControls();
       return liveApply(patch || {}, '已实时应用调试补丁。');
